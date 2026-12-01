@@ -36,6 +36,8 @@ object FeedHtml {
             .meta { color: ${colors.muted}; font-size: 0.85em; margin: 0 0 16px 0; }
             a { color: ${colors.link}; }
             img, video { max-width: 100%; height: auto; border-radius: 6px; }
+            video, audio { display: block; width: 100%; margin: 12px 0; }
+            video { background: #000; }
             figure { margin: 16px 0; }
             figcaption { color: ${colors.muted}; font-size: 0.85em; }
             pre, code { font-family: monospace; font-size: 0.9em; }

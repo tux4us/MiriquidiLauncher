@@ -77,7 +77,7 @@ data class BackupWeatherServer(val forecastBase: String?, val airBase: String?)
  * Scope „Feed“: [local] enthält die lokalen Abos mit Gelesen-Markierungen und die Artikel importierter Feeds ohne
  * eigene Adresse (alle anderen Artikel werden neu abgerufen); `null` = keine lokalen Abos. Zugangsdaten gehören nicht dazu.
  */
-data class BackupFeed(val local: FeedSnapshot?, val unreadOnly: Boolean, val loadImages: Boolean)
+data class BackupFeed(val local: FeedSnapshot?, val unreadOnly: Boolean, val loadImages: Boolean, val fullText: Boolean = true)
 
 data class BackupGallery(val favorites: Set<String>, val hiddenBuckets: Set<Long>, val ascending: Boolean, val showHidden: Boolean)
 

@@ -70,4 +70,12 @@
     <string name="feed_problem_partial">Einige Feeds konnten nicht geladen werden. Details unter Feed-Quellen.</string>
     <string name="feed_subscriptions">Abonnements</string>
     <string name="feed_subscription_all">Alle Abonnements</string>
+
+    <string name="feed_full_text">Volltext automatisch laden</string>
+    <string name="feed_full_text_hint">Liefert ein Feed nur eine Kurzfassung, wird die Artikelseite direkt von der Webseite geladen (HTTPS); diese sieht deine IP-Adresse. Sonst lässt sich der Volltext im Artikel über „Volltext“ laden.</string>
+    <string name="feed_load_full_text">Volltext</string>
+    <string name="feed_show_full_text">Volltext</string>
+    <string name="feed_show_feed_text">Feed-Text</string>
+    <string name="feed_full_text_none">Auf der Webseite wurde kein Artikeltext gefunden. Sie benötigt eventuell JavaScript oder eine Anmeldung.</string>
+    <string name="feed_full_text_failed">Die Webseite konnte nicht geladen werden.</string>
 </resources>

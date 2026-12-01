@@ -272,7 +272,7 @@ class BackupCodecTest {
     )
 
     @Test fun feedRoundTrip() {
-        val feed = BackupFeed(localFeed, unreadOnly = false, loadImages = false)
+        val feed = BackupFeed(localFeed, unreadOnly = false, loadImages = false, fullText = false)
         assertEquals(feed, file(full.copy(feed = feed)).feed)
     }
 

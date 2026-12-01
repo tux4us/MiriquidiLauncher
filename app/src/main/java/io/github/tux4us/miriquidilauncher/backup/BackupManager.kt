@@ -129,7 +129,7 @@ class BackupManager(context: Context) {
             val staticIds = snapshot.feeds.filter { it.link?.startsWith(LocalFeeds.STATIC_PREFIX) == true }.map { it.id }.toSet()
             snapshot.copy(items = snapshot.items.filter { it.feedId in staticIds }, fetchedAtMillis = 0L)
         }
-        return BackupFeed(local, settings.unreadOnly, settings.loadImages)
+        return BackupFeed(local, settings.unreadOnly, settings.loadImages, settings.fullText)
     }
 
     /** Ohne gerätespezifische Angaben: keine Kamerakennung, keine zuletzt aufgenommene Datei. */
@@ -244,6 +244,7 @@ class BackupManager(context: Context) {
         data.feed?.let { f ->
             feedStore.setUnreadOnly(f.unreadOnly)
             feedStore.setLoadImages(f.loadImages)
+            feedStore.setFullText(f.fullText)
             if (f.local != null) feedStore.saveLocal(f.local) else feedStore.deleteLocal()
         }
         data.gallery?.let { g ->

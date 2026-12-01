@@ -49,6 +49,17 @@ data class ImportSummary(val added: Int, val duplicates: Int, val skipped: Int, 
 
 data class FeedAccount(val baseUrl: String, val user: String)
 
+/** Zustand des vollständigen Artikeltextes von der Webseite (nicht gespeichert, nur im Arbeitsspeicher). */
+sealed interface ArticleText {
+    data object Loading : ArticleText
+
+    /** [preferred]: Der Text ist deutlich vollständiger als der des Feeds und wird zuerst gezeigt. */
+    data class Ready(val html: String, val preferred: Boolean) : ArticleText
+
+    /** [noText]: Die Seite wurde geladen, enthielt aber keinen Artikeltext; sonst scheiterte der Abruf. */
+    data class Failed(val noText: Boolean) : ArticleText
+}
+
 data class FeedUiState(
     /** `false`, bis die gespeicherten Zugangsdaten gelesen sind. */
     val ready: Boolean = false,
@@ -57,6 +68,10 @@ data class FeedUiState(
     val items: List<FeedItem> = emptyList(),
     val unreadOnly: Boolean = true,
     val loadImages: Boolean = true,
+    /** Vollständigen Text von der Webseite automatisch laden, wenn der Feed nur eine Kurzfassung liefert. */
+    val fullText: Boolean = true,
+    /** Vollständige Texte von den Webseiten der Artikel, nach Artikel-Id (nur Arbeitsspeicher). */
+    val articles: Map<Long, ArticleText> = emptyMap(),
     val refreshing: Boolean = false,
     val loadingMore: Boolean = false,
     val canLoadMore: Boolean = true,
@@ -88,6 +103,7 @@ data class FeedUiState(
     /** Das gewählte Abonnement, sofern es noch existiert. */
     val selectedFeed: FeedInfo? get() = selectedFeedId?.let { feeds[it] }
     val openItem: FeedItem? get() = openItemId?.let { id -> items.firstOrNull { it.id == id } }
+    val openArticle: ArticleText? get() = openItemId?.let { articles[it] }
 }
 
 /**
@@ -120,7 +136,7 @@ class FeedViewModel(application: Application) : AndroidViewModel(application) {
     init {
         viewModelScope.launch {
             store.settings.collect { settings ->
-                _state.update { it.copy(unreadOnly = settings.unreadOnly, loadImages = settings.loadImages) }
+                _state.update { it.copy(unreadOnly = settings.unreadOnly, loadImages = settings.loadImages, fullText = settings.fullText) }
             }
         }
         viewModelScope.launch {
@@ -172,6 +188,7 @@ class FeedViewModel(application: Application) : AndroidViewModel(application) {
                         account = FeedAccount(baseUrl, name),
                         feeds = feeds.associateBy(FeedInfo::id),
                         items = emptyList(),
+                        articles = emptyMap(),
                         problem = null,
                         loginBusy = false,
                         loginProblem = null,
@@ -207,7 +224,7 @@ class FeedViewModel(application: Application) : AndroidViewModel(application) {
         repository = null
         pendingRead.clear()
         _state.update {
-            FeedUiState(ready = true, unreadOnly = it.unreadOnly, loadImages = it.loadImages)
+            FeedUiState(ready = true, unreadOnly = it.unreadOnly, loadImages = it.loadImages, fullText = it.fullText)
         }
         viewModelScope.launch {
             store.clear()
@@ -308,6 +325,49 @@ class FeedViewModel(application: Application) : AndroidViewModel(application) {
                 repository?.let { sendRead(it, itemId) }
             }
         }
+        // Liefert der Feed nur eine Kurzfassung, kommt der Volltext von der Webseite des Artikels.
+        if (_state.value.fullText && ArticleExtractor.looksTruncated(item.body)) startFullText(itemId, auto = true)
+    }
+
+    /** Lädt auf Wunsch des Nutzers den vollständigen Text von der Webseite des Artikels (auch nach einem Fehler erneut). */
+    fun loadFullText(itemId: Long) = startFullText(itemId, auto = false)
+
+    private fun startFullText(itemId: Long, auto: Boolean) {
+        val item = _state.value.items.firstOrNull { it.id == itemId } ?: return
+        val url = item.url?.takeIf { ArticleLoader.isPublicHttps(it) } ?: return
+        when (_state.value.articles[itemId]) {
+            ArticleText.Loading, is ArticleText.Ready -> return
+            is ArticleText.Failed -> if (auto) return
+            null -> Unit
+        }
+        setArticle(itemId, ArticleText.Loading)
+        val generation = fetchGeneration
+        viewModelScope.launch {
+            val result: ArticleText = try {
+                val extracted = ArticleLoader.load(url, item.title)
+                when {
+                    extracted == null -> ArticleText.Failed(noText = true)
+                    else -> ArticleText.Ready(extracted.html, preferred = !auto || ArticleExtractor.isFuller(item.body, extracted))
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                ArticleText.Failed(noText = false)
+            }
+            if (generation == fetchGeneration) setArticle(itemId, result)
+        }
+    }
+
+    /** Merkt den Zustand eines Artikels; es bleiben höchstens [MAX_FULL_TEXTS] geladene Texte im Speicher. */
+    private fun setArticle(itemId: Long, value: ArticleText) {
+        _state.update { s ->
+            val map = LinkedHashMap(s.articles)
+            map.remove(itemId)
+            map[itemId] = value
+            val ready = map.entries.filter { it.value is ArticleText.Ready }
+            for (entry in ready.take((ready.size - MAX_FULL_TEXTS).coerceAtLeast(0))) map.remove(entry.key)
+            s.copy(articles = map)
+        }
     }
 
     fun close() {
@@ -359,6 +419,11 @@ class FeedViewModel(application: Application) : AndroidViewModel(application) {
     fun setLoadImages(value: Boolean) {
         _state.update { it.copy(loadImages = value) }
         viewModelScope.launch { store.setLoadImages(value) }
+    }
+
+    fun setFullText(value: Boolean) {
+        _state.update { it.copy(fullText = value) }
+        viewModelScope.launch { store.setFullText(value) }
     }
 
     private suspend fun sendRead(repo: FeedRepository, itemId: Long) {
@@ -432,7 +497,7 @@ class FeedViewModel(application: Application) : AndroidViewModel(application) {
             fetchGeneration++
             pendingRead.clear()
             _state.update {
-                it.copy(localFeeds = emptyList(), feeds = emptyMap(), items = emptyList(), openItemId = null, refreshing = false, fetchedAtMillis = 0L)
+                it.copy(localFeeds = emptyList(), feeds = emptyMap(), items = emptyList(), articles = emptyMap(), openItemId = null, refreshing = false, fetchedAtMillis = 0L)
             }
             loadLocal()
             // Kein Abruf hier: Die Feed-Seite lädt selbst, sobald sie sichtbar ist (und nur, wenn sie eingeblendet wurde).
@@ -664,5 +729,8 @@ class FeedViewModel(application: Application) : AndroidViewModel(application) {
         const val STALE_AFTER_MILLIS = 5 * 60 * 1000L
         const val PARALLEL_FETCHES = 4
         const val MAX_IMPORT_BYTES = 8 * 1024 * 1024
+
+        /** Geladene Volltexte im Arbeitsspeicher; ältere werden verworfen und bei Bedarf neu geladen. */
+        const val MAX_FULL_TEXTS = 20
     }
 }

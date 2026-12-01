@@ -86,6 +86,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.tux4us.miriquidilauncher.R
+import io.github.tux4us.miriquidilauncher.feed.ArticleLoader
+import io.github.tux4us.miriquidilauncher.feed.ArticleText
 import io.github.tux4us.miriquidilauncher.feed.FeedHtml
 import io.github.tux4us.miriquidilauncher.feed.FeedImages
 import io.github.tux4us.miriquidilauncher.feed.FeedItem
@@ -150,6 +152,7 @@ fun FeedScreen(viewModel: FeedViewModel, active: Boolean, modifier: Modifier = M
         AccountDialog(
             state = state,
             onLoadImages = viewModel::setLoadImages,
+            onFullText = viewModel::setFullText,
             onLogout = {
                 showAccount = false
                 viewModel.logout()
@@ -163,6 +166,7 @@ fun FeedScreen(viewModel: FeedViewModel, active: Boolean, modifier: Modifier = M
             onPickFile = pickFile,
             onRemove = viewModel::removeFeed,
             onLoadImages = viewModel::setLoadImages,
+            onFullText = viewModel::setFullText,
             onNextcloud = {
                 showAccount = false
                 viewModel.requestNextcloudLogin()
@@ -208,6 +212,8 @@ fun FeedScreen(viewModel: FeedViewModel, active: Boolean, modifier: Modifier = M
                     item = article,
                     feedTitle = state.feeds[article.feedId]?.title.orEmpty(),
                     loadImages = state.loadImages,
+                    fullText = state.openArticle,
+                    onLoadFullText = { viewModel.loadFullText(article.id) },
                     onBack = viewModel::close,
                 )
                 else -> FeedList(
@@ -396,6 +402,7 @@ private fun SourcesDialog(
     onPickFile: () -> Unit,
     onRemove: (Long) -> Unit,
     onLoadImages: (Boolean) -> Unit,
+    onFullText: (Boolean) -> Unit,
     onNextcloud: () -> Unit,
     onEdit: () -> Unit,
     onDismiss: () -> Unit,
@@ -439,6 +446,7 @@ private fun SourcesDialog(
                     }
                     Switch(checked = state.loadImages, onCheckedChange = onLoadImages)
                 }
+                FullTextRow(checked = state.fullText, onChange = onFullText)
                 TextButton(onClick = onNextcloud, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
                     Text(stringResource(R.string.feed_use_nextcloud))
                 }
@@ -450,6 +458,21 @@ private fun SourcesDialog(
             }
         },
     )
+}
+
+@Composable
+private fun FullTextRow(checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.feed_full_text))
+            Text(
+                stringResource(R.string.feed_full_text_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = WeatherTextMuted,
+            )
+        }
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
 }
 
 @Composable
@@ -481,6 +504,7 @@ private fun SourceRow(feed: LocalFeed, failed: Boolean, onRemove: () -> Unit) {
 private fun AccountDialog(
     state: FeedUiState,
     onLoadImages: (Boolean) -> Unit,
+    onFullText: (Boolean) -> Unit,
     onLogout: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -507,6 +531,7 @@ private fun AccountDialog(
                     }
                     Switch(checked = state.loadImages, onCheckedChange = onLoadImages)
                 }
+                FullTextRow(checked = state.fullText, onChange = onFullText)
             }
         },
         confirmButton = {
@@ -882,11 +907,23 @@ private fun problemText(problem: FeedProblem): Int = when (problem) {
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
-private fun ArticleView(item: FeedItem, feedTitle: String, loadImages: Boolean, onBack: () -> Unit) {
+private fun ArticleView(
+    item: FeedItem,
+    feedTitle: String,
+    loadImages: Boolean,
+    fullText: ArticleText?,
+    onLoadFullText: () -> Unit,
+    onBack: () -> Unit,
+) {
     val context = LocalContext.current
     val locale = remember { Locale.getDefault() }
     val untitled = stringResource(R.string.feed_untitled)
-    val document = remember(item.id, loadImages, feedTitle) {
+    // Der Nutzer kann zwischen dem Text des Feeds und dem Volltext der Webseite umschalten; ohne Wahl gilt die Empfehlung.
+    var showFeedText by remember(item.id) { mutableStateOf<Boolean?>(null) }
+    val ready = fullText as? ArticleText.Ready
+    val useFull = ready != null && !(showFeedText ?: !ready.preferred)
+    val bodyHtml = if (useFull) ready!!.html else item.body
+    val document = remember(item.id, loadImages, feedTitle, bodyHtml) {
         val published = if (item.publishedSeconds > 0L) {
             DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM).withLocale(locale)
                 .format(Instant.ofEpochSecond(item.publishedSeconds).atZone(ZoneId.systemDefault()))
@@ -896,11 +933,12 @@ private fun ArticleView(item: FeedItem, feedTitle: String, loadImages: Boolean, 
         FeedHtml.readerDocument(
             title = item.title.ifBlank { untitled },
             meta = listOfNotNull(feedTitle.ifBlank { null }, item.author, published).joinToString(" · "),
-            bodyHtml = item.body,
+            bodyHtml = bodyHtml,
             colors = ReaderColorsDark,
             loadImages = loadImages,
         )
     }
+    val canLoadFullText = item.url?.let { ArticleLoader.isPublicHttps(it) } == true
     // Relative Adressen im Artikel beziehen sich auf die Seite des Artikels (nur HTTPS).
     val baseUrl = item.url?.takeIf { it.startsWith("https://", ignoreCase = true) }
     val webViewHolder = remember { arrayOfNulls<WebView>(1) }
@@ -931,12 +969,37 @@ private fun ArticleView(item: FeedItem, feedTitle: String, loadImages: Boolean, 
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
+            if (canLoadFullText) {
+                when (fullText) {
+                    ArticleText.Loading -> CircularProgressIndicator(
+                        modifier = Modifier.padding(horizontal = 12.dp).size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = WeatherText,
+                    )
+                    is ArticleText.Ready -> TextButton(
+                        onClick = { showFeedText = useFull },
+                        colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                    ) { Text(stringResource(if (useFull) R.string.feed_show_feed_text else R.string.feed_show_full_text)) }
+                    else -> TextButton(
+                        onClick = onLoadFullText,
+                        colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                    ) { Text(stringResource(R.string.feed_load_full_text)) }
+                }
+            }
             item.url?.let { url ->
                 TextButton(
                     onClick = { openExternally(context, url) },
                     colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
                 ) { Text(stringResource(R.string.feed_open_browser)) }
             }
+        }
+        if (fullText is ArticleText.Failed) {
+            Text(
+                text = stringResource(if (fullText.noText) R.string.feed_full_text_none else R.string.feed_full_text_failed),
+                style = MaterialTheme.typography.bodySmall,
+                color = WeatherTextMuted,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
         }
         AndroidView(
             modifier = Modifier.weight(1f).fillMaxWidth(),

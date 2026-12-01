@@ -26,7 +26,8 @@ private val Context.feedDataStore: DataStore<Preferences> by preferencesDataStor
 
 data class FeedCredentials(val baseUrl: String, val user: String, val password: String)
 
-data class FeedSettings(val unreadOnly: Boolean = true, val loadImages: Boolean = true)
+/** [fullText]: Beim Öffnen eines Artikels mit Kurzfassung automatisch den vollständigen Text von der Webseite laden. */
+data class FeedSettings(val unreadOnly: Boolean = true, val loadImages: Boolean = true, val fullText: Boolean = true)
 
 /**
  * Lokale Daten des FeedReaders: Zugangsdaten (das Passwort verschlüsselt über den Keystore), Einstellungen und
@@ -47,7 +48,7 @@ class FeedStore(context: Context) {
     }
 
     val settings: Flow<FeedSettings> = safeData.map {
-        FeedSettings(unreadOnly = it[UNREAD_ONLY] ?: true, loadImages = it[LOAD_IMAGES] ?: true)
+        FeedSettings(unreadOnly = it[UNREAD_ONLY] ?: true, loadImages = it[LOAD_IMAGES] ?: true, fullText = it[FULL_TEXT] ?: true)
     }
 
     suspend fun setUnreadOnly(value: Boolean) {
@@ -56,6 +57,10 @@ class FeedStore(context: Context) {
 
     suspend fun setLoadImages(value: Boolean) {
         store.edit { it[LOAD_IMAGES] = value }
+    }
+
+    suspend fun setFullText(value: Boolean) {
+        store.edit { it[FULL_TEXT] = value }
     }
 
     /** Gespeicherte Zugangsdaten oder `null`, wenn keine vorhanden oder nicht mehr entschlüsselbar sind. */
@@ -134,5 +139,6 @@ class FeedStore(context: Context) {
         val SECRET = stringPreferencesKey("secret")
         val UNREAD_ONLY = booleanPreferencesKey("unread_only")
         val LOAD_IMAGES = booleanPreferencesKey("load_images")
+        val FULL_TEXT = booleanPreferencesKey("full_text")
     }
 }

@@ -35,7 +35,23 @@ object FeedFetcher {
         }
     }
 
-    suspend fun fetch(url: String): Page = withContext(Dispatchers.IO) {
+    suspend fun fetch(url: String): Page = fetchWith(url, ACCEPT, { true }) { bytes, type -> FeedParser.decode(bytes, type) }
+
+    /**
+     * Lädt die Webseite eines Artikels (HTML). Weiterleitungen werden nur zu öffentlichen HTTPS-Adressen befolgt
+     * ([ArticleLoader.isPublicRedirect]); andere Inhaltstypen als HTML ergeben eine [IOException].
+     */
+    suspend fun fetchArticlePage(url: String): Page = fetchWith(url, ACCEPT_HTML, ArticleLoader::isPublicRedirect) { bytes, type ->
+        if (type != null && !HTML_TYPE.containsMatchIn(type)) throw IOException("Kein HTML: $type")
+        ArticleExtractor.decode(bytes, type)
+    }
+
+    private suspend fun fetchWith(
+        url: String,
+        accept: String,
+        redirectAllowed: (URL) -> Boolean,
+        decode: (ByteArray, String?) -> String,
+    ): Page = withContext(Dispatchers.IO) {
         var target = URL(url)
         for (hop in 0..MAX_REDIRECTS) {
             val connection = target.openConnection() as HttpURLConnection
@@ -44,20 +60,20 @@ object FeedFetcher {
                 connection.requestMethod = "GET"
                 connection.connectTimeout = TIMEOUT_MS
                 connection.readTimeout = TIMEOUT_MS
-                connection.setRequestProperty("Accept", ACCEPT)
+                connection.setRequestProperty("Accept", accept)
                 connection.setRequestProperty("User-Agent", USER_AGENT)
                 val code = connection.responseCode
                 if (code in REDIRECTS && hop < MAX_REDIRECTS) {
                     val next = connection.getHeaderField("Location")
                         ?.let { runCatching { URI(target.toString()).resolve(it).toURL() }.getOrNull() }
-                    if (next != null && next.protocol == "https") {
+                    if (next != null && next.protocol == "https" && redirectAllowed(next)) {
                         target = next
                         continue
                     }
                 }
                 if (code !in 200..299) throw NewsHttpException(code)
                 val bytes = readBody(connection)
-                return@withContext Page(FeedParser.decode(bytes, connection.contentType), target.toString())
+                return@withContext Page(decode(bytes, connection.contentType), target.toString())
             } finally {
                 connection.disconnect()
             }
@@ -84,5 +100,7 @@ object FeedFetcher {
     private val REDIRECTS = setOf(301, 302, 303, 307, 308)
     private const val ACCEPT =
         "application/rss+xml, application/atom+xml, application/feed+json, application/json, application/xml;q=0.9, text/xml;q=0.9, text/html;q=0.5, */*;q=0.1"
+    private const val ACCEPT_HTML = "text/html, application/xhtml+xml;q=0.9, */*;q=0.1"
+    private val HTML_TYPE = Regex("html|xml", RegexOption.IGNORE_CASE)
     private const val USER_AGENT = "MiriquidiLauncher/1.0 (FOSS Android launcher; https://github.com/tux4us)"
 }

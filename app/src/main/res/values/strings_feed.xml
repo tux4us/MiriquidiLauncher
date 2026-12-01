@@ -70,4 +70,12 @@
     <string name="feed_problem_partial">Some feeds could not be loaded. Details under Feed sources.</string>
     <string name="feed_subscriptions">Subscriptions</string>
     <string name="feed_subscription_all">All subscriptions</string>
+
+    <string name="feed_full_text">Load full text automatically</string>
+    <string name="feed_full_text_hint">If a feed only delivers a summary, the article page is fetched directly from its website (HTTPS), which can see your IP address. Otherwise use “Full text” in the article.</string>
+    <string name="feed_load_full_text">Full text</string>
+    <string name="feed_show_full_text">Full text</string>
+    <string name="feed_show_feed_text">Feed text</string>
+    <string name="feed_full_text_none">No article text found on the website. It may need JavaScript or a sign-in.</string>
+    <string name="feed_full_text_failed">The website could not be loaded.</string>
 </resources>
