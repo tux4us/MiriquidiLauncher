@@ -24,7 +24,7 @@
     <string name="backup_qr_secure_note">Der Bildschirm bleibt an; Screenshots sind für diese Ansicht gesperrt.</string>
 
     <string name="backup_qr_scan_title">Backup-Code scannen</string>
-    <string name="backup_qr_scan_hint">Kamera auf den Code des anderen Geräts halten. Bei mehreren Codes alle nacheinander scannen.</string>
+    <string name="backup_qr_scan_hint">Kamera auf den Code des anderen Geräts halten. Bei mehreren Codes alle nacheinander scannen. Zum Scharfstellen das Bild antippen; Abstand etwa 20–30 cm.</string>
     <string name="backup_qr_scan_progress">Gelesen: %1$d von %2$d Codes</string>
     <string name="backup_qr_scan_missing">Noch fehlend: %1$s</string>
     <string name="backup_qr_scan_foreign">Dieser Code ist kein MiriquidiLauncher-Backup.</string>

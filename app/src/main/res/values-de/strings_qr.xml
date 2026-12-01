@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
     <string name="qr_title">QR-Code scannen</string>
-    <string name="qr_hint">QR-Code in den Rahmen halten</string>
+    <string name="qr_hint">QR-Code in den Rahmen halten. Zum Scharfstellen das Bild antippen; Abstand etwa 20–30 cm.</string>
     <string name="qr_close">Schließen</string>
     <string name="qr_torch_on">Licht an</string>
     <string name="qr_torch_off">Licht aus</string>

@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <resources>
     <string name="qr_title">Scan QR code</string>
-    <string name="qr_hint">Hold the QR code inside the frame</string>
+    <string name="qr_hint">Hold the QR code inside the frame. Tap the image to focus; keep about 20–30 cm distance.</string>
     <string name="qr_close">Close</string>
     <string name="qr_torch_on">Light on</string>
     <string name="qr_torch_off">Light off</string>

@@ -2,6 +2,7 @@
 package io.github.tux4us.miriquidilauncher.ui
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.SearchManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
@@ -15,6 +16,10 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
+import android.util.Size
+import android.view.GestureDetector
+import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -22,8 +27,12 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.FocusMeteringAction
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
+import androidx.camera.core.resolutionselector.AspectRatioStrategy
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
@@ -35,10 +44,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -48,6 +59,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -55,11 +67,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -73,12 +87,30 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val MAX_IMAGE_SIDE = 2048
+
+/**
+ * Zielauflösung der Bildanalyse (4:3). Der CameraX-Standard sind 640x480 Pixel; damit sind dichte Codes wie die
+ * Backup-Codes (bis zu 1100 Zeichen, rund 130 Module je Kante) nicht lesbar. Fehlt die Auflösung, wählt CameraX die
+ * nächstkleinere, danach die nächstgrößere.
+ */
+private val ANALYSIS_SIZE = Size(1920, 1440)
+
+/** Abstand der automatischen Neu-Fokussierung auf die Bildmitte. */
+private const val REFOCUS_INTERVAL_MS = 3000L
+
+/** Nach einem Antippen ruht die automatische Neu-Fokussierung so lange. */
+private const val REFOCUS_PAUSE_AFTER_TAP_MS = 6000L
+
+/** Dauer der Fokusmarke nach einem Antippen. */
+private const val FOCUS_RING_MS = 900L
 
 /** Vertrag für "Datei speichern unter": Eingabe sind Dateiname und Medientyp; die Zielordner-Auswahl macht das System. */
 private class CreateDocumentWithType : ActivityResultContract<Pair<String, String>, Uri?>() {
@@ -233,6 +265,15 @@ fun QrScannerScreen(onClose: () -> Unit) {
     }
 }
 
+/**
+ * Kameravorschau mit QR-Analyse. Für Geräte ohne zuverlässigen Autofokus (vor allem Tablets):
+ * - Die Analyse läuft mit [ANALYSIS_SIZE] statt der Standardauflösung 640x480.
+ * - Antippen der Vorschau fokussiert und misst die Belichtung an dieser Stelle; die Marke zeigt den Punkt.
+ * - Solange gescannt wird, löst die Kamera alle [REFOCUS_INTERVAL_MS] ms einen Fokus auf die Bildmitte aus
+ *   (nicht kurz nach einem Antippen).
+ * - Zwei Finger zoomen.
+ */
+@SuppressLint("ClickableViewAccessibility")
 @Composable
 internal fun CameraPreview(
     paused: AtomicBoolean,
@@ -250,6 +291,8 @@ internal fun CameraPreview(
     val currentOnResult by rememberUpdatedState(onResult)
     val currentOnTorch by rememberUpdatedState(onTorchSupported)
     var camera by remember { mutableStateOf<Camera?>(null) }
+    var focusPoint by remember { mutableStateOf<Offset?>(null) }
+    var lastTapAt by remember { mutableLongStateOf(0L) }
 
     DisposableEffect(lifecycleOwner) {
         val future = ProcessCameraProvider.getInstance(context)
@@ -259,8 +302,20 @@ internal fun CameraPreview(
                 runCatching {
                     val p = future.get()
                     provider = p
-                    val preview = Preview.Builder().build().also { it.setSurfaceProvider(previewView.surfaceProvider) }
+                    val ratio = AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY
+                    val previewSelector = ResolutionSelector.Builder().setAspectRatioStrategy(ratio).build()
+                    val analysisSelector = ResolutionSelector.Builder()
+                        .setAspectRatioStrategy(ratio)
+                        .setResolutionStrategy(
+                            ResolutionStrategy(ANALYSIS_SIZE, ResolutionStrategy.FALLBACK_RULE_CLOSEST_LOWER_THEN_HIGHER),
+                        )
+                        .build()
+                    val preview = Preview.Builder()
+                        .setResolutionSelector(previewSelector)
+                        .build()
+                        .also { it.setSurfaceProvider(previewView.surfaceProvider) }
                     val analysis = ImageAnalysis.Builder()
+                        .setResolutionSelector(analysisSelector)
                         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                         .build()
                     analysis.setAnalyzer(executor) { image ->
@@ -295,7 +350,91 @@ internal fun CameraPreview(
     }
     LaunchedEffect(torchOn, camera) { camera?.cameraControl?.enableTorch(torchOn) }
 
-    AndroidView(factory = { previewView }, modifier = modifier)
+    // Tippen: Fokus und Belichtung an dieser Stelle. Zwei Finger: Zoom.
+    DisposableEffect(camera) {
+        val bound = camera
+        if (bound == null) {
+            previewView.setOnTouchListener(null)
+            return@DisposableEffect onDispose {}
+        }
+        val scaleDetector = ScaleGestureDetector(
+            context,
+            object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                override fun onScale(detector: ScaleGestureDetector): Boolean {
+                    val zoom = bound.cameraInfo.zoomState.value ?: return true
+                    val target = (zoom.zoomRatio * detector.scaleFactor).coerceIn(zoom.minZoomRatio, zoom.maxZoomRatio)
+                    runCatching { bound.cameraControl.setZoomRatio(target) }
+                    return true
+                }
+            },
+        )
+        val tapDetector = GestureDetector(
+            context,
+            object : GestureDetector.SimpleOnGestureListener() {
+                override fun onDown(e: MotionEvent): Boolean = true
+
+                override fun onSingleTapUp(e: MotionEvent): Boolean {
+                    lastTapAt = System.currentTimeMillis()
+                    focusPoint = Offset(e.x, e.y)
+                    focusAt(bound, previewView, e.x, e.y)
+                    return true
+                }
+            },
+        )
+        previewView.setOnTouchListener { _, event ->
+            scaleDetector.onTouchEvent(event)
+            if (!scaleDetector.isInProgress) tapDetector.onTouchEvent(event)
+            true
+        }
+        onDispose { previewView.setOnTouchListener(null) }
+    }
+
+    // Marke nach dem Antippen wieder ausblenden.
+    LaunchedEffect(focusPoint) {
+        if (focusPoint != null) {
+            delay(FOCUS_RING_MS)
+            focusPoint = null
+        }
+    }
+
+    // Wiederkehrender Fokus auf die Bildmitte. Viele Tablets lösen die kontinuierliche Scharfstellung nur träge oder
+    // gar nicht aus; ohne Fokus-Auslöser bleibt der Code unscharf.
+    LaunchedEffect(camera) {
+        val bound = camera ?: return@LaunchedEffect
+        while (true) {
+            delay(REFOCUS_INTERVAL_MS)
+            val idle = System.currentTimeMillis() - lastTapAt > REFOCUS_PAUSE_AFTER_TAP_MS
+            if (!paused.get() && idle && previewView.width > 0 && previewView.height > 0) {
+                focusAt(bound, previewView, previewView.width / 2f, previewView.height / 2f)
+            }
+        }
+    }
+
+    Box(modifier) {
+        AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
+        focusPoint?.let { point ->
+            Box(
+                Modifier
+                    .offset {
+                        val half = 32.dp.roundToPx()
+                        IntOffset(point.x.toInt() - half, point.y.toInt() - half)
+                    }
+                    .size(64.dp)
+                    .border(2.dp, Color.White, CircleShape),
+            )
+        }
+    }
+}
+
+/** Fokus und Belichtung auf den Punkt ([x], [y]) der Vorschau; danach kehrt die Kamera selbst zur Automatik zurück. */
+private fun focusAt(camera: Camera, view: PreviewView, x: Float, y: Float) {
+    runCatching {
+        val point = view.meteringPointFactory.createPoint(x, y)
+        val action = FocusMeteringAction.Builder(point, FocusMeteringAction.FLAG_AF or FocusMeteringAction.FLAG_AE)
+            .setAutoCancelDuration(3, TimeUnit.SECONDS)
+            .build()
+        camera.cameraControl.startFocusAndMetering(action)
+    }
 }
 
 @Composable
