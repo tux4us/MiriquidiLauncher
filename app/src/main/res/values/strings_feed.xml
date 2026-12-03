@@ -78,4 +78,13 @@
     <string name="feed_show_feed_text">Feed text</string>
     <string name="feed_full_text_none">No article text found on the website. It may need JavaScript or a sign-in.</string>
     <string name="feed_full_text_failed">The website could not be loaded.</string>
+    <string name="feed_mark_scroll">Mark as read while scrolling</string>
+    <string name="feed_mark_scroll_hint">Articles that scroll out of view at the top are marked as read; the status is sent to Nextcloud in batches.</string>
+    <string name="feed_manage">Manage subscriptions</string>
+    <string name="feed_manage_title">Manage subscriptions</string>
+    <string name="feed_manage_hint">Ending a subscription deletes the feed and all its articles on the Nextcloud server, for all devices and apps of this account.</string>
+    <string name="feed_manage_end">End</string>
+    <string name="feed_manage_confirm_title">End subscription?</string>
+    <string name="feed_manage_confirm">“%1$s” and all its articles will be deleted on the Nextcloud server, for all devices and apps of this account. This cannot be undone.</string>
+    <string name="feed_manage_confirm_yes">End subscription</string>
 </resources>

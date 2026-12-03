@@ -10,9 +10,11 @@ import java.io.IOException
 import java.security.GeneralSecurityException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -70,6 +72,8 @@ data class FeedUiState(
     val loadImages: Boolean = true,
     /** Vollständigen Text von der Webseite automatisch laden, wenn der Feed nur eine Kurzfassung liefert. */
     val fullText: Boolean = true,
+    /** Beim Scrollen oben aus dem Bild gelaufene Artikel als gelesen markieren. */
+    val markScroll: Boolean = true,
     /** Vollständige Texte von den Webseiten der Artikel, nach Artikel-Id (nur Arbeitsspeicher). */
     val articles: Map<Long, ArticleText> = emptyMap(),
     val refreshing: Boolean = false,
@@ -91,6 +95,10 @@ data class FeedUiState(
     val failedFeedIds: Set<Long> = emptySet(),
     /** Gewähltes Abonnement; `null` zeigt die Artikel aller Abonnements. */
     val selectedFeedId: Long? = null,
+    /** Id des Abonnements, dessen Beenden bei Nextcloud gerade läuft. */
+    val unsubscribingId: Long? = null,
+    /** Fehler beim Beenden eines Abonnements (Nextcloud). */
+    val manageProblem: FeedProblem? = null,
 ) {
     /** Lokaler Modus: kein Nextcloud-Konto, aber mindestens ein lokales Abo. */
     val localMode: Boolean get() = account == null && localFeeds.isNotEmpty() && !loginRequested
@@ -123,6 +131,7 @@ class FeedViewModel(application: Application) : AndroidViewModel(application) {
     private val pendingRead = LinkedHashSet<Long>()
     private val saveLock = Mutex()
     private var fetchGeneration = 0
+    private var readSyncJob: Job? = null
 
     private val _state = MutableStateFlow(FeedUiState())
     val state: StateFlow<FeedUiState> = _state.asStateFlow()
@@ -136,7 +145,14 @@ class FeedViewModel(application: Application) : AndroidViewModel(application) {
     init {
         viewModelScope.launch {
             store.settings.collect { settings ->
-                _state.update { it.copy(unreadOnly = settings.unreadOnly, loadImages = settings.loadImages, fullText = settings.fullText) }
+                _state.update {
+                    it.copy(
+                        unreadOnly = settings.unreadOnly,
+                        loadImages = settings.loadImages,
+                        fullText = settings.fullText,
+                        markScroll = settings.markScroll,
+                    )
+                }
             }
         }
         viewModelScope.launch {
@@ -224,7 +240,13 @@ class FeedViewModel(application: Application) : AndroidViewModel(application) {
         repository = null
         pendingRead.clear()
         _state.update {
-            FeedUiState(ready = true, unreadOnly = it.unreadOnly, loadImages = it.loadImages, fullText = it.fullText)
+            FeedUiState(
+                ready = true,
+                unreadOnly = it.unreadOnly,
+                loadImages = it.loadImages,
+                fullText = it.fullText,
+                markScroll = it.markScroll,
+            )
         }
         viewModelScope.launch {
             store.clear()
@@ -284,12 +306,15 @@ class FeedViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** Lädt die nächste Seite älterer Artikel passend zum Filter. */
-    fun loadMore() {
+    /**
+     * Lädt die nächste Seite älterer Artikel passend zum Filter. [keepIds] sind beim Scrollen gelesene Artikel,
+     * die die Liste noch anzeigt; der Abruf setzt nach dem ältesten angezeigten Artikel an.
+     */
+    fun loadMore(keepIds: Set<Long> = emptySet()) {
         val repo = repository ?: return
         val current = _state.value
         if (current.loadingMore || current.refreshing || !current.canLoadMore) return
-        val offset = FeedLogic.oldestId(current.visibleItems)
+        val offset = FeedLogic.oldestId(FeedLogic.filter(current.items, current.unreadOnly, current.selectedFeedId, keepIds))
         if (offset <= 0L) return
         val feedId = current.selectedFeedId
         val generation = fetchGeneration
@@ -426,6 +451,87 @@ class FeedViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { store.setFullText(value) }
     }
 
+    fun setMarkScroll(value: Boolean) {
+        _state.update { it.copy(markScroll = value) }
+        viewModelScope.launch { store.setMarkScroll(value) }
+    }
+
+    /**
+     * Markiert beim Scrollen gesehene Artikel als gelesen. Die Liste ändert sich sofort; Speichern und Senden an
+     * den Server folgen gebündelt nach [READ_SYNC_DELAY_MILLIS] ohne weiteres Scrollen oder durch [syncRead].
+     */
+    fun markReadBatch(ids: Collection<Long>) {
+        val unread = _state.value.items.asSequence().filter { it.unread && it.id in ids }.map { it.id }.toSet()
+        if (unread.isEmpty()) return
+        _state.update { it.copy(items = FeedLogic.markReadAll(it.items, unread)) }
+        pendingRead.addAll(unread)
+        scheduleReadSync(READ_SYNC_DELAY_MILLIS)
+    }
+
+    /** Speichert und überträgt vorgemerkte Gelesen-Markierungen sofort (z. B. beim Verlassen der Seite). */
+    fun syncRead() {
+        if (pendingRead.isEmpty() && readSyncJob?.isActive != true) return
+        scheduleReadSync(0L)
+    }
+
+    private fun scheduleReadSync(delayMillis: Long) {
+        readSyncJob?.cancel()
+        readSyncJob = viewModelScope.launch {
+            if (delayMillis > 0) delay(delayMillis)
+            persist()
+            val repo = repository ?: return@launch
+            if (pendingRead.isEmpty()) return@launch
+            flushPending(repo)
+            persist()
+        }
+    }
+
+    /**
+     * Beendet ein Abonnement in der Nextcloud. Der Server löscht den Feed mit allen Artikeln, auch für andere Geräte
+     * und Apps des Kontos. Nur mit Nextcloud-Konto; lokale Abos entfernt [removeFeed].
+     */
+    fun unsubscribe(feedId: Long) {
+        val repo = repository ?: return
+        if (_state.value.unsubscribingId != null) return
+        _state.update { it.copy(unsubscribingId = feedId, manageProblem = null) }
+        viewModelScope.launch {
+            try {
+                try {
+                    repo.deleteFeed(feedId)
+                } catch (e: NewsHttpException) {
+                    // Das Abonnement gibt es beim Server nicht mehr: lokal ebenfalls entfernen.
+                    if (e.code != 404) throw e
+                }
+                if (repository !== repo) return@launch
+                // Ein laufender Abruf könnte das Abonnement noch enthalten; sein Ergebnis wird verworfen.
+                fetchGeneration++
+                val removedIds = _state.value.items.filter { it.feedId == feedId }.map { it.id }.toSet()
+                pendingRead.removeAll(removedIds)
+                _state.update { s ->
+                    val items = FeedLogic.removeFeed(s.items, feedId)
+                    s.copy(
+                        feeds = s.feeds - feedId,
+                        items = items,
+                        selectedFeedId = s.selectedFeedId?.takeIf { it != feedId },
+                        openItemId = s.openItemId?.takeIf { id -> items.any { it.id == id } },
+                        unsubscribingId = null,
+                        refreshing = false,
+                        loadingMore = false,
+                    )
+                }
+                persist()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.update { it.copy(unsubscribingId = null, manageProblem = problemOf(e)) }
+            }
+        }
+    }
+
+    fun clearManageProblem() {
+        _state.update { it.copy(manageProblem = null) }
+    }
+
     private suspend fun sendRead(repo: FeedRepository, itemId: Long) {
         try {
             repo.markRead(itemId)
@@ -440,7 +546,29 @@ class FeedViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Sendet vorgemerkte Gelesen-Markierungen; bei einem Fehler (offline, Anmeldung) wird abgebrochen. */
     private suspend fun flushPending(repo: FeedRepository) {
-        for (id in pendingRead.toList()) {
+        for (chunk in pendingRead.toList().chunked(FeedRepository.MAX_READ_BATCH)) {
+            if (chunk.size > 1) {
+                try {
+                    repo.markReadMultiple(chunk)
+                    pendingRead.removeAll(chunk.toSet())
+                    continue
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: NewsHttpException) {
+                    // Anmeldung oder Serverfehler: später erneut. Andere Ablehnung (z. B. ältere Server ohne
+                    // Sammelanfrage, oder ein Artikel der Liste fehlt): einzeln senden.
+                    if (e.code == 401 || e.code == 403 || e.code >= 500) return
+                } catch (ignored: Exception) {
+                    return
+                }
+            }
+            if (!flushSingles(repo, chunk)) return
+        }
+    }
+
+    /** Sendet Markierungen einzeln; `false`, wenn abgebrochen wurde (offline, Anmeldung). */
+    private suspend fun flushSingles(repo: FeedRepository, ids: List<Long>): Boolean {
+        for (id in ids) {
             try {
                 repo.markRead(id)
                 pendingRead.remove(id)
@@ -448,11 +576,12 @@ class FeedViewModel(application: Application) : AndroidViewModel(application) {
                 throw e
             } catch (e: NewsHttpException) {
                 // Der Artikel existiert nicht mehr: Markierung verwerfen. Sonst später erneut versuchen.
-                if (e.code == 404) pendingRead.remove(id) else return
+                if (e.code == 404) pendingRead.remove(id) else return false
             } catch (ignored: Exception) {
-                return
+                return false
             }
         }
+        return true
     }
 
     private suspend fun persist() {
@@ -729,6 +858,9 @@ class FeedViewModel(application: Application) : AndroidViewModel(application) {
         const val STALE_AFTER_MILLIS = 5 * 60 * 1000L
         const val PARALLEL_FETCHES = 4
         const val MAX_IMPORT_BYTES = 8 * 1024 * 1024
+
+        /** Wartezeit nach der letzten Scroll-Markierung, bevor gespeichert und gesendet wird. */
+        const val READ_SYNC_DELAY_MILLIS = 2_000L
 
         /** Geladene Volltexte im Arbeitsspeicher; ältere werden verworfen und bei Bedarf neu geladen. */
         const val MAX_FULL_TEXTS = 20

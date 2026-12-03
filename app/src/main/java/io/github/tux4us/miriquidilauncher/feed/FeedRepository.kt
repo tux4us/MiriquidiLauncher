@@ -32,7 +32,21 @@ class FeedRepository(
         request("PUT", "items/$itemId/read")
     }
 
-    private suspend fun request(method: String, path: String): String = withContext(Dispatchers.IO) {
+    /** Markiert mehrere Artikel mit einer Anfrage als gelesen (höchstens [MAX_READ_BATCH] je Aufruf). */
+    suspend fun markReadMultiple(itemIds: List<Long>) {
+        if (itemIds.isEmpty()) return
+        request("PUT", NewsApi.READ_MULTIPLE_PATH, NewsApi.readMultipleBody(itemIds.take(MAX_READ_BATCH)))
+    }
+
+    /**
+     * Beendet das Abonnement in der Nextcloud: Der Server löscht den Feed und alle seine Artikel, für alle Geräte
+     * und Apps des Kontos. Ein Feed, den es nicht mehr gibt, ergibt eine [NewsHttpException] mit Code 404.
+     */
+    suspend fun deleteFeed(feedId: Long) {
+        request("DELETE", NewsApi.feedPath(feedId))
+    }
+
+    private suspend fun request(method: String, path: String, jsonBody: String? = null): String = withContext(Dispatchers.IO) {
         var target = URL(NewsApi.url(baseUrl, path))
         val host = target.host
         for (hop in 0..MAX_REDIRECTS) {
@@ -46,9 +60,11 @@ class FeedRepository(
                 connection.setRequestProperty("Accept", "application/json")
                 connection.setRequestProperty("User-Agent", USER_AGENT)
                 if (method == "PUT") {
+                    val bytes = jsonBody?.toByteArray(Charsets.UTF_8) ?: ByteArray(0)
                     connection.doOutput = true
-                    connection.setFixedLengthStreamingMode(0)
-                    connection.outputStream.close()
+                    if (jsonBody != null) connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                    connection.setFixedLengthStreamingMode(bytes.size)
+                    connection.outputStream.use { it.write(bytes) }
                 }
                 val code = connection.responseCode
                 if (code in REDIRECTS && hop < MAX_REDIRECTS) {
@@ -84,6 +100,9 @@ class FeedRepository(
     companion object {
         /** Artikel pro Abruf. Klein gehalten, weil jeder Artikel den vollen Text enthält. */
         const val PAGE_SIZE = 60
+
+        /** Höchstzahl Gelesen-Markierungen in einer Sammelanfrage. */
+        const val MAX_READ_BATCH = 100
         private const val TIMEOUT_MS = 20_000
         private const val MAX_BYTES = 24 * 1024 * 1024
         private const val MAX_REDIRECTS = 3

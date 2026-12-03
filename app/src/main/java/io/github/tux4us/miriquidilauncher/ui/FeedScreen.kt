@@ -35,7 +35,9 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -66,7 +68,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -90,6 +94,7 @@ import io.github.tux4us.miriquidilauncher.feed.ArticleLoader
 import io.github.tux4us.miriquidilauncher.feed.ArticleText
 import io.github.tux4us.miriquidilauncher.feed.FeedHtml
 import io.github.tux4us.miriquidilauncher.feed.FeedImages
+import io.github.tux4us.miriquidilauncher.feed.FeedInfo
 import io.github.tux4us.miriquidilauncher.feed.FeedItem
 import io.github.tux4us.miriquidilauncher.feed.FeedLogic
 import io.github.tux4us.miriquidilauncher.feed.FeedProblem
@@ -136,6 +141,16 @@ private const val PREVIEW_SCAN_CHARS = 12_000
 fun FeedScreen(viewModel: FeedViewModel, active: Boolean, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showAccount by remember { mutableStateOf(false) }
+    var showManage by remember { mutableStateOf(false) }
+    // Listenzustand und beim Scrollen gelesene Artikel liegen hier, damit sie das Öffnen eines Artikels überstehen.
+    val listState = rememberLazyListState()
+    var scrolledRead by remember { mutableStateOf(emptySet<Long>()) }
+    var lastFilter by remember { mutableStateOf<Pair<Boolean, Long?>?>(null) }
+    // Beim Scrollen gelesene Artikel bleiben im Filter „Ungelesen“ sichtbar, damit die Liste nicht springt.
+    val visible = remember(state.items, state.unreadOnly, state.selectedFeedId, scrolledRead) {
+        FeedLogic.filter(state.items, state.unreadOnly, state.selectedFeedId, scrolledRead)
+    }
+    val currentVisible by rememberUpdatedState(visible)
     // Der Systemdialog zur Dateiauswahl braucht keine Berechtigung; gelesen wird nur die gewählte Datei.
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) viewModel.importFile(uri)
@@ -145,6 +160,37 @@ fun FeedScreen(viewModel: FeedViewModel, active: Boolean, modifier: Modifier = M
     LaunchedEffect(active, state.account, state.ready) {
         if (active) viewModel.refresh() else viewModel.close()
     }
+    // Beim Verlassen der Seite: Markierungen senden, gelesene Artikel aus „Ungelesen“ entfernen, Liste nach oben.
+    LaunchedEffect(active) {
+        if (!active) {
+            viewModel.syncRead()
+            scrolledRead = emptySet()
+            listState.scrollToItem(0)
+        }
+    }
+    // Filterwechsel: Liste nach oben. Das geschieht vor dem Beobachten, damit ein veralteter Scrollstand der
+    // neuen Liste keine Artikel als gelesen markiert.
+    LaunchedEffect(active, state.markScroll, state.unreadOnly, state.selectedFeedId) {
+        val filter = state.unreadOnly to state.selectedFeedId
+        if (filter != lastFilter) {
+            lastFilter = filter
+            scrolledRead = emptySet()
+            listState.scrollToItem(0)
+        }
+        if (!active || !state.markScroll) return@LaunchedEffect
+        snapshotFlow {
+            val info = listState.layoutInfo
+            val last = info.visibleItemsInfo.lastOrNull()?.index ?: -1
+            val atEnd = info.totalItemsCount > 0 && last == info.totalItemsCount - 1 && listState.canScrollBackward
+            Triple(listState.firstVisibleItemIndex, last, atEnd)
+        }.collect { (first, last, atEnd) ->
+            val ids = FeedLogic.passedUnread(currentVisible, first, atEnd, last)
+            if (ids.isNotEmpty()) {
+                scrolledRead = scrolledRead + ids
+                viewModel.markReadBatch(ids)
+            }
+        }
+    }
     // Zurück schließt zuerst den Artikel; erst danach (Handler in LauncherScreen) geht es zur Startseite.
     BackHandler(enabled = active && state.openItemId != null) { viewModel.close() }
 
@@ -153,6 +199,11 @@ fun FeedScreen(viewModel: FeedViewModel, active: Boolean, modifier: Modifier = M
             state = state,
             onLoadImages = viewModel::setLoadImages,
             onFullText = viewModel::setFullText,
+            onMarkScroll = viewModel::setMarkScroll,
+            onManage = {
+                showAccount = false
+                showManage = true
+            },
             onLogout = {
                 showAccount = false
                 viewModel.logout()
@@ -167,6 +218,7 @@ fun FeedScreen(viewModel: FeedViewModel, active: Boolean, modifier: Modifier = M
             onRemove = viewModel::removeFeed,
             onLoadImages = viewModel::setLoadImages,
             onFullText = viewModel::setFullText,
+            onMarkScroll = viewModel::setMarkScroll,
             onNextcloud = {
                 showAccount = false
                 viewModel.requestNextcloudLogin()
@@ -175,6 +227,17 @@ fun FeedScreen(viewModel: FeedViewModel, active: Boolean, modifier: Modifier = M
             onDismiss = {
                 showAccount = false
                 viewModel.clearSourceMessages()
+            },
+        )
+    }
+
+    if (showManage && state.account != null) {
+        ManageSubscriptionsDialog(
+            state = state,
+            onEnd = viewModel::unsubscribe,
+            onDismiss = {
+                showManage = false
+                viewModel.clearManageProblem()
             },
         )
     }
@@ -218,12 +281,15 @@ fun FeedScreen(viewModel: FeedViewModel, active: Boolean, modifier: Modifier = M
                 )
                 else -> FeedList(
                     state = state,
+                    visible = visible,
+                    listState = listState,
+                    onManage = { showManage = true },
                     onRefresh = { viewModel.refresh(force = true) },
                     onAccount = { showAccount = true },
                     onUnreadOnly = viewModel::setUnreadOnly,
                     onSelectFeed = viewModel::selectFeed,
                     onOpen = viewModel::open,
-                    onLoadMore = viewModel::loadMore,
+                    onLoadMore = { viewModel.loadMore(scrolledRead) },
                 )
             }
         }
@@ -403,6 +469,7 @@ private fun SourcesDialog(
     onRemove: (Long) -> Unit,
     onLoadImages: (Boolean) -> Unit,
     onFullText: (Boolean) -> Unit,
+    onMarkScroll: (Boolean) -> Unit,
     onNextcloud: () -> Unit,
     onEdit: () -> Unit,
     onDismiss: () -> Unit,
@@ -447,6 +514,7 @@ private fun SourcesDialog(
                     Switch(checked = state.loadImages, onCheckedChange = onLoadImages)
                 }
                 FullTextRow(checked = state.fullText, onChange = onFullText)
+                MarkScrollRow(checked = state.markScroll, onChange = onMarkScroll)
                 TextButton(onClick = onNextcloud, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
                     Text(stringResource(R.string.feed_use_nextcloud))
                 }
@@ -467,6 +535,21 @@ private fun FullTextRow(checked: Boolean, onChange: (Boolean) -> Unit) {
             Text(stringResource(R.string.feed_full_text))
             Text(
                 stringResource(R.string.feed_full_text_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = WeatherTextMuted,
+            )
+        }
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+@Composable
+private fun MarkScrollRow(checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.feed_mark_scroll))
+            Text(
+                stringResource(R.string.feed_mark_scroll_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = WeatherTextMuted,
             )
@@ -505,6 +588,8 @@ private fun AccountDialog(
     state: FeedUiState,
     onLoadImages: (Boolean) -> Unit,
     onFullText: (Boolean) -> Unit,
+    onMarkScroll: (Boolean) -> Unit,
+    onManage: () -> Unit,
     onLogout: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -532,6 +617,10 @@ private fun AccountDialog(
                     Switch(checked = state.loadImages, onCheckedChange = onLoadImages)
                 }
                 FullTextRow(checked = state.fullText, onChange = onFullText)
+                MarkScrollRow(checked = state.markScroll, onChange = onMarkScroll)
+                TextButton(onClick = onManage, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+                    Text(stringResource(R.string.feed_manage))
+                }
             }
         },
         confirmButton = {
@@ -554,6 +643,9 @@ private fun AccountDialog(
 @Composable
 private fun FeedList(
     state: FeedUiState,
+    visible: List<FeedItem>,
+    listState: LazyListState,
+    onManage: () -> Unit,
     onRefresh: () -> Unit,
     onAccount: () -> Unit,
     onUnreadOnly: (Boolean) -> Unit,
@@ -562,7 +654,6 @@ private fun FeedList(
     onLoadMore: () -> Unit,
 ) {
     var showFeeds by remember { mutableStateOf(false) }
-    val visible = state.visibleItems
     val context = LocalContext.current
     val now = remember(state.fetchedAtMillis, visible.size) { System.currentTimeMillis() }
     Column(Modifier.fillMaxSize()) {
@@ -660,10 +751,17 @@ private fun FeedList(
                     showFeeds = false
                     onSelectFeed(id)
                 },
+                onManage = if (state.account != null) {
+                    {
+                        showFeeds = false
+                        onManage()
+                    }
+                } else null,
                 onDismiss = { showFeeds = false },
             )
         }
         LazyColumn(
+            state = listState,
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 8.dp, bottom = HomeButtonClearance),
             verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -708,7 +806,12 @@ private fun FeedList(
 
 /** Liste der Abonnements mit der Zahl ungelesener Artikel (bezogen auf die geladenen Artikel). */
 @Composable
-private fun SubscriptionsDialog(state: FeedUiState, onSelect: (Long?) -> Unit, onDismiss: () -> Unit) {
+private fun SubscriptionsDialog(
+    state: FeedUiState,
+    onSelect: (Long?) -> Unit,
+    onManage: (() -> Unit)?,
+    onDismiss: () -> Unit,
+) {
     val counts = remember(state.items) { FeedLogic.unreadCounts(state.items) }
     val feeds = remember(state.feeds) {
         state.feeds.values.sortedBy { it.title.lowercase(Locale.getDefault()) }
@@ -736,7 +839,100 @@ private fun SubscriptionsDialog(state: FeedUiState, onSelect: (Long?) -> Unit, o
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.feed_close)) } },
+        dismissButton = if (onManage != null) {
+            { TextButton(onClick = onManage) { Text(stringResource(R.string.feed_manage)) } }
+        } else null,
     )
+}
+
+/**
+ * Abonnements bei Nextcloud beenden. Das löscht den Feed samt Artikeln auf dem Server und ist nicht umkehrbar,
+ * daher nach einer Bestätigung.
+ */
+@Composable
+private fun ManageSubscriptionsDialog(state: FeedUiState, onEnd: (Long) -> Unit, onDismiss: () -> Unit) {
+    var confirm by remember { mutableStateOf<FeedInfo?>(null) }
+    val feeds = remember(state.feeds) {
+        state.feeds.values.sortedBy { it.title.lowercase(Locale.getDefault()) }
+    }
+    val busy = state.unsubscribingId != null
+    AlertDialog(
+        onDismissRequest = { if (!busy) onDismiss() },
+        containerColor = DialogColor,
+        titleContentColor = WeatherText,
+        textContentColor = WeatherText,
+        title = { Text(stringResource(R.string.feed_manage_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    stringResource(R.string.feed_manage_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = WeatherTextMuted,
+                )
+                state.manageProblem?.let {
+                    Text(stringResource(problemText(it)), style = MaterialTheme.typography.bodySmall, color = ErrorColor)
+                }
+                Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState())) {
+                    feeds.forEach { feed ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                feed.title.ifBlank { feed.link.orEmpty() },
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (state.unsubscribingId == feed.id) {
+                                CircularProgressIndicator(
+                                    Modifier.padding(horizontal = 12.dp).size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = WeatherText,
+                                )
+                            } else {
+                                TextButton(
+                                    onClick = { confirm = feed },
+                                    enabled = !busy,
+                                    colors = ButtonDefaults.textButtonColors(contentColor = ErrorColor),
+                                ) { Text(stringResource(R.string.feed_manage_end)) }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onDismiss,
+                enabled = !busy,
+                colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+            ) { Text(stringResource(R.string.feed_close)) }
+        },
+    )
+    confirm?.let { feed ->
+        val title = feed.title.ifBlank { feed.link.orEmpty() }
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            containerColor = DialogColor,
+            titleContentColor = WeatherText,
+            textContentColor = WeatherText,
+            title = { Text(stringResource(R.string.feed_manage_confirm_title)) },
+            text = { Text(stringResource(R.string.feed_manage_confirm, title)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirm = null
+                        onEnd(feed.id)
+                    },
+                    colors = ButtonDefaults.textButtonColors(contentColor = ErrorColor),
+                ) { Text(stringResource(R.string.feed_manage_confirm_yes)) }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { confirm = null },
+                    colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                ) { Text(stringResource(R.string.feed_cancel)) }
+            },
+        )
+    }
 }
 
 @Composable

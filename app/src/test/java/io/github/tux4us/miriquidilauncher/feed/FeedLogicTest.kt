@@ -111,4 +111,39 @@ class FeedLogicTest {
         assertEquals(10, kept.count { it.feedId == 2L })
         assertEquals(max + 1000L, kept.first().id)
     }
+
+    @Test fun passedUnreadCountsItemsAboveFirstVisible() {
+        val list = listOf(item(1), item(2, unread = false), item(3), item(4), item(5))
+        assertEquals(listOf(1L, 3L), FeedLogic.passedUnread(list, firstVisibleIndex = 3, atEnd = false, lastVisibleIndex = 4))
+        assertTrue(FeedLogic.passedUnread(list, 0, atEnd = false, lastVisibleIndex = 2).isEmpty())
+    }
+
+    @Test fun passedUnreadAtEndIncludesVisibleItemsAndClampsIndex() {
+        val list = listOf(item(1), item(2), item(3))
+        // Der letzte sichtbare Eintrag kann hinter der Liste liegen (Schaltfläche „Mehr laden“).
+        assertEquals(listOf(1L, 2L, 3L), FeedLogic.passedUnread(list, 1, atEnd = true, lastVisibleIndex = 3))
+        assertEquals(listOf(1L, 2L), FeedLogic.passedUnread(list, 1, atEnd = true, lastVisibleIndex = 1))
+        assertTrue(FeedLogic.passedUnread(emptyList(), 5, atEnd = true, lastVisibleIndex = 9).isEmpty())
+        assertTrue(FeedLogic.passedUnread(list, -1, atEnd = false, lastVisibleIndex = -1).isEmpty())
+    }
+
+    @Test fun markReadAllMarksOnlyGivenIds() {
+        val list = listOf(item(1), item(2), item(3))
+        val out = FeedLogic.markReadAll(list, setOf(1L, 3L, 99L))
+        assertEquals(listOf(false, true, false), out.map { it.unread })
+        assertTrue(FeedLogic.markReadAll(list, emptySet()) === list)
+    }
+
+    @Test fun filterKeepsStickyItemsInUnreadView() {
+        val list = listOf(item(1, unread = false), item(2, unread = false), item(3))
+        assertEquals(listOf(3L), FeedLogic.filter(list, unreadOnly = true).map { it.id })
+        assertEquals(listOf(1L, 3L), FeedLogic.filter(list, unreadOnly = true, keepIds = setOf(1L)).map { it.id })
+        assertEquals(3, FeedLogic.filter(list, unreadOnly = false, keepIds = setOf(1L)).size)
+    }
+
+    @Test fun removeFeedDropsItsItems() {
+        val list = listOf(item(1), item(2).copy(feedId = 2L), item(3))
+        assertEquals(listOf(2L), FeedLogic.removeFeed(list, 1L).map { it.id })
+        assertEquals(3, FeedLogic.removeFeed(list, 77L).size)
+    }
 }

@@ -127,7 +127,7 @@ object BackupCodec {
             sb.append(parts.joinToString(", ")).append("}")
         }
         data.feed?.let { f ->
-            sb.append(",\n  \"feed\": {\"unreadOnly\": ${f.unreadOnly}, \"loadImages\": ${f.loadImages}, \"fullText\": ${f.fullText}")
+            sb.append(",\n  \"feed\": {\"unreadOnly\": ${f.unreadOnly}, \"loadImages\": ${f.loadImages}, \"fullText\": ${f.fullText}, \"markScroll\": ${f.markScroll}")
             f.local?.let { sb.append(", \"local\": ").append(str(FeedCacheCodec.encode(it))) }
             sb.append("}")
         }
@@ -278,7 +278,7 @@ object BackupCodec {
 
     private fun parseFeed(o: Map<String, Any?>): BackupFeed {
         val local = o["local"].asString()?.takeIf { it.length <= MAX_FILE_BYTES }?.let { FeedCacheCodec.decode(it) }?.let { sanitizeLocalFeeds(it) }
-        return BackupFeed(local, o["unreadOnly"] as? Boolean ?: true, o["loadImages"] as? Boolean ?: true, o["fullText"] as? Boolean ?: true)
+        return BackupFeed(local, o["unreadOnly"] as? Boolean ?: true, o["loadImages"] as? Boolean ?: true, o["fullText"] as? Boolean ?: true, o["markScroll"] as? Boolean ?: true)
     }
 
     /**

@@ -78,4 +78,13 @@
     <string name="feed_show_feed_text">Feed-Text</string>
     <string name="feed_full_text_none">Auf der Webseite wurde kein Artikeltext gefunden. Sie benötigt eventuell JavaScript oder eine Anmeldung.</string>
     <string name="feed_full_text_failed">Die Webseite konnte nicht geladen werden.</string>
+    <string name="feed_mark_scroll">Beim Scrollen als gelesen markieren</string>
+    <string name="feed_mark_scroll_hint">Artikel, die oben aus dem Bild laufen, werden als gelesen markiert; der Status wird gebündelt an Nextcloud gesendet.</string>
+    <string name="feed_manage">Abonnements verwalten</string>
+    <string name="feed_manage_title">Abonnements verwalten</string>
+    <string name="feed_manage_hint">Beim Beenden werden der Feed und alle seine Artikel auf dem Nextcloud-Server gelöscht, für alle Geräte und Apps dieses Kontos.</string>
+    <string name="feed_manage_end">Beenden</string>
+    <string name="feed_manage_confirm_title">Abonnement beenden?</string>
+    <string name="feed_manage_confirm">„%1$s“ und alle zugehörigen Artikel werden auf dem Nextcloud-Server gelöscht, für alle Geräte und Apps dieses Kontos. Das lässt sich nicht rückgängig machen.</string>
+    <string name="feed_manage_confirm_yes">Abonnement beenden</string>
 </resources>

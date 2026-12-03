@@ -65,6 +65,15 @@ object NewsApi {
             "&getRead=$includeRead&batchSize=$batchSize&oldestFirst=false" +
             if (offset > 0) "&offset=$offset" else ""
 
+    /** Pfad zum Abonnement mit der Id [feedId] (Abo beenden: `DELETE`). */
+    fun feedPath(feedId: Long): String = "feeds/$feedId"
+
+    /** Pfad zum gebündelten Setzen von Gelesen-Markierungen (`PUT`, Rumpf siehe [readMultipleBody]). */
+    const val READ_MULTIPLE_PATH = "items/read/multiple"
+
+    /** JSON-Rumpf für [READ_MULTIPLE_PATH]: `{"itemIds":[1,2,3]}`. */
+    fun readMultipleBody(itemIds: Collection<Long>): String = "{\"itemIds\":[" + itemIds.joinToString(",") + "]}"
+
     fun parseFeeds(json: String): List<FeedInfo> {
         val feeds = MiniJson.parse(json).asObject()?.get("feeds").asArray() ?: return emptyList()
         return feeds.mapNotNull { entry ->

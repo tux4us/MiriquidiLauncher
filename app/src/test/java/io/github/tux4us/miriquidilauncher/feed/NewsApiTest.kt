@@ -109,4 +109,11 @@ class NewsApiTest {
         val items = NewsApi.parseItems("""{"items":[{"id":1,"body":"$long","unread":true}]}""")
         assertEquals(NewsApi.MAX_BODY_CHARS, items.single().body.length)
     }
+
+    @Test fun feedAndReadMultiplePaths() {
+        assertEquals("feeds/42", NewsApi.feedPath(42L))
+        assertEquals("items/read/multiple", NewsApi.READ_MULTIPLE_PATH)
+        assertEquals("""{"itemIds":[1,3,5]}""", NewsApi.readMultipleBody(listOf(1L, 3L, 5L)))
+        assertEquals("""{"itemIds":[]}""", NewsApi.readMultipleBody(emptyList()))
+    }
 }

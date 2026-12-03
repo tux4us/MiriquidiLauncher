@@ -42,9 +42,28 @@ object FeedLogic {
         keepFeedId: Long? = null,
     ): List<FeedItem> = mergeKeeping(pendingRead, keepFeedId, current, older)
 
-    /** Filtert nach Gelesen-Status und, wenn [feedId] gesetzt ist, nach Abonnement. */
-    fun filter(items: List<FeedItem>, unreadOnly: Boolean, feedId: Long? = null): List<FeedItem> =
-        items.filter { (!unreadOnly || it.unread) && (feedId == null || it.feedId == feedId) }
+    /**
+     * Filtert nach Gelesen-Status und, wenn [feedId] gesetzt ist, nach Abonnement. Artikel in [keepIds] bleiben
+     * auch gelesen sichtbar (beim Scrollen gelesene Artikel verschwinden so nicht unter dem Finger).
+     */
+    fun filter(items: List<FeedItem>, unreadOnly: Boolean, feedId: Long? = null, keepIds: Set<Long> = emptySet()): List<FeedItem> =
+        items.filter { (!unreadOnly || it.unread || it.id in keepIds) && (feedId == null || it.feedId == feedId) }
+
+    /**
+     * Ids der ungelesenen Artikel, die beim Scrollen als gesehen gelten. [visible] ist die angezeigte Liste,
+     * [firstVisibleIndex] der Index des obersten sichtbaren Eintrags: alles davor ist nach oben aus dem Bild
+     * gelaufen. Ist das Listenende erreicht ([atEnd]), gelten auch die Einträge bis [lastVisibleIndex] als gesehen.
+     */
+    fun passedUnread(visible: List<FeedItem>, firstVisibleIndex: Int, atEnd: Boolean, lastVisibleIndex: Int): List<Long> {
+        val upTo = if (atEnd) lastVisibleIndex + 1 else firstVisibleIndex
+        return visible.take(upTo.coerceIn(0, visible.size)).filter { it.unread }.map { it.id }
+    }
+
+    fun markReadAll(items: List<FeedItem>, ids: Set<Long>): List<FeedItem> =
+        if (ids.isEmpty()) items else items.map { if (it.id in ids && it.unread) it.copy(unread = false) else it }
+
+    /** Entfernt ein Abonnement samt seinen Artikeln aus der Liste. */
+    fun removeFeed(items: List<FeedItem>, feedId: Long): List<FeedItem> = items.filter { it.feedId != feedId }
 
     /** Anzahl ungelesener Artikel je Abonnement, bezogen auf die geladenen Artikel. */
     fun unreadCounts(items: List<FeedItem>): Map<Long, Int> =
