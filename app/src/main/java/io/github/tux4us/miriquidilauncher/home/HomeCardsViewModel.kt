@@ -28,6 +28,8 @@ class HomeCardsViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun setWeather(value: Boolean) = update { it.copy(weather = value) }
 
+    fun setMedia(value: Boolean) = update { it.copy(media = value) }
+
     fun setMenuOpacity(value: Float) = update {
         it.copy(menuOpacity = value.coerceIn(HomeCardsSettings.MIN_MENU_OPACITY, HomeCardsSettings.MAX_MENU_OPACITY))
     }

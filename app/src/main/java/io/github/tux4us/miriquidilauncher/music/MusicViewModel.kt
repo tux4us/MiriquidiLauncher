@@ -68,6 +68,8 @@ data class NowPlaying(
     val durationMs: Long = 0L,
     val hasNext: Boolean = false,
     val hasPrevious: Boolean = false,
+    /** `true`, solange etwas geladen ist, das sich fortsetzen lässt (läuft oder pausiert, nicht gestoppt oder beendet). */
+    val resumable: Boolean = false,
 ) {
     val active: Boolean get() = track != null || station != null
     val live: Boolean get() = station != null
@@ -160,6 +162,11 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     fun onActive() {
         withController { updatePlayer() }
         refreshLibrary()
+    }
+
+    /** Card der Startseite: verbindet sich nur, wenn der Wiedergabedienst schon läuft (startet ihn also nicht). */
+    fun attachIfRunning() {
+        if (MusicService.isRunning) withController { updatePlayer() }
     }
 
     fun selectTab(tab: MusicTab) = _state.update { it.copy(tab = tab, openAlbum = null, openArtist = null, openPlaylist = null, showFavorites = false) }
@@ -422,6 +429,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                     durationMs = if (duration == C.TIME_UNSET) track?.durationMs ?: 0L else duration.coerceAtLeast(0L),
                     hasNext = c.hasNextMediaItem(),
                     hasPrevious = c.hasPreviousMediaItem(),
+                    resumable = c.playbackState != Player.STATE_IDLE && c.playbackState != Player.STATE_ENDED,
                 ),
             )
         }

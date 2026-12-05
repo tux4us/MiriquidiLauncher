@@ -40,6 +40,7 @@ class MusicService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
+        isRunning = true
         MusicRuntime.attach(processor)
         // Einstellungen aus dem Speicher, falls der Dienst vor der Oberfläche startet (z. B. Kopfhörertaste).
         scope.launch {
@@ -101,6 +102,7 @@ class MusicService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        isRunning = false
         MusicRuntime.detach(processor)
         scope.cancel()
         session?.run {
@@ -111,10 +113,15 @@ class MusicService : MediaSessionService() {
         super.onDestroy()
     }
 
-    private companion object {
-        const val SESSION_ID = "music"
-        const val NOTIFICATION_ID = 1002
-        const val CHANNEL_ID = "music_playback"
-        const val USER_AGENT = "MiriquidiLauncher/1.0 (FOSS Android launcher; https://github.com/tux4us)"
+    companion object {
+        /** `true`, solange der Dienst existiert; ohne ihn kann nichts geladen sein (Card der Startseite). */
+        @Volatile
+        var isRunning: Boolean = false
+            private set
+
+        private const val SESSION_ID = "music"
+        private const val NOTIFICATION_ID = 1002
+        private const val CHANNEL_ID = "music_playback"
+        private const val USER_AGENT = "MiriquidiLauncher/1.0 (FOSS Android launcher; https://github.com/tux4us)"
     }
 }

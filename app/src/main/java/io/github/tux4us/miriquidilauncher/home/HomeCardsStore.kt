@@ -28,6 +28,7 @@ private val Context.homeCardsDataStore: DataStore<Preferences> by preferencesDat
  * @property messages Card mit ungelesenen Nachrichten des Messengers
  * @property messagesText Card zeigt Absender und Textvorschau (sonst nur Gespräch und Anzahl)
  * @property weather Card mit dem aktuellen Wetter und animiertem Hintergrund
+ * @property media Card mit laufender oder pausierter Wiedergabe (Podcast, Musik, Radio) samt Steuerung
  * @property menuOpacity Deckkraft der Fläche des Scope-Menüs (0,1 bis 1,0)
  */
 data class HomeCardsSettings(
@@ -36,6 +37,7 @@ data class HomeCardsSettings(
     val messagesText: Boolean = true,
     val weather: Boolean = false,
     val menuOpacity: Float = DEFAULT_MENU_OPACITY,
+    val media: Boolean = false,
 ) {
     companion object {
         /** Deckkraft des Scope-Menüs, die dem bisherigen Aussehen entspricht. */
@@ -56,6 +58,7 @@ class HomeCardsStore(context: Context) {
                 messages = p[MESSAGES] ?: false,
                 messagesText = p[MESSAGES_TEXT] ?: true,
                 weather = p[WEATHER] ?: false,
+                media = p[MEDIA] ?: false,
                 menuOpacity = (p[MENU_OPACITY] ?: HomeCardsSettings.DEFAULT_MENU_OPACITY)
                     .coerceIn(HomeCardsSettings.MIN_MENU_OPACITY, HomeCardsSettings.MAX_MENU_OPACITY),
             )
@@ -69,6 +72,7 @@ class HomeCardsStore(context: Context) {
             it[MESSAGES] = value.messages
             it[MESSAGES_TEXT] = value.messagesText
             it[WEATHER] = value.weather
+            it[MEDIA] = value.media
             it[MENU_OPACITY] = value.menuOpacity
         }
     }
@@ -78,6 +82,7 @@ class HomeCardsStore(context: Context) {
         val MESSAGES = booleanPreferencesKey("messages")
         val MESSAGES_TEXT = booleanPreferencesKey("messages_text")
         val WEATHER = booleanPreferencesKey("weather")
+        val MEDIA = booleanPreferencesKey("media")
         val MENU_OPACITY = floatPreferencesKey("menu_opacity")
     }
 }

@@ -4,22 +4,32 @@ package io.github.tux4us.miriquidilauncher.scopes
 import io.github.tux4us.miriquidilauncher.data.ListOrder
 
 /**
- * Seitenfolge des seitlichen Pagers: die Startseite (Seite 0) und danach die sichtbaren Scopes in ihrer Reihenfolge.
- * Scopes werden hier über ihre Kennung (Name) geführt, damit die Logik ohne Android-Klassen testbar bleibt.
+ * Seitenfolge des seitlichen Pagers: optional die Scope [left] links neben der Startseite, dann die Startseite und
+ * danach die übrigen sichtbaren Scopes in ihrer Reihenfolge. [left] erscheint nicht zusätzlich rechts; ist sie nicht
+ * sichtbar, beginnt der Pager mit der Startseite. Scopes werden hier über ihre Kennung (Name) geführt, damit die Logik
+ * ohne Android-Klassen testbar bleibt.
  */
-data class ScopePages(val visible: List<String>) {
+data class ScopePages(val visible: List<String>, val left: String? = null) {
+    private val leftShown: String? = left?.takeIf { it in visible }
+    private val right: List<String> = visible.filter { it != leftShown }
+
+    /** Alle Seiten von links nach rechts; `null` steht für die Startseite. */
+    private val ids: List<String?> = listOfNotNull(leftShown) + listOf<String?>(null) + right
+
+    /** Seite der Startseite. */
+    val home: Int get() = if (leftShown == null) 0 else 1
+
     /** Anzahl der Seiten einschließlich der Startseite. */
-    val count: Int get() = visible.size + 1
+    val count: Int get() = ids.size
+
+    /** Kennung der Scope unmittelbar rechts der Startseite; `null`, wenn es dort keine gibt. */
+    val firstRight: String? get() = right.firstOrNull()
 
     /** Seite der Scope [id]; `null`, wenn sie ausgeblendet ist. */
-    fun pageOf(id: String): Int? = visible.indexOf(id).takeIf { it >= 0 }?.plus(1)
+    fun pageOf(id: String): Int? = ids.indexOf(id).takeIf { it >= 0 }
 
     /** Kennung der Scope auf [page]; `null` für die Startseite und für Seiten außerhalb. */
-    fun idAt(page: Int): String? = visible.getOrNull(page - 1)
-
-    companion object {
-        const val LAUNCHER = 0
-    }
+    fun idAt(page: Int): String? = ids.getOrNull(page)
 }
 
 /**

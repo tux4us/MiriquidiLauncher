@@ -143,7 +143,6 @@ import java.util.Date
 
 private const val PAGE_COUNT = 2
 private const val PAGE_HOME = 0
-private const val SIDE_PAGE_LAUNCHER = ScopePages.LAUNCHER
 
 private val Scrim = Color.Black.copy(alpha = 0.55f)
 private val TextPrimary = Color.White
@@ -152,7 +151,7 @@ private val TextSecondary = Color.White.copy(alpha = 0.7f)
 /**
  * Hauptbildschirm mit zwei vertikal angeordneten Seiten:
  * 0 = Home (Uhr, Datum, Scopes-Button, Suchfeld über die ganze Breite am unteren Rand), 1 = App-Grid.
- * Seitlich liegen die Scopes (siehe [Scope]): Einstellungen, Startseite, App-Favoriten, Kontakt-Favoriten,
+ * Seitlich liegen die Scopes (siehe [Scope]): links die Einstellungen, rechts App-Favoriten, Kontakt-Favoriten,
  * App-Gruppen, Wetter, Kalender, Feed, System, Kurse, Rechner.
  *
  * Zurück-Taste und Home-Taste führen immer zuerst zur Home-Seite; eine laufende Suche wird dabei
@@ -219,8 +218,11 @@ fun LauncherScreen(
     val visibleScopes = remember(hiddenScopes, scopeOrder) {
         ScopeVisibility.visible(scopeOrder, hiddenScopes, PinnedScopeNames).map { Scope.valueOf(it) }
     }
-    val pages = remember(visibleScopes) { ScopePages(visibleScopes.map { it.name }) }
-    val sidePagerState = rememberPagerState(initialPage = SIDE_PAGE_LAUNCHER, pageCount = { pages.count })
+    // Die Einstellungen liegen links neben der Startseite, alle anderen Scopes rechts davon.
+    val pages = remember(visibleScopes) { ScopePages(visibleScopes.map { it.name }, left = Scope.Settings.name) }
+    // Die Einstellungen sind nicht ausblendbar, die Seite der Startseite ändert sich daher zur Laufzeit nicht.
+    val homePage = pages.home
+    val sidePagerState = rememberPagerState(initialPage = homePage, pageCount = { pages.count })
     val currentScope = pages.idAt(sidePagerState.currentPage)?.let { Scope.valueOf(it) }
     // Werden Scopes ein- oder ausgeblendet, verschieben sich die Seiten; die gezeigte Scope bleibt stehen.
     val pageTracker = remember { PageTracker(pages) }
@@ -391,7 +393,7 @@ fun LauncherScreen(
             recentsOpen = false
             focusManager.clearFocus()
             keyboardController?.hide()
-            if (sidePagerState.currentPage != SIDE_PAGE_LAUNCHER) sidePagerState.animateScrollToPage(SIDE_PAGE_LAUNCHER)
+            if (sidePagerState.currentPage != homePage) sidePagerState.animateScrollToPage(homePage)
             pagerState.animateScrollToPage(PAGE_HOME)
         }
     }
@@ -404,8 +406,8 @@ fun LauncherScreen(
         }
     }
     // Auf der Wetter- und der Einstellungsseite führt Zurück zum Launcher.
-    BackHandler(enabled = sidePagerState.currentPage != SIDE_PAGE_LAUNCHER) {
-        scope.launch { sidePagerState.animateScrollToPage(SIDE_PAGE_LAUNCHER) }
+    BackHandler(enabled = sidePagerState.currentPage != homePage) {
+        scope.launch { sidePagerState.animateScrollToPage(homePage) }
     }
     // Später deklariert, daher vorrangig: Zurück schließt zuerst das Schnellmenü.
     BackHandler(enabled = menuState.isOpen) {
@@ -427,9 +429,9 @@ fun LauncherScreen(
             userScrollEnabled = query.isEmpty() && !menuState.isOpen && !cameraBusy &&
                 !(feedArticleOpen && currentScope == Scope.Feed) &&
                 !(podcastDetailOpen && currentScope == Scope.Podcasts) &&
-                (sidePagerState.currentPage != SIDE_PAGE_LAUNCHER || pagerState.currentPage == PAGE_HOME),
+                (sidePagerState.currentPage != homePage || pagerState.currentPage == PAGE_HOME),
         ) { sidePage ->
-            if (sidePage == SIDE_PAGE_LAUNCHER) {
+            if (sidePage == homePage) {
                 VerticalPager(
                     state = pagerState,
                     modifier = Modifier.fillMaxSize(),
@@ -461,7 +463,7 @@ fun LauncherScreen(
                             unreadRooms = homeUnread,
                             weatherReport = weatherState.report,
                             weatherAnimated = weatherState.backgroundAnimated,
-                            homeVisible = sidePagerState.currentPage == SIDE_PAGE_LAUNCHER && pagerState.currentPage == PAGE_HOME,
+                            homeVisible = sidePagerState.currentPage == homePage && pagerState.currentPage == PAGE_HOME,
                             onChatRefresh = chatViewModel::refreshHome,
                             onOpenChat = { token ->
                                 // Das Gespräch wird sofort geöffnet, wenn es bekannt ist; die Seite muss in jedem Fall gewechselt werden.
@@ -478,8 +480,9 @@ fun LauncherScreen(
                             onOpenScope = { target ->
                                 pageOf(target)?.let { page -> scope.launch { sidePagerState.animateScrollToPage(page) } }
                             },
-                            // Die Sichtbarkeit enthält immer die Einstellungen, die Liste ist also nie leer.
-                            firstScope = visibleScopes.first(),
+                            firstScope = pages.firstRight?.let { Scope.valueOf(it) },
+                            podcastsViewModel = podcastsViewModel,
+                            musicViewModel = musicViewModel,
                             onQuickMenuEvent = ::dispatchMenuEvent,
                             onQuickMenuAnchorChanged = { kind, bounds ->
                                 if (!(menuState.isOpen && activeKind == kind)) menuAnchors[kind] = bounds
@@ -593,7 +596,7 @@ fun LauncherScreen(
         }
 
         // Jede Scope-Seite hat einen Home-Button, der zurück zur Startseite wischt.
-        if (sidePagerState.currentPage != SIDE_PAGE_LAUNCHER) {
+        if (sidePagerState.currentPage != homePage) {
             // Nachbar-Scopes in der Reihenfolge der sichtbaren Seiten.
             val page = sidePagerState.currentPage
             val leftTarget = pages.idAt(page - 1)?.let { Scope.valueOf(it) }
@@ -614,7 +617,7 @@ fun LauncherScreen(
                     )
                 }
                 HomeButton(
-                    onClick = { scope.launch { sidePagerState.animateScrollToPage(SIDE_PAGE_LAUNCHER) } },
+                    onClick = { scope.launch { sidePagerState.animateScrollToPage(homePage) } },
                 )
                 if (rightTarget != null) {
                     NeighborScopeButton(
@@ -772,7 +775,9 @@ private fun HomePage(
     dogDue: List<DueEntry>,
     onAgendaOpen: (AgendaView) -> Unit,
     onOpenScope: (Scope) -> Unit,
-    firstScope: Scope,
+    firstScope: Scope?,
+    podcastsViewModel: PodcastsViewModel,
+    musicViewModel: MusicViewModel,
     onQuickMenuEvent: (QuickMenuKind, QuickMenuEvent) -> Unit,
     onQuickMenuAnchorChanged: (QuickMenuKind, Bounds) -> Unit,
     onScanQr: () -> Unit,
@@ -797,6 +802,14 @@ private fun HomePage(
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
                     ClockHeader()
+                    if (homeSettings.media) {
+                        MediaHomeCard(
+                            podcastsViewModel = podcastsViewModel,
+                            musicViewModel = musicViewModel,
+                            visible = homeVisible,
+                            onOpen = onOpenScope,
+                        )
+                    }
                     if (homeSettings.weather) {
                         WeatherHomeCard(
                             report = weatherReport,
@@ -869,12 +882,12 @@ private fun HomePage(
 
 /**
  * Button-Leiste unter dem Suchfeld: Pfeil-Button zu den Einstellungen (links), Scopes-Button (nimmt die
- * übrige Breite, `Modifier.weight(1f)`), Pfeil-Button zur ersten sichtbaren Scope (rechts; standardmäßig die
- * App-Favoriten).
+ * übrige Breite, `Modifier.weight(1f)`), Pfeil-Button zur Scope rechts neben der Startseite (standardmäßig die
+ * App-Favoriten). Die Buttons entsprechen den Wischrichtungen.
  */
 @Composable
 private fun QuickMenuBar(
-    firstScope: Scope,
+    firstScope: Scope?,
     onOpenScope: (Scope) -> Unit,
     onQuickMenuEvent: (QuickMenuKind, QuickMenuEvent) -> Unit,
     onQuickMenuAnchorChanged: (QuickMenuKind, Bounds) -> Unit,
@@ -892,7 +905,9 @@ private fun QuickMenuBar(
             onAnchorChanged = { onQuickMenuAnchorChanged(QuickMenuKind.Scopes, it) },
             modifier = Modifier.weight(1f),
         )
-        NeighborScopeButton(target = firstScope, toRight = true, onClick = { onOpenScope(firstScope) })
+        if (firstScope != null) {
+            NeighborScopeButton(target = firstScope, toRight = true, onClick = { onOpenScope(firstScope) })
+        }
     }
 }
 

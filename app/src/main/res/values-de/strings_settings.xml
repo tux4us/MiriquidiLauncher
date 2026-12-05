@@ -55,7 +55,7 @@
     <string name="settings_license_notices">Open-Source-Lizenzen</string>
     <string name="settings_license_close">Schließen</string>
     <string name="settings_section_scopes">Scopes</string>
-    <string name="settings_scopes_text">Scopes mit Häkchen werden angezeigt. Mit den Pfeilen wird die Reihenfolge festgelegt, in der die Scopes beim Wischen und im Scopes-Menü erscheinen. Ausgeblendete Scopes verschwinden aus beidem. Startseite und Einstellungen bleiben immer erreichbar. Scopes mit Internetabruf (Wetter, FeedReader, Podcasts, Kurse) und Hunde sind nach der Installation ausgeblendet; vor dem ersten Einblenden fragt der Launcher dich um Erlaubnis.</string>
+    <string name="settings_scopes_text">Scopes mit Häkchen werden angezeigt. Mit den Pfeilen wird die Reihenfolge festgelegt, in der die Scopes beim Wischen und im Scopes-Menü erscheinen. Ausgeblendete Scopes verschwinden aus beidem. Startseite und Einstellungen bleiben immer erreichbar; die Einstellungen liegen links neben der Startseite (Wischen nach rechts), unabhängig von ihrer Position in dieser Liste. Scopes mit Internetabruf (Wetter, FeedReader, Podcasts, Kurse) und Hunde sind nach der Installation ausgeblendet; vor dem ersten Einblenden fragt der Launcher dich um Erlaubnis.</string>
     <string name="settings_scopes_reset_order">Reihenfolge zurücksetzen</string>
     <string name="settings_network_consent_title">%1$s einblenden?</string>
     <string name="settings_network_consent_allow">Einblenden und erlauben</string>
@@ -78,6 +78,9 @@
     <string name="support_prompt_later">Nicht jetzt</string>
     <string name="settings_home_tomorrow_title">Termine von morgen anzeigen</string>
     <string name="settings_home_tomorrow_text">Die Termin-Card zeigt zusätzlich die Termine des folgenden Tages. Benötigt die Terminübersicht.</string>
+    <string name="settings_home_media_title">Wiedergabe-Card anzeigen</string>
+    <string name="settings_home_media_text">Zeigt laufende oder pausierte Podcasts, Musik und Radio mit Steuerung. Verschwindet beim Stoppen.</string>
+    <string name="home_media_stop">Wiedergabe beenden</string>
     <string name="settings_home_weather_title">Wetter-Card anzeigen</string>
     <string name="settings_home_weather_text">Aktuelle Werte mit passendem animiertem Hintergrund. Nutzt die Wetterdaten der Wetter-Scope (Netzwerkzugriff).</string>
     <string name="settings_home_messages_title">Card für ungelesene Nachrichten anzeigen</string>

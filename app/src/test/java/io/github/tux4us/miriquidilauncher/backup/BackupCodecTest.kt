@@ -13,6 +13,7 @@ import io.github.tux4us.miriquidilauncher.feed.FeedInfo
 import io.github.tux4us.miriquidilauncher.feed.FeedItem
 import io.github.tux4us.miriquidilauncher.feed.FeedSnapshot
 import io.github.tux4us.miriquidilauncher.feed.LocalFeeds
+import io.github.tux4us.miriquidilauncher.home.HomeCardsSettings
 import io.github.tux4us.miriquidilauncher.markets.ChartChoice
 import io.github.tux4us.miriquidilauncher.markets.ChartCurrency
 import io.github.tux4us.miriquidilauncher.markets.ChartRange
@@ -48,6 +49,16 @@ class BackupCodecTest {
         selectedPlace = GeoPlace("Berlin", 52.52, 13.405),
         shadowHeights = ShadowHeights(1.8, 0.5),
     )
+
+    @Test fun homeCardsRoundTripWithPlaybackCard() {
+        val cards = HomeCardsSettings(weather = true, media = true)
+        assertEquals(cards, BackupCodec.decode(BackupCodec.encode(full.copy(homeCards = cards), "x")).homeCards)
+    }
+
+    @Test fun olderBackupLeavesPlaybackCardOff() {
+        val text = BackupCodec.encode(full, "x").trimEnd().removeSuffix("}") + ",\n  \"homeCards\": {\"weather\": true}\n}\n"
+        assertEquals(HomeCardsSettings(weather = true), BackupCodec.decode(text).homeCards)
+    }
 
     @Test fun roundTrip() {
         val text = BackupCodec.encode(full, "2026-10-02T21:51:00Z")

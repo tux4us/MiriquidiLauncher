@@ -290,6 +290,12 @@ fun SettingsScreen(
                         onChange = homeCardsViewModel::setTomorrow,
                     )
                     HomeCheckRow(
+                        title = stringResource(R.string.settings_home_media_title),
+                        text = stringResource(R.string.settings_home_media_text),
+                        checked = homeCards.media,
+                        onChange = homeCardsViewModel::setMedia,
+                    )
+                    HomeCheckRow(
                         title = stringResource(R.string.settings_home_weather_title),
                         text = stringResource(R.string.settings_home_weather_text),
                         checked = homeCards.weather,

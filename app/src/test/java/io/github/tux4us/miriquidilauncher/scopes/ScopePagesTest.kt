@@ -13,7 +13,8 @@ class ScopePagesTest {
     fun pagesStartWithTheLauncher() {
         val pages = ScopePages(order)
         assertEquals(6, pages.count)
-        assertNull(pages.idAt(ScopePages.LAUNCHER))
+        assertEquals(0, pages.home)
+        assertNull(pages.idAt(pages.home))
         assertEquals("A", pages.idAt(1))
         assertEquals("Camera", pages.idAt(5))
         assertNull(pages.idAt(6))
@@ -21,6 +22,36 @@ class ScopePagesTest {
         assertEquals(1, pages.pageOf("A"))
         assertEquals(4, pages.pageOf("Settings"))
         assertNull(pages.pageOf("Unknown"))
+    }
+
+    @Test
+    fun leftScopeSitsBeforeTheLauncherAndNotOnTheRight() {
+        val pages = ScopePages(order, left = "Settings")
+        assertEquals(6, pages.count)
+        assertEquals(1, pages.home)
+        assertEquals("Settings", pages.idAt(0))
+        assertNull(pages.idAt(1))
+        assertEquals("A", pages.idAt(2))
+        assertEquals("Camera", pages.idAt(5))
+        assertEquals(0, pages.pageOf("Settings"))
+        assertEquals(5, pages.pageOf("Camera"))
+        assertEquals("A", pages.firstRight)
+    }
+
+    @Test
+    fun leftScopeDoesNotChangeTheFirstRightScopeWhenItLeadsTheOrder() {
+        val pages = ScopePages(listOf("Settings", "B"), left = "Settings")
+        assertEquals("B", pages.firstRight)
+        assertNull(ScopePages(listOf("Settings"), left = "Settings").firstRight)
+        assertEquals(2, ScopePages(listOf("Settings"), left = "Settings").count)
+    }
+
+    @Test
+    fun missingLeftScopeKeepsTheLauncherFirst() {
+        val pages = ScopePages(listOf("A", "B"), left = "Settings")
+        assertEquals(0, pages.home)
+        assertEquals(3, pages.count)
+        assertEquals(1, pages.pageOf("A"))
     }
 
     @Test

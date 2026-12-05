@@ -57,6 +57,11 @@ data class PlayerUi(
     val buffering: Boolean = false,
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
+    /** Titel und Podcastname; stammen aus der Folge, ersatzweise aus den Metadaten der Wiedergabe. */
+    val title: String = "",
+    val subtitle: String = "",
+    /** `true`, solange etwas geladen ist, das sich fortsetzen lässt (läuft oder pausiert, nicht gestoppt oder beendet). */
+    val resumable: Boolean = false,
 )
 
 data class PodcastsUiState(
@@ -115,6 +120,11 @@ class PodcastsViewModel(application: Application) : AndroidViewModel(application
             updatePlayer()
         }
 
+        // Auch Änderungen aus der Benachrichtigung oder vom Kopfhörer bei pausierter Wiedergabe übernehmen.
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) = updatePlayer()
+
+        override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) = updatePlayer()
+
         override fun onPlayerError(error: PlaybackException) {
             notice(PodcastNotice(NoticeKind.PLAYBACK_FAILED))
             updatePlayer()
@@ -154,6 +164,11 @@ class PodcastsViewModel(application: Application) : AndroidViewModel(application
     fun onActive() {
         withController { updatePlayer() }
         if (System.currentTimeMillis() - lastRefreshMillis > REFRESH_INTERVAL_MS) refreshAll()
+    }
+
+    /** Card der Startseite: verbindet sich nur, wenn der Wiedergabedienst schon läuft (startet ihn also nicht). */
+    fun attachIfRunning() {
+        if (PlaybackService.isRunning) withController { updatePlayer() }
     }
 
     fun selectTab(tab: PodcastTab) = _state.update { it.copy(tab = tab, selectedPodcast = null, openEpisode = null, showAll = false) }
@@ -511,7 +526,9 @@ class PodcastsViewModel(application: Application) : AndroidViewModel(application
             c.setPlaybackSpeed(data.speed)
             c.prepare()
             c.play()
-            _state.update { it.copy(player = PlayerUi(episode = episode, buffering = true)) }
+            _state.update {
+                it.copy(player = PlayerUi(episode = episode, buffering = true, title = episode.title, subtitle = episode.podcastTitle, resumable = true))
+            }
         }
     }
 
@@ -565,6 +582,9 @@ class PodcastsViewModel(application: Application) : AndroidViewModel(application
                     buffering = c.playbackState == Player.STATE_BUFFERING,
                     positionMs = c.currentPosition.coerceAtLeast(0L),
                     durationMs = duration,
+                    title = episode?.title ?: c.mediaMetadata.title?.toString().orEmpty(),
+                    subtitle = episode?.podcastTitle ?: c.mediaMetadata.artist?.toString().orEmpty(),
+                    resumable = c.playbackState != Player.STATE_IDLE && c.playbackState != Player.STATE_ENDED,
                 ),
             )
         }

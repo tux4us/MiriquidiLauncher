@@ -18,6 +18,7 @@ class PlaybackService : MediaSessionService() {
 
     override fun onCreate() {
         super.onCreate()
+        isRunning = true
         val player = ExoPlayer.Builder(this)
             .setAudioAttributes(
                 AudioAttributes.Builder().setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).setUsage(C.USAGE_MEDIA).build(),
@@ -39,11 +40,19 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        isRunning = false
         session?.run {
             player.release()
             release()
         }
         session = null
         super.onDestroy()
+    }
+
+    companion object {
+        /** `true`, solange der Dienst existiert; ohne ihn kann nichts geladen sein (Card der Startseite). */
+        @Volatile
+        var isRunning: Boolean = false
+            private set
     }
 }

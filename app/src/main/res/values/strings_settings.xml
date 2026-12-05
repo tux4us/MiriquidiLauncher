@@ -55,7 +55,7 @@
     <string name="settings_license_notices">Open-source licenses</string>
     <string name="settings_license_close">Close</string>
     <string name="settings_section_scopes">Scopes</string>
-    <string name="settings_scopes_text">Checked scopes are shown. The arrows set the order in which scopes appear when swiping and in the Scopes menu. Hidden scopes disappear from both. The home screen and the settings always stay available. Scopes that fetch data from the internet (Weather, FeedReader, Podcasts, Markets) and Dogs are hidden after installation; the launcher asks for your permission before showing them for the first time.</string>
+    <string name="settings_scopes_text">Checked scopes are shown. The arrows set the order in which scopes appear when swiping and in the Scopes menu. Hidden scopes disappear from both. The home screen and the settings always stay available; the settings are on the left of the home screen (swipe right), regardless of their position in this list. Scopes that fetch data from the internet (Weather, FeedReader, Podcasts, Markets) and Dogs are hidden after installation; the launcher asks for your permission before showing them for the first time.</string>
     <string name="settings_scopes_reset_order">Reset order</string>
     <string name="settings_network_consent_title">Show %1$s?</string>
     <string name="settings_network_consent_allow">Show and allow</string>
@@ -78,6 +78,9 @@
     <string name="support_prompt_later">Not now</string>
     <string name="settings_home_tomorrow_title">Show tomorrow\'s events</string>
     <string name="settings_home_tomorrow_text">The agenda card also lists the events of the following day. Requires the agenda.</string>
+    <string name="settings_home_media_title">Show playback card</string>
+    <string name="settings_home_media_text">Shows playing or paused podcasts, music and radio with controls. Disappears when stopped.</string>
+    <string name="home_media_stop">Stop playback</string>
     <string name="settings_home_weather_title">Show weather card</string>
     <string name="settings_home_weather_text">Current values with a matching animated background. Uses the weather data of the Weather scope (network access).</string>
     <string name="settings_home_messages_title">Show card for unread messages</string>
