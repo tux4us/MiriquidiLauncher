@@ -37,7 +37,9 @@ import io.github.tux4us.miriquidilauncher.data.FavoritesStore
 import io.github.tux4us.miriquidilauncher.data.PickedContact
 import io.github.tux4us.miriquidilauncher.search.ActionSearchProvider
 import io.github.tux4us.miriquidilauncher.search.AppSearchProvider
+import io.github.tux4us.miriquidilauncher.later.LaterStore
 import io.github.tux4us.miriquidilauncher.search.ContactSearchProvider
+import io.github.tux4us.miriquidilauncher.search.LaterSearchProvider
 import io.github.tux4us.miriquidilauncher.search.SearchEngine
 import io.github.tux4us.miriquidilauncher.search.SearchResult
 import io.github.tux4us.miriquidilauncher.search.SettingsSearchProvider
@@ -57,6 +59,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     private val groupsStore = AppGroupsStore(application)
     private val contactWaysRepository = ContactWaysRepository(application)
     private val webAppStore = WebAppStore(application)
+    private val laterStore = LaterStore(application)
     private val searchEngine = SearchEngine(
         listOf(
             AppSearchProvider { repository.apps.value },
@@ -64,6 +67,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             SettingsSearchProvider(application),
             ActionSearchProvider(application),
             WebAppSearchProvider { webAppStore.current() },
+            LaterSearchProvider { laterStore.current().items },
         ),
     )
 
@@ -96,7 +100,10 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     private val searchRefresh = MutableStateFlow(0)
 
     val searchState: StateFlow<SearchState> =
-        combine(_query.debounce(SEARCH_DEBOUNCE_MS), repository.apps, searchRefresh, webAppStore.apps) { query, _, _, _ -> query }
+        combine(_query.debounce(SEARCH_DEBOUNCE_MS), repository.apps, searchRefresh, webAppStore.apps, laterStore.data) {
+                query, _, _, _, _ ->
+            query
+        }
             .mapLatest { query -> SearchState(query, searchEngine.search(query)) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), SearchState("", emptyList()))
 

@@ -33,6 +33,7 @@ import io.github.tux4us.miriquidilauncher.podcasts.PodcastsViewModel
 import io.github.tux4us.miriquidilauncher.calculator.CalculatorViewModel
 import io.github.tux4us.miriquidilauncher.converter.ConverterViewModel
 import io.github.tux4us.miriquidilauncher.dogs.DogViewModel
+import io.github.tux4us.miriquidilauncher.later.LaterViewModel
 import io.github.tux4us.miriquidilauncher.recents.RecentsViewModel
 import io.github.tux4us.miriquidilauncher.ui.LauncherScreen
 import io.github.tux4us.miriquidilauncher.ui.LauncherTheme
@@ -61,6 +62,7 @@ class MainActivity : ComponentActivity() {
     private val agendaViewModel: AgendaViewModel by viewModels()
     private val homeCardsViewModel: HomeCardsViewModel by viewModels()
     private val dogViewModel: DogViewModel by viewModels()
+    private val laterViewModel: LaterViewModel by viewModels()
     private val recentsViewModel: RecentsViewModel by viewModels()
     private val settingsViewModel: SettingsViewModel by viewModels()
 
@@ -101,6 +103,7 @@ class MainActivity : ComponentActivity() {
                     agendaViewModel = agendaViewModel,
                     homeCardsViewModel = homeCardsViewModel,
                     dogViewModel = dogViewModel,
+                    laterViewModel = laterViewModel,
                     recentsViewModel = recentsViewModel,
                     settingsViewModel = settingsViewModel,
                     contactsGranted = contactsGranted,

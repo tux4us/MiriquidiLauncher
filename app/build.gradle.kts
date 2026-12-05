@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.tux4us.miriquidilauncher"
         minSdk = 26
         targetSdk = 36
-        versionCode = 56
-        versionName = "1.2.8"
+        versionCode = 57
+        versionName = "1.3.0"
     }
 
     buildTypes {

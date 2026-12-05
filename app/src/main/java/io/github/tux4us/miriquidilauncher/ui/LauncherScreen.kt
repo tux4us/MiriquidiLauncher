@@ -124,6 +124,8 @@ import io.github.tux4us.miriquidilauncher.quickmenu.QuickMenuMetrics
 import io.github.tux4us.miriquidilauncher.quickmenu.QuickMenuState
 import io.github.tux4us.miriquidilauncher.quickmenu.isOpen
 import io.github.tux4us.miriquidilauncher.search.ActionResult
+import io.github.tux4us.miriquidilauncher.search.LaterResult
+import io.github.tux4us.miriquidilauncher.later.LaterViewModel
 import io.github.tux4us.miriquidilauncher.calculator.CalculatorViewModel
 import io.github.tux4us.miriquidilauncher.converter.ConverterViewModel
 import io.github.tux4us.miriquidilauncher.dogs.DogLogic
@@ -182,6 +184,7 @@ fun LauncherScreen(
     agendaViewModel: AgendaViewModel,
     homeCardsViewModel: HomeCardsViewModel,
     dogViewModel: DogViewModel,
+    laterViewModel: LaterViewModel,
     recentsViewModel: RecentsViewModel,
     settingsViewModel: SettingsViewModel,
     contactsGranted: Boolean,
@@ -208,6 +211,7 @@ fun LauncherScreen(
     var recentsOpen by remember { mutableStateOf(false) }
     val showSupportPrompt by settingsViewModel.showSupportPrompt.collectAsStateWithLifecycle()
     if (showSupportPrompt) SupportPromptDialog(onDismiss = settingsViewModel::dismissSupportPrompt)
+    LaterDialogs(laterViewModel)
     val hiddenScopes by settingsViewModel.hiddenScopes.collectAsStateWithLifecycle()
     // Die Karte „Hunde“ erscheint nur bei eingeblendeter Hunde-Scope.
     val dogsShown = Scope.Dogs.name !in hiddenScopes
@@ -338,6 +342,11 @@ fun LauncherScreen(
                 } else {
                     reportFailure()
                 }
+            }
+            is LaterResult -> {
+                focusManager.clearFocus()
+                viewModel.setQuery("")
+                openLaterItem(context, laterViewModel, result.item)
             }
             else -> Unit
         }
@@ -473,6 +482,7 @@ fun LauncherScreen(
                             onWeatherRefresh = weatherViewModel::onScreenShown,
                             onAgendaRefresh = agendaViewModel::refresh,
                             dogDue = dogDue,
+                            laterViewModel = laterViewModel,
                             onAgendaOpen = { view ->
                                 calendarViewModel.openDay(view.day)
                                 pageOf(Scope.Calendar)?.let { page -> scope.launch { sidePagerState.animateScrollToPage(page) } }
@@ -590,6 +600,7 @@ fun LauncherScreen(
                     Scope.Calculator -> CalculatorScreen(viewModel = calculatorViewModel)
                     Scope.Converter -> ConverterScreen(viewModel = converterViewModel)
                     Scope.Dogs -> DogsScreen(viewModel = dogViewModel)
+                    Scope.Later -> LaterScreen(viewModel = laterViewModel)
                     null -> Unit
                 }
             }
@@ -773,6 +784,7 @@ private fun HomePage(
     onWeatherRefresh: () -> Unit,
     onAgendaRefresh: () -> Unit,
     dogDue: List<DueEntry>,
+    laterViewModel: LaterViewModel,
     onAgendaOpen: (AgendaView) -> Unit,
     onOpenScope: (Scope) -> Unit,
     firstScope: Scope?,
@@ -832,6 +844,7 @@ private fun HomePage(
                             onOpen = onOpenChat,
                         )
                     }
+                    LaterHomeCard(viewModel = laterViewModel, onOpenScope = { onOpenScope(Scope.Later) })
                     DogsHomeCard(entries = dogDue, onOpen = { onOpenScope(Scope.Dogs) })
                 }
             } else {
@@ -938,6 +951,7 @@ private fun SearchResultsContent(
                 is ContactResult -> ContactRow(result, viewModel) { onOpenResult(result) }
                 is WebAppResult -> WebAppRow(result) { onOpenResult(result) }
                 is ActionResult -> ActionRow(result) { onOpenResult(result) }
+                is LaterResult -> LaterRow(result) { onOpenResult(result) }
                 else -> Unit
             }
         }
@@ -1205,6 +1219,32 @@ private fun WebAppRow(result: WebAppResult, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         WebAppIcon(result.app, revision, webAppsViewModel, 48.dp)
+        Spacer(Modifier.width(16.dp))
+        Text(
+            text = result.title,
+            color = TextPrimary,
+            style = MaterialTheme.typography.titleLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun LaterRow(result: LaterResult, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_later),
+            contentDescription = stringResource(R.string.scope_later),
+            tint = TextPrimary,
+            modifier = Modifier.size(48.dp).padding(8.dp),
+        )
         Spacer(Modifier.width(16.dp))
         Text(
             text = result.title,

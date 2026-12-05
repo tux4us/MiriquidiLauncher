@@ -34,6 +34,7 @@ import io.github.tux4us.miriquidilauncher.podcasts.PodcastData
 import io.github.tux4us.miriquidilauncher.podcasts.PodcastLogic
 import io.github.tux4us.miriquidilauncher.weather.GeoPlace
 import io.github.tux4us.miriquidilauncher.dogs.DogCodec
+import io.github.tux4us.miriquidilauncher.later.LaterCodec
 import io.github.tux4us.miriquidilauncher.music.MusicCodec
 import io.github.tux4us.miriquidilauncher.weather.MiniJson
 import io.github.tux4us.miriquidilauncher.weather.ShadowHeights
@@ -152,6 +153,7 @@ object BackupCodec {
         }
         data.dogs?.let { sb.append(",\n  \"dogs\": ").append(DogCodec.encode(it)) }
         data.music?.let { sb.append(",\n  \"music\": ").append(MusicCodec.encodeBackup(it)) }
+        data.later?.let { sb.append(",\n  \"later\": ").append(LaterCodec.encode(LaterCodec.forBackup(it))) }
         data.webApps?.let { apps ->
             sb.append(",\n  \"webApps\": [")
             sb.append(apps.joinToString(", ") { a ->
@@ -255,6 +257,7 @@ object BackupCodec {
             dogs = root["dogs"].asObject()?.let { DogCodec.fromMap(it) },
             music = root["music"].asObject()?.let { MusicCodec.decodeBackup(it) },
             webApps = root["webApps"].asArray()?.let { array -> parseWebApps(array) },
+            later = root["later"].asObject()?.let { LaterCodec.forBackup(LaterCodec.fromMap(it)) },
         )
     }
 

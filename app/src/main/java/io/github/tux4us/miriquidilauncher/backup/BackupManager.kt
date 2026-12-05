@@ -20,6 +20,8 @@ import io.github.tux4us.miriquidilauncher.calendar.AgendaStore
 import io.github.tux4us.miriquidilauncher.camera.CameraSettingsStore
 import io.github.tux4us.miriquidilauncher.data.AppGroupsStore
 import io.github.tux4us.miriquidilauncher.dogs.DogStore
+import io.github.tux4us.miriquidilauncher.later.LaterCodec
+import io.github.tux4us.miriquidilauncher.later.LaterStore
 import io.github.tux4us.miriquidilauncher.music.MusicStore
 import io.github.tux4us.miriquidilauncher.data.CameraStore
 import io.github.tux4us.miriquidilauncher.data.FavoriteContactsStore
@@ -89,6 +91,7 @@ class BackupManager(context: Context) {
     private val musicStore = MusicStore(appContext)
     private val webAppStore = WebAppStore(appContext)
     private val webAppIcons = WebAppIcons(appContext)
+    private val laterStore = LaterStore(appContext)
 
     /** Aktueller Bestand als Backup-JSON. */
     private suspend fun snapshot(includeContacts: Boolean, includeFileOnlyData: Boolean): String {
@@ -118,6 +121,7 @@ class BackupManager(context: Context) {
             music = if (includeFileOnlyData) musicStore.load() else null,
             // Verknüpfungen aus dem Browser sind an Gerät, Benutzerprofil und Standard-Launcher gebunden und stehen nicht im Backup.
             webApps = if (includeFileOnlyData) webAppStore.current().filter { it.pin == null } else null,
+            later = if (includeFileOnlyData) LaterCodec.forBackup(laterStore.current()) else null,
         )
         return BackupCodec.encode(data, Instant.now().toString())
     }
@@ -265,6 +269,8 @@ class BackupManager(context: Context) {
         data.agendaEnabled?.let { agendaStore.setEnabled(it) }
         data.homeCards?.let { homeCardsStore.save(it) }
         data.dogs?.let { dogStore.save(it) }
+        // Bilder und PDF-Dateien stehen nicht im Backup und bleiben auf dem Gerät erhalten.
+        data.later?.let { imported -> laterStore.update { LaterCodec.restore(it, imported) } }
         data.webApps?.let { imported ->
             // Symbole liegen nur auf dem Gerät: Einträge mit gleicher Kennung behalten ihr Symbol, übrige Symbole entfallen.
             // Verknüpfungen aus dem Browser gehören zum Gerät und bleiben erhalten.

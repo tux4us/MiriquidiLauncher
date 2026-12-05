@@ -7,6 +7,7 @@ import io.github.tux4us.miriquidilauncher.camera.CameraSettings
 import io.github.tux4us.miriquidilauncher.data.AppGroup
 import io.github.tux4us.miriquidilauncher.data.FavoriteContact
 import io.github.tux4us.miriquidilauncher.dogs.DogData
+import io.github.tux4us.miriquidilauncher.later.LaterData
 import io.github.tux4us.miriquidilauncher.music.MusicData
 import io.github.tux4us.miriquidilauncher.feed.FeedSnapshot
 import io.github.tux4us.miriquidilauncher.markets.ChartChoice
@@ -65,6 +66,8 @@ data class BackupData(
     val music: MusicData? = null,
     /** Webapps (Name, Adresse, Öffnungsart; ohne Symbole); `null` = nicht im Backup und beim Einspielen unverändert. Nur in der Backup-Datei. */
     val webApps: List<WebApp>? = null,
+    /** Texte, Links und Uhrzeiten der Scope „Später“ (ohne Bilder und PDF-Dateien). Nur in der Backup-Datei. */
+    val later: LaterData? = null,
 )
 
 /** Ausgeblendete Scopes und die Reihenfolge aller Scopes (Namen). Unbekannte Namen werden beim Einspielen verworfen. */

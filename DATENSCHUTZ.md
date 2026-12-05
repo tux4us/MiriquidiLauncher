@@ -1,6 +1,6 @@
 # Datenschutzerklärung MiriquidiLauncher
 
-Stand: 19. November 2026 · gilt für MiriquidiLauncher ab Version 0.6.8 · [English version](PRIVACY.md)
+Stand: 5. Dezember 2026 · gilt für MiriquidiLauncher ab Version 0.6.8 · [English version](PRIVACY.md)
 
 ## 1. Kurzfassung
 
@@ -43,6 +43,7 @@ Soweit die App auf Informationen im Endgerät zugreift oder dort speichert, gesc
 | Kontakt-Favoriten | Name und Telefonnummer ausgewählter Kontakte | Interner App-Speicher |
 | Wetter | Gespeicherte Orte (Name, Koordinaten), Schattenhöhen, letzter Abruf (Zwischenspeicher), optional Adresse und Schlüssel eines eigenen Wetterservers | Interner App-Speicher (Schlüssel verschlüsselt) |
 | Hunde | Hundeprofile (Name, Rasse, Geburtsdatum, Gewicht, Chipnummer, Besitzer und Telefonnummer, Tierarzt, Versicherung, Hinweise), Fälligkeiten, Auswahl der Angaben auf der Notfallkarte | Interner App-Speicher |
+| Später | Von dir geteilte oder eingegebene Texte, Webadressen und Notizen, Zeitpunkte, Uhrzeiten; Kopien geteilter Bilder und PDF-Dateien (je höchstens 25 MB). Erledigtes wird nach 30 Tagen entfernt. Die App ruft geteilte Adressen nicht ab. Beim Öffnen übergibt sie die Adresse oder die Datei an eine App deiner Wahl | Interner App-Speicher, Bilder und PDF nicht im Backup |
 | Kurse | Eigener Bestand („Eigene Werte“), Diagrammauswahl, Datenquellen, optional Stooq-Schlüssel | Interner App-Speicher (Schlüssel verschlüsselt) |
 | Podcasts | Abos, Favoriten, Hörposition, Gehört-Markierungen, Zwischenspeicher der Feeds, heruntergeladene Folgen | Interner App-Speicher |
 | Musik | Gespeicherte Radiosender (Import und Export als .json-Datei nur auf deinen Wunsch über den Systemdialog), Wiedergabelisten und Favoriten (als Kennungen der Mediathek), Equalizer-Einstellungen, Schalter für Sendersuche, http und Senderlogos; die Musikdateien selbst werden nur gelesen | Interner App-Speicher |
@@ -60,7 +61,7 @@ Android-Cloud-Backup und Gerät-zu-Gerät-Übertragung sind für die App **ausge
 
 ### Backup und Export
 
-Die Backup-Funktion in den Einstellungen erzeugt auf Wunsch eine JSON-Datei (Ordner `Downloads/MiriquidiLauncher`). Sie kann Favoriten (optional ohne Telefonnummern), Wetterorte, Notizen, Hundeprofile mit Fälligkeiten, Podcast- und Kursdaten, Feed-Abos, Webapps (Name und Adresse, ohne Symbole und ohne Browser-Verknüpfungen) und Einstellungen enthalten, **nicht** aber Passwörter, Schlüssel oder Zwischenspeicher. Die Datei ist **nicht verschlüsselt**. Andere Apps mit Zugriff auf den gemeinsamen Speicher können sie lesen. Bewahre sie sicher auf und lösche sie, wenn du sie nicht mehr brauchst. Ein Backup-QR-Code enthält nur Favoriten, App-Gruppen, Wetterorte und die Scope-Anordnung, **nie** Hunde-, Notiz- oder Kursdaten.
+Die Backup-Funktion in den Einstellungen erzeugt auf Wunsch eine JSON-Datei (Ordner `Downloads/MiriquidiLauncher`). Sie kann Favoriten (optional ohne Telefonnummern), Wetterorte, Notizen, Hundeprofile mit Fälligkeiten, Podcast- und Kursdaten, Feed-Abos, Texte und Links der Scope „Später“ (ohne Bilder und PDF-Dateien), Webapps (Name und Adresse, ohne Symbole und ohne Browser-Verknüpfungen) und Einstellungen enthalten, **nicht** aber Passwörter, Schlüssel oder Zwischenspeicher. Die Datei ist **nicht verschlüsselt**. Andere Apps mit Zugriff auf den gemeinsamen Speicher können sie lesen. Bewahre sie sicher auf und lösche sie, wenn du sie nicht mehr brauchst. Ein Backup-QR-Code enthält nur Favoriten, App-Gruppen, Wetterorte und die Scope-Anordnung, **nie** Hunde-, Notiz- oder Kursdaten.
 
 ### Notfallkarte (Hunde)
 

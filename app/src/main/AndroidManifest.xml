@@ -145,6 +145,37 @@
             </intent-filter>
         </activity>
 
+        <!-- Scope "Später": Teilen-Ziel für Adressen, Text, ein Bild oder eine PDF-Datei. Exportiert, damit andere Apps
+             teilen können; gespeichert wird erst nach Bestätigung durch den Nutzer. -->
+        <activity
+            android:name=".later.LaterShareActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|uiMode|density"
+            android:excludeFromRecents="true"
+            android:label="@string/scope_later"
+            android:taskAffinity=""
+            android:theme="@style/Theme.MiriquidiLauncher.Share"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="application/pdf" />
+            </intent-filter>
+        </activity>
+
+        <!-- Gibt gespeicherte Bilder und PDF-Dateien der Scope "Später" einzeln zum Ansehen weiter (nur files/later). -->
+        <provider
+            android:name=".later.LaterFileProvider"
+            android:authorities="${applicationId}.later"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/later_paths" />
+        </provider>
+
         <!-- Podcast-Wiedergabe (Media3). exported="true" mit dem Media3-Intent-Filter ist nötig, damit Systemoberfläche,
              Bluetooth und Kopfhörertasten die Mediensitzung steuern können. -->
         <service

@@ -20,6 +20,7 @@ enum class Scope(@StringRes val label: Int, @DrawableRes val icon: Int, val canH
     Weather(R.string.scope_weather, R.drawable.ic_weather, network = true),
     Dogs(R.string.scope_dogs, R.drawable.ic_dog),
     Calendar(R.string.scope_calendar, R.drawable.ic_calendar),
+    Later(R.string.scope_later, R.drawable.ic_later),
     Feed(R.string.scope_feed, R.drawable.ic_feed, network = true),
     Podcasts(R.string.scope_podcasts, R.drawable.ic_podcasts, network = true),
     Music(R.string.scope_music, R.drawable.ic_music),

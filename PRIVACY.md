@@ -1,6 +1,6 @@
 # Privacy Policy – MiriquidiLauncher
 
-Last updated: 19 November 2026 · applies to MiriquidiLauncher 0.6.8 and later · [Deutsche Fassung](DATENSCHUTZ.md) (the German version is authoritative)
+Last updated: 5 December 2026 · applies to MiriquidiLauncher 0.6.8 and later · [Deutsche Fassung](DATENSCHUTZ.md) (the German version is authoritative)
 
 ## 1. Summary
 
@@ -39,6 +39,7 @@ For network requests (section 5), **your device** sends the request directly to 
 | Contact favourites | Name and phone number of selected contacts | App-internal storage |
 | Weather | Saved places (name, coordinates), shadow heights, last fetch (cache), optionally address and key of your own weather server | App-internal storage (key encrypted) |
 | Dogs | Dog profiles (name, breed, birth date, weight, chip number, owner and phone number, vet, insurance, notes), due dates, selection of fields shown on the emergency card | App-internal storage |
+| Later | Texts, web addresses and notes you share or type, due times, preferred times; copies of shared images and PDF files (25 MB at most each). Done entries are removed after 30 days. The app does not fetch shared addresses. When you open an entry it hands the address or file to an app of your choice | App-internal storage, images and PDF files not in the backup |
 | Markets | Your own holdings, chart selection, data sources, optional Stooq key | App-internal storage (key encrypted) |
 | Podcasts | Subscriptions, favourites, playback position, played marks, feed cache, downloaded episodes | App-internal storage |
 | Music | Saved radio stations (import and export as a .json file only on request via the system dialog), playlists and favourites (as media library ids), equalizer settings, switches for station search, http and station logos; the music files themselves are only read | App-internal storage |
@@ -56,7 +57,7 @@ Android cloud backup and device-to-device transfer are **disabled** for the app 
 
 ### Backup and export
 
-On request, the backup function in the settings creates a JSON file (`Downloads/MiriquidiLauncher`). It may contain favourites (optionally without phone numbers), weather places, notes, dog profiles with due dates, podcast and markets data, feed subscriptions, web apps (name and address, without icons and without browser shortcuts) and settings, but **not** passwords, keys or caches. The file is **not encrypted**; other apps with access to shared storage can read it. Store it securely and delete it when no longer needed. A backup QR code contains only favourites, app groups, weather places and the scope order, **never** dog, note or markets data.
+On request, the backup function in the settings creates a JSON file (`Downloads/MiriquidiLauncher`). It may contain favourites (optionally without phone numbers), weather places, notes, dog profiles with due dates, podcast and markets data, feed subscriptions, texts and links of the Later page (without images and PDF files), web apps (name and address, without icons and without browser shortcuts) and settings, but **not** passwords, keys or caches. The file is **not encrypted**; other apps with access to shared storage can read it. Store it securely and delete it when no longer needed. A backup QR code contains only favourites, app groups, weather places and the scope order, **never** dog, note or markets data.
 
 ### Emergency card (dogs)
 
