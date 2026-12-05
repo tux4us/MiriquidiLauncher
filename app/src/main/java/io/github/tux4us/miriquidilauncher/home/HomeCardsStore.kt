@@ -22,13 +22,15 @@ private val Context.homeCardsDataStore: DataStore<Preferences> by preferencesDat
 )
 
 /**
- * Wahlmöglichkeiten für die Startseite; alles standardmäßig aus, außer dem Nachrichtentext der Nachrichten-Card.
+ * Wahlmöglichkeiten für die Startseite; alles standardmäßig aus, außer dem Nachrichtentext der Nachrichten-Card
+ * und der Später-Card.
  *
  * @property tomorrow Termin-Card zeigt zusätzlich zu heute auch die Termine von morgen
  * @property messages Card mit ungelesenen Nachrichten des Messengers
  * @property messagesText Card zeigt Absender und Textvorschau (sonst nur Gespräch und Anzahl)
  * @property weather Card mit dem aktuellen Wetter und animiertem Hintergrund
  * @property media Card mit laufender oder pausierter Wiedergabe (Podcast, Musik, Radio) samt Steuerung
+ * @property later Card mit den nächsten Einträgen der Scope „Später“
  * @property menuOpacity Deckkraft der Fläche des Scope-Menüs (0,1 bis 1,0)
  */
 data class HomeCardsSettings(
@@ -38,6 +40,7 @@ data class HomeCardsSettings(
     val weather: Boolean = false,
     val menuOpacity: Float = DEFAULT_MENU_OPACITY,
     val media: Boolean = false,
+    val later: Boolean = true,
 ) {
     companion object {
         /** Deckkraft des Scope-Menüs, die dem bisherigen Aussehen entspricht. */
@@ -59,6 +62,7 @@ class HomeCardsStore(context: Context) {
                 messagesText = p[MESSAGES_TEXT] ?: true,
                 weather = p[WEATHER] ?: false,
                 media = p[MEDIA] ?: false,
+                later = p[LATER] ?: true,
                 menuOpacity = (p[MENU_OPACITY] ?: HomeCardsSettings.DEFAULT_MENU_OPACITY)
                     .coerceIn(HomeCardsSettings.MIN_MENU_OPACITY, HomeCardsSettings.MAX_MENU_OPACITY),
             )
@@ -73,6 +77,7 @@ class HomeCardsStore(context: Context) {
             it[MESSAGES_TEXT] = value.messagesText
             it[WEATHER] = value.weather
             it[MEDIA] = value.media
+            it[LATER] = value.later
             it[MENU_OPACITY] = value.menuOpacity
         }
     }
@@ -83,6 +88,7 @@ class HomeCardsStore(context: Context) {
         val MESSAGES_TEXT = booleanPreferencesKey("messages_text")
         val WEATHER = booleanPreferencesKey("weather")
         val MEDIA = booleanPreferencesKey("media")
+        val LATER = booleanPreferencesKey("later")
         val MENU_OPACITY = floatPreferencesKey("menu_opacity")
     }
 }

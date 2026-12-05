@@ -14,7 +14,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -196,5 +195,5 @@ private fun TransportButton(icon: Int, label: String, enabled: Boolean, onClick:
 
 @Composable
 private fun SkipButton(label: String, onClick: () -> Unit) {
-    TextButton(onClick = onClick) { Text(label, color = MediaText) }
+    CommandButton(onClick = onClick, color = MediaText) { Text(label) }
 }

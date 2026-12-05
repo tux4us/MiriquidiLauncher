@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -250,7 +249,7 @@ private fun BatteryStatsCard(
         }
         Text(stringResource(R.string.system_stats_hint), color = WeatherTextMuted, style = MaterialTheme.typography.labelSmall)
         if (stats.sampleCount > 0) {
-            TextButton(onClick = onClear) { Text(stringResource(R.string.system_stats_clear)) }
+            CommandButton(onClick = onClear) { Text(stringResource(R.string.system_stats_clear)) }
         }
     }
 }

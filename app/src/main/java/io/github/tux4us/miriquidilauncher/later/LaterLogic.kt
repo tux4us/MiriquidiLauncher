@@ -17,7 +17,7 @@ object LaterLogic {
     const val MAX_CONTENT = 20_000
     const val MAX_FILE_BYTES = 25L * 1024 * 1024
 
-    /** So viele fällige Einträge zeigt die Card der Startseite. */
+    /** So viele Einträge zeigt die Card der Startseite. */
     const val CARD_ITEMS = 3
 
     /** Ab so vielen Verschiebungen fragt das nächste Verschieben nach. */
@@ -61,6 +61,10 @@ object LaterLogic {
     /** Fällige Einträge, die am längsten wartenden zuerst. */
     fun due(items: List<LaterItem>, now: Long): List<LaterItem> =
         items.filter { isDue(it, now) }.sortedBy { it.dueAt }
+
+    /** Offene Einträge mit Zeitpunkt, der nächste (bzw. am längsten fällige) zuerst; Grundlage der Startseiten-Card. */
+    fun scheduled(items: List<LaterItem>): List<LaterItem> =
+        items.filter { isOpen(it) && it.dueAt != null }.sortedBy { it.dueAt }
 
     fun groups(items: List<LaterItem>, now: Long, zone: ZoneId): LaterGroups {
         val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()

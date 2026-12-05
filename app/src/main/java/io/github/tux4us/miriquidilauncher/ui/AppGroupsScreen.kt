@@ -21,7 +21,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -163,7 +162,7 @@ fun AppGroupsScreen(
                                     repeat(SCOPE_GRID_COLUMNS - rowApps.size) { Spacer(Modifier.weight(1f)) }
                                 }
                             }
-                            TextButton(onClick = { pickingFor = group }) {
+                            CommandButton(onClick = { pickingFor = group }) {
                                 Text(stringResource(R.string.group_add_apps))
                             }
                         }
@@ -171,7 +170,7 @@ fun AppGroupsScreen(
                 }
             }
             item(key = "create") {
-                TextButton(onClick = { creating = true }, modifier = Modifier.fillMaxWidth()) {
+                CommandButton(onClick = { creating = true }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.group_create))
                 }
             }
@@ -208,13 +207,13 @@ fun AppGroupsScreen(
             title = { Text(stringResource(R.string.group_delete_title, group.name)) },
             text = { Text(stringResource(R.string.group_delete_text)) },
             confirmButton = {
-                TextButton(onClick = {
+                CommandButton(onClick = {
                     deleting = null
                     if (expandedId == group.id) expandedId = null
                     viewModel.deleteGroup(group.id)
                 }) { Text(stringResource(R.string.group_delete)) }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.scope_cancel)) } },
+            dismissButton = { CommandButton(onClick = { deleting = null }) { Text(stringResource(R.string.scope_cancel)) } },
         )
     }
     // Die Gruppe wird bei jeder Änderung aus der Liste neu gelesen, damit die Haken aktuell bleiben.

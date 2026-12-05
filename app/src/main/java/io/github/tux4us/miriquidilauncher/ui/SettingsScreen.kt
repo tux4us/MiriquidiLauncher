@@ -13,7 +13,6 @@ import android.provider.DocumentsContract
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,12 +30,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import kotlin.math.roundToInt
 import io.github.tux4us.miriquidilauncher.home.HomeCardsSettings
@@ -44,7 +41,6 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -144,13 +140,13 @@ fun SettingsScreen(
                 }
             },
             confirmButton = {
-                TextButton(
+                CommandButton(
                     onClick = { consentScope = null; settingsViewModel.allowNetworkScope(target) },
-                    colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                    color = WeatherText,
                 ) { Text(stringResource(R.string.settings_network_consent_allow)) }
             },
             dismissButton = {
-                TextButton(onClick = { consentScope = null }, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+                CommandButton(onClick = { consentScope = null }, color = WeatherText) {
                     Text(stringResource(R.string.weather_cancel))
                 }
             },
@@ -166,13 +162,13 @@ fun SettingsScreen(
             title = { Text(stringResource(R.string.settings_backup_import_confirm_title)) },
             text = { Text(stringResource(R.string.settings_backup_import_confirm_text)) },
             confirmButton = {
-                TextButton(
+                CommandButton(
                     onClick = { pendingImport = null; settingsViewModel.import(uri, onRestored) },
-                    colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                    color = WeatherText,
                 ) { Text(stringResource(R.string.settings_backup_import_confirm_action)) }
             },
             dismissButton = {
-                TextButton(onClick = { pendingImport = null }, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+                CommandButton(onClick = { pendingImport = null }, color = WeatherText) {
                     Text(stringResource(R.string.weather_cancel))
                 }
             },
@@ -300,6 +296,12 @@ fun SettingsScreen(
                         text = stringResource(R.string.settings_home_weather_text),
                         checked = homeCards.weather,
                         onChange = homeCardsViewModel::setWeather,
+                    )
+                    HomeCheckRow(
+                        title = stringResource(R.string.settings_home_later_title),
+                        text = stringResource(R.string.settings_home_later_text),
+                        checked = homeCards.later,
+                        onChange = homeCardsViewModel::setLater,
                     )
                     HomeCheckRow(
                         title = stringResource(R.string.settings_home_messages_title),
@@ -537,12 +539,7 @@ private fun OrderRow(label: String, canMoveUp: Boolean, canMoveDown: Boolean, on
 
 @Composable
 internal fun OutlineAction(text: String, enabled: Boolean, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        border = BorderStroke(1.dp, Color(0x99FFFFFF)),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = WeatherText, disabledContentColor = Color(0x66FFFFFF)),
-    ) { Text(text) }
+    CommandButton(onClick = onClick, enabled = enabled, color = WeatherText) { Text(text) }
 }
 
 private fun openAppDetails(context: Context) {

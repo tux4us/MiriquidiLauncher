@@ -34,7 +34,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -42,7 +41,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -194,7 +192,7 @@ internal fun GalleryViewer(state: GalleryUiState, viewModel: GalleryViewModel, c
 
 @Composable
 private fun ViewerButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    TextButton(onClick = onClick, modifier = modifier, colors = ButtonDefaults.textButtonColors(contentColor = Color.White)) { Text(text, maxLines = 1) }
+    CommandButton(onClick = onClick, modifier = modifier, color = Color.White) { Text(text, maxLines = 1) }
 }
 
 // region Bild ------------------------------------------------------------------------------------
@@ -395,7 +393,7 @@ private fun InfoDialog(entry: MediaEntry, exif: List<Pair<String, String>>, cont
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) { Text(stringResource(R.string.gallery_close)) } },
+        confirmButton = { CommandButton(onClick = onDismiss, color = WeatherText) { Text(stringResource(R.string.gallery_close)) } },
     )
 }
 

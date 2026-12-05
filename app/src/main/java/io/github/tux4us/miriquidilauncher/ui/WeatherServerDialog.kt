@@ -8,12 +8,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -110,12 +108,12 @@ internal fun WeatherServerDialog(viewModel: WeatherViewModel, onDismiss: () -> U
             }
         },
         confirmButton = {
-            TextButton(onClick = submit, enabled = !busy, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+            CommandButton(onClick = submit, enabled = !busy, color = WeatherText) {
                 Text(stringResource(R.string.weather_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+            CommandButton(onClick = onDismiss, color = WeatherText) {
                 Text(stringResource(R.string.weather_cancel))
             }
         },

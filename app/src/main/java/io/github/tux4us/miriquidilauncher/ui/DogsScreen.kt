@@ -458,10 +458,9 @@ fun DogsHomeCard(entries: List<DueEntry>, onOpen: () -> Unit, modifier: Modifier
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(Color(0x66000000))
+            .glass(RoundedCornerShape(24.dp))
             .clickable(onClick = onOpen)
-            .padding(16.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(stringResource(R.string.dogs_home_title), color = Color.White, fontWeight = FontWeight.SemiBold)

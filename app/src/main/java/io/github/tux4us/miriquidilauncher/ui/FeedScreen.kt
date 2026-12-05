@@ -59,7 +59,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -374,7 +373,7 @@ private fun LoginForm(
                 Text(stringResource(R.string.feed_login_action))
             }
             if (onCancel != null) {
-                TextButton(onClick = onCancel, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+                CommandButton(onClick = onCancel, color = WeatherText) {
                     Text(stringResource(R.string.feed_cancel))
                 }
             }
@@ -515,13 +514,13 @@ private fun SourcesDialog(
                 }
                 FullTextRow(checked = state.fullText, onChange = onFullText)
                 MarkScrollRow(checked = state.markScroll, onChange = onMarkScroll)
-                TextButton(onClick = onNextcloud, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+                CommandButton(onClick = onNextcloud, color = WeatherText) {
                     Text(stringResource(R.string.feed_use_nextcloud))
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+            CommandButton(onClick = onDismiss, color = WeatherText) {
                 Text(stringResource(R.string.feed_close))
             }
         },
@@ -618,18 +617,18 @@ private fun AccountDialog(
                 }
                 FullTextRow(checked = state.fullText, onChange = onFullText)
                 MarkScrollRow(checked = state.markScroll, onChange = onMarkScroll)
-                TextButton(onClick = onManage, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+                CommandButton(onClick = onManage, color = WeatherText) {
                     Text(stringResource(R.string.feed_manage))
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+            CommandButton(onClick = onDismiss, color = WeatherText) {
                 Text(stringResource(R.string.feed_close))
             }
         },
         dismissButton = {
-            TextButton(onClick = onLogout, colors = ButtonDefaults.textButtonColors(contentColor = ErrorColor)) {
+            CommandButton(onClick = onLogout, color = ErrorColor) {
                 Text(stringResource(R.string.feed_logout))
             }
         },
@@ -735,9 +734,9 @@ private fun FeedList(
                 ),
             )
             if (selected != null) {
-                TextButton(
+                CommandButton(
                     onClick = { onSelectFeed(null) },
-                    colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                    color = WeatherText,
                 ) { Text(stringResource(R.string.feed_subscription_all)) }
             }
         }
@@ -792,9 +791,9 @@ private fun FeedList(
                         if (state.loadingMore) {
                             CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp, color = WeatherText)
                         } else {
-                            TextButton(
+                            CommandButton(
                                 onClick = onLoadMore,
-                                colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                                color = WeatherText,
                             ) { Text(stringResource(R.string.feed_load_more)) }
                         }
                     }
@@ -838,9 +837,9 @@ private fun SubscriptionsDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.feed_close)) } },
+        confirmButton = { CommandButton(onClick = onDismiss) { Text(stringResource(R.string.feed_close)) } },
         dismissButton = if (onManage != null) {
-            { TextButton(onClick = onManage) { Text(stringResource(R.string.feed_manage)) } }
+            { CommandButton(onClick = onManage) { Text(stringResource(R.string.feed_manage)) } }
         } else null,
     )
 }
@@ -888,10 +887,10 @@ private fun ManageSubscriptionsDialog(state: FeedUiState, onEnd: (Long) -> Unit,
                                     color = WeatherText,
                                 )
                             } else {
-                                TextButton(
+                                CommandButton(
                                     onClick = { confirm = feed },
                                     enabled = !busy,
-                                    colors = ButtonDefaults.textButtonColors(contentColor = ErrorColor),
+                                    color = ErrorColor,
                                 ) { Text(stringResource(R.string.feed_manage_end)) }
                             }
                         }
@@ -900,10 +899,10 @@ private fun ManageSubscriptionsDialog(state: FeedUiState, onEnd: (Long) -> Unit,
             }
         },
         confirmButton = {
-            TextButton(
+            CommandButton(
                 onClick = onDismiss,
                 enabled = !busy,
-                colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                color = WeatherText,
             ) { Text(stringResource(R.string.feed_close)) }
         },
     )
@@ -917,18 +916,18 @@ private fun ManageSubscriptionsDialog(state: FeedUiState, onEnd: (Long) -> Unit,
             title = { Text(stringResource(R.string.feed_manage_confirm_title)) },
             text = { Text(stringResource(R.string.feed_manage_confirm, title)) },
             confirmButton = {
-                TextButton(
+                CommandButton(
                     onClick = {
                         confirm = null
                         onEnd(feed.id)
                     },
-                    colors = ButtonDefaults.textButtonColors(contentColor = ErrorColor),
+                    color = ErrorColor,
                 ) { Text(stringResource(R.string.feed_manage_confirm_yes)) }
             },
             dismissButton = {
-                TextButton(
+                CommandButton(
                     onClick = { confirm = null },
-                    colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                    color = WeatherText,
                 ) { Text(stringResource(R.string.feed_cancel)) }
             },
         )
@@ -980,9 +979,9 @@ private fun ProblemBanner(problem: FeedProblem, onRetry: () -> Unit, onAccount: 
             FeedProblem.PARTIAL -> R.string.feed_sources_title
             else -> R.string.feed_retry
         }
-        TextButton(
+        CommandButton(
             onClick = if (problem == FeedProblem.AUTH || problem == FeedProblem.PARTIAL) onAccount else onRetry,
-            colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+            color = WeatherText,
         ) {
             Text(stringResource(label))
         }
@@ -1172,20 +1171,20 @@ private fun ArticleView(
                         strokeWidth = 2.dp,
                         color = WeatherText,
                     )
-                    is ArticleText.Ready -> TextButton(
+                    is ArticleText.Ready -> CommandButton(
                         onClick = { showFeedText = useFull },
-                        colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                        color = WeatherText,
                     ) { Text(stringResource(if (useFull) R.string.feed_show_feed_text else R.string.feed_show_full_text)) }
-                    else -> TextButton(
+                    else -> CommandButton(
                         onClick = onLoadFullText,
-                        colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                        color = WeatherText,
                     ) { Text(stringResource(R.string.feed_load_full_text)) }
                 }
             }
             item.url?.let { url ->
-                TextButton(
+                CommandButton(
                     onClick = { openExternally(context, url) },
-                    colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                    color = WeatherText,
                 ) { Text(stringResource(R.string.feed_open_browser)) }
             }
         }

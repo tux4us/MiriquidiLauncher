@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,7 +54,7 @@ internal fun AppCacheCard(
         when {
             !state.usageAccess -> {
                 Text(stringResource(R.string.system_cache_permission), color = WeatherTextMuted, style = MaterialTheme.typography.bodyMedium)
-                TextButton(onClick = onGrant) { Text(stringResource(R.string.system_cache_grant)) }
+                CommandButton(onClick = onGrant) { Text(stringResource(R.string.system_cache_grant)) }
             }
             apps == null || state.appsLoading -> Text(stringResource(R.string.system_loading), color = WeatherTextMuted)
             else -> {
@@ -72,7 +71,7 @@ internal fun AppCacheCard(
                     }
                 }
                 Text(stringResource(R.string.system_cache_hint), color = WeatherTextMuted, style = MaterialTheme.typography.labelSmall)
-                TextButton(onClick = onReload) { Text(stringResource(R.string.system_refresh)) }
+                CommandButton(onClick = onReload) { Text(stringResource(R.string.system_refresh)) }
             }
         }
     }

@@ -66,6 +66,11 @@ class LaterTest {
         assertEquals(listOf("done"), LaterLogic.done(items).map { it.id })
     }
 
+    @Test fun scheduledListsDueAndUpcomingWithoutSomedayAndDone() {
+        val items = listOf(item("next", due = 300), item("some"), item("done", due = 1, done = 2), item("due", due = 100), item("soon", due = 200))
+        assertEquals(listOf("due", "soon", "next"), LaterLogic.scheduled(items).map { it.id })
+    }
+
     @Test fun thirdPostponeLeadsToQuestionAndDecisionResets() {
         var data = LaterData(listOf(item("a", due = 1L)))
         repeat(3) {

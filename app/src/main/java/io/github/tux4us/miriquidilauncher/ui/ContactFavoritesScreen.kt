@@ -27,7 +27,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -199,7 +198,7 @@ private fun ContactWaysDialog(
                             text = stringResource(R.string.contact_ways_hint_no_permission),
                             style = MaterialTheme.typography.bodySmall,
                         )
-                        TextButton(onClick = onRequestContacts) { Text(stringResource(R.string.contact_ways_allow)) }
+                        CommandButton(onClick = onRequestContacts) { Text(stringResource(R.string.contact_ways_allow)) }
                     }
                 }
             }
@@ -207,7 +206,7 @@ private fun ContactWaysDialog(
         confirmButton = {
             val uri = ways?.lookupUri
             if (uri != null) {
-                TextButton(onClick = {
+                CommandButton(onClick = {
                     if (ContactWayLauncher.openContact(context, uri)) {
                         onDismiss()
                     } else {
@@ -216,7 +215,7 @@ private fun ContactWaysDialog(
                 }) { Text(stringResource(R.string.contact_ways_open_contact)) }
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.scope_cancel)) } },
+        dismissButton = { CommandButton(onClick = onDismiss) { Text(stringResource(R.string.scope_cancel)) } },
     )
 }
 

@@ -11,7 +11,7 @@
     <string name="settings_move_up">%1$s nach oben verschieben</string>
     <string name="settings_move_down">%1$s nach unten verschieben</string>
     <string name="settings_section_backup">Backup</string>
-    <string name="settings_backup_hint">Sichert die Favoriten (Apps, Kontakte, Wetterorte) und die Schattenhöhen als JSON-Datei im Ordner Downloads/MiriquidiLauncher. Enthalten sind auch die Notizen (im Klartext) sowie die Daten der Podcast-Seite (Abos, Favoriten, Positionen, Gehört-Markierungen) und der Kurse-Seite (Bestand, Auswahl, Quellen), ebenfalls im Klartext. Außerdem gesichert werden Reihenfolge und Sichtbarkeit der Scopes, die lokalen Feed-Abos, die Einstellungen von Galerie, Kamera, Notizen, Rechner (mit Verlauf) und Terminübersicht sowie die Adresse des eigenen Wetterservers. Heruntergeladene Folgen, Zwischenspeicher, Passwörter und API-Schlüssel werden nie gesichert. QR-Codes enthalten nur Favoriten, App-Gruppen, Wetterorte und die Anordnung der Scopes. Von der Seite „Später“ werden Texte, Links und Uhrzeiten gesichert, Bilder und PDF-Dateien nicht.</string>
+    <string name="settings_backup_hint">Es gibt zwei Arten von Backups mit unterschiedlichem Inhalt.\n\nDatei (vollständiges Backup, im Ordner Downloads/MiriquidiLauncher): App-Favoriten und App-Gruppen, Kontakt-Favoriten (wählbar), Wetterorte, Schattenhöhen, Adresse des eigenen Wetterservers, Reihenfolge und Sichtbarkeit der Scopes, Notizen, Podcast-Abos mit Favoriten, Positionen und Gehört-Markierungen, lokale Feed-Abos, Radiosender, Wiedergabelisten, Musik-Favoriten und Equalizer, Kurse (Bestand, Auswahl, Quellen), Hundeprofile, Webapps, Texte und Links aus „Später“ sowie die Einstellungen von Startseite, Galerie, Kamera, Notizen, Rechner (mit Verlauf) und Terminübersicht.\n\nQR-Code (Kurzfassung zur direkten Übertragung): nur App-Favoriten, App-Gruppen, Kontakt-Favoriten (wählbar), Wetterorte, Schattenhöhen sowie Reihenfolge und Sichtbarkeit der Scopes. Podcast-Abos, Feed-Abos und Radiosender sind NICHT enthalten; dafür die Datei verwenden.\n\nNie gesichert werden Passwörter, API-Schlüssel, Zwischenspeicher, heruntergeladene Folgen sowie Bilder und PDF-Dateien aus „Später“. Die Datei ist nicht verschlüsselt.</string>
     <string name="settings_backup_include_contacts">Favoriten-Kontakte einschließen</string>
     <string name="settings_backup_contacts_warning">Die Datei enthält dann Namen und Telefonnummern im Klartext.</string>
     <string name="settings_backup_export">Backup exportieren</string>
@@ -83,6 +83,8 @@
     <string name="home_media_stop">Wiedergabe beenden</string>
     <string name="settings_home_weather_title">Wetter-Card anzeigen</string>
     <string name="settings_home_weather_text">Aktuelle Werte mit passendem animiertem Hintergrund. Nutzt die Wetterdaten der Wetter-Scope (Netzwerkzugriff).</string>
+    <string name="settings_home_later_title">Später-Card anzeigen</string>
+    <string name="settings_home_later_text">Die nächsten drei Einträge mit Termin aus der Seite „Später“.</string>
     <string name="settings_home_messages_title">Card für ungelesene Nachrichten anzeigen</string>
     <string name="settings_home_messages_text">Zeigt ungelesene Gespräche aus Nextcloud Talk. Benötigt ein eingerichtetes Konto in der Chat-Scope.</string>
     <string name="settings_home_messages_preview_title">Absender und Text anzeigen</string>

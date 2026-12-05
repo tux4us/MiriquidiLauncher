@@ -25,7 +25,6 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -111,7 +110,7 @@ internal fun CameraPanel(
                 color = WeatherText,
                 modifier = Modifier.weight(1f),
             )
-            TextButton(onClick = onClose) { Text(stringResource(R.string.cam_close), color = WeatherText) }
+            CommandButton(onClick = onClose, color = WeatherText) { Text(stringResource(R.string.cam_close)) }
         }
         Column(
             modifier = Modifier

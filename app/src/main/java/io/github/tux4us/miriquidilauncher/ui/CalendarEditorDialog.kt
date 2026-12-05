@@ -13,14 +13,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -142,12 +140,12 @@ internal fun CalendarEditorDialog(ui: CalendarEditorUi, viewModel: CalendarViewM
             }
         },
         confirmButton = {
-            TextButton(onClick = viewModel::save, enabled = !ui.saving, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+            CommandButton(onClick = viewModel::save, enabled = !ui.saving, color = WeatherText) {
                 Text(stringResource(R.string.calendar_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = viewModel::cancelEdit, colors = ButtonDefaults.textButtonColors(contentColor = WeatherTextMuted)) {
+            CommandButton(onClick = viewModel::cancelEdit, color = WeatherTextMuted) {
                 Text(stringResource(R.string.calendar_cancel))
             }
         },
@@ -156,7 +154,7 @@ internal fun CalendarEditorDialog(ui: CalendarEditorUi, viewModel: CalendarViewM
 
 @Composable
 private fun EditorChip(text: String, onClick: () -> Unit) {
-    TextButton(onClick = onClick, colors = ButtonDefaults.textButtonColors(containerColor = Color(0x33FFFFFF), contentColor = WeatherText)) { Text(text) }
+    CommandButton(onClick = onClick, color = WeatherText) { Text(text) }
 }
 
 @Composable

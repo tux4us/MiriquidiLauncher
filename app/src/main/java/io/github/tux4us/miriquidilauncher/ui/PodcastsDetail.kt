@@ -242,14 +242,17 @@ internal fun PlayerBar(state: PodcastsUiState, viewModel: PodcastsViewModel) {
                 disabledInactiveTrackColor = Color(0x22FFFFFF),
             ),
         )
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                PodcastLogic.formatClock(((dragging?.times(duration)?.toLong()) ?: player.positionMs) / 1000) +
-                    " / " + PodcastLogic.formatClock(player.durationMs / 1000),
-                color = WeatherTextMuted,
-                style = MaterialTheme.typography.labelMedium,
-                modifier = Modifier.weight(1f),
-            )
+        Text(
+            PodcastLogic.formatClock(((dragging?.times(duration)?.toLong()) ?: player.positionMs) / 1000) +
+                " / " + PodcastLogic.formatClock(player.durationMs / 1000),
+            color = WeatherTextMuted,
+            style = MaterialTheme.typography.labelMedium,
+        )
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             PodcastTextButton(stringResource(R.string.podcasts_rewind)) { viewModel.skip(-10_000) }
             IconButton(onClick = viewModel::togglePlay) {
                 Icon(

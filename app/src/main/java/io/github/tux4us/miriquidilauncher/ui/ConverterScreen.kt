@@ -16,13 +16,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -101,10 +99,10 @@ fun ConverterScreen(viewModel: ConverterViewModel, modifier: Modifier = Modifier
         Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CategoryPicker(category.id, viewModel::selectCategory, Modifier.weight(1f))
-                TextButton(
+                CommandButton(
                     onClick = viewModel::clear,
                     enabled = entry != null,
-                    colors = ButtonDefaults.textButtonColors(contentColor = WeatherText, disabledContentColor = WeatherTextMuted),
+                    color = WeatherText,
                 ) { Text(stringResource(R.string.converter_clear)) }
             }
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -185,9 +183,9 @@ private fun ConverterField(category: ConverterCategory, label: String, text: Str
         // Die Zahlentastatur hat nicht überall ein Minus; bei Kategorien mit negativen Werten wechselt „±“ das Vorzeichen.
         trailingIcon = if (numeric && category.allowNegative) {
             {
-                TextButton(
+                CommandButton(
                     onClick = { onChange(ConverterNumbers.toggleMinus(text)) },
-                    colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                    color = WeatherText,
                     modifier = Modifier.semantics { contentDescription = signLabel },
                 ) { Text("±", style = MaterialTheme.typography.titleMedium) }
             }

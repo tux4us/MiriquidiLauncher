@@ -34,7 +34,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -201,7 +200,7 @@ private fun NoticeBanner(notice: PodcastNotice, onDismiss: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text, color = if (failed) PodcastError else WeatherText, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+        CommandButton(onClick = onDismiss, color = WeatherText) {
             Text(stringResource(R.string.podcasts_notice_dismiss))
         }
     }
@@ -248,7 +247,7 @@ internal fun PodcastButton(text: String, onClick: () -> Unit, enabled: Boolean =
 
 @Composable
 internal fun PodcastTextButton(text: String, onClick: () -> Unit) {
-    TextButton(onClick = onClick, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) { Text(text) }
+    CommandButton(onClick = onClick, color = WeatherText) { Text(text) }
 }
 
 internal fun formatPublished(seconds: Long, locale: Locale): String =

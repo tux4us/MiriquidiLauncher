@@ -25,7 +25,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -550,10 +549,10 @@ private fun HistoryDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.calc_history_close)) } },
+        confirmButton = { CommandButton(onClick = onClose) { Text(stringResource(R.string.calc_history_close)) } },
         dismissButton = {
             if (history.isNotEmpty()) {
-                TextButton(onClick = onClear) { Text(stringResource(R.string.calc_history_clear)) }
+                CommandButton(onClick = onClear) { Text(stringResource(R.string.calc_history_clear)) }
             }
         },
     )

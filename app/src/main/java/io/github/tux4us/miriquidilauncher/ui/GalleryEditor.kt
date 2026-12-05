@@ -26,7 +26,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,7 +34,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -298,9 +296,9 @@ internal fun GalleryEditor(
                 ) {
                     EditTab.entries.forEach { t ->
                         val selected = tab == t
-                        TextButton(
+                        CommandButton(
                             onClick = { tab = t },
-                            colors = ButtonDefaults.textButtonColors(contentColor = if (selected) Color.White else WeatherTextMuted),
+                            color = if (selected) Color.White else WeatherTextMuted,
                         ) {
                             Text(stringResource(tabLabel(t)), style = if (selected) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium)
                         }
@@ -539,16 +537,16 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCropOverlay(lef
 
 @Composable
 private fun EditorTextButton(text: String, enabled: Boolean = true, onClick: () -> Unit) {
-    TextButton(
+    CommandButton(
         onClick = onClick,
         enabled = enabled,
-        colors = ButtonDefaults.textButtonColors(contentColor = Color.White, disabledContentColor = Color(0x66FFFFFF)),
+        color = Color.White,
     ) { Text(text, maxLines = 1) }
 }
 
 @Composable
 private fun EditDialogButton(text: String, onClick: () -> Unit) {
-    TextButton(onClick = onClick, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) { Text(text) }
+    CommandButton(onClick = onClick, color = WeatherText) { Text(text) }
 }
 
 @Composable

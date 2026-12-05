@@ -5,10 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
@@ -62,16 +60,16 @@ internal fun SupportPromptDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(
+            CommandButton(
                 onClick = {
                     openWebLink(context, SupportPrompt.DONATE_URL)
                     onDismiss()
                 },
-                colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                color = WeatherText,
             ) { Text(stringResource(R.string.support_prompt_donate)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+            CommandButton(onClick = onDismiss, color = WeatherText) {
                 Text(stringResource(R.string.support_prompt_later))
             }
         },

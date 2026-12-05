@@ -35,8 +35,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -384,7 +382,8 @@ private fun metaText(item: LaterItem, now: Long): String {
                 due <= now && date == today -> stringResource(R.string.later_meta_since_today, clock)
                 due <= now && date == today.minusDays(1) -> stringResource(R.string.later_meta_since_yesterday)
                 due <= now -> stringResource(R.string.later_meta_since, shortDate(date))
-                date == today -> clock
+                date == today -> stringResource(R.string.later_meta_today, clock)
+                date == today.plusDays(1) -> stringResource(R.string.later_meta_tomorrow, clock)
                 else -> "${shortDate(date)}, $clock"
             }
         }
@@ -394,9 +393,9 @@ private fun metaText(item: LaterItem, now: Long): String {
 
 @Composable
 private fun SmallAction(text: String, onClick: () -> Unit) {
-    TextButton(
+    CommandButton(
         onClick = onClick,
-        colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+        color = WeatherText,
         contentPadding = PaddingValues(horizontal = 8.dp),
     ) { Text(text, maxLines = 1) }
 }
@@ -580,7 +579,7 @@ private fun NewEntryDialog(settings: LaterSettings, onSave: (String, String, Lon
             }
         },
         confirmButton = {
-            TextButton(
+            CommandButton(
                 enabled = text.isNotBlank() && choice != null,
                 onClick = { choice?.let { onSave(text, note, it.dueAt(settings)) } },
             ) { Text(stringResource(R.string.later_save)) }
@@ -593,25 +592,25 @@ private fun NewEntryDialog(settings: LaterSettings, onSave: (String, String, Lon
 
 // region Startseite ------------------------------------------------------------------------------
 
-/** Card der Startseite; erscheint nur, wenn etwas fällig ist. */
+/** Card der Startseite mit den nächsten Einträgen, fällige zuerst; ohne Eintrag mit Termin erscheint sie nicht. */
 @Composable
 fun LaterHomeCard(viewModel: LaterViewModel, onOpenScope: () -> Unit, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val now = rememberLaterNow()
-    val due = LaterLogic.due(state.data.items, now)
-    if (due.isEmpty()) return
-    val shown = due.take(LaterLogic.CARD_ITEMS)
+    val scheduled = LaterLogic.scheduled(state.data.items)
+    if (scheduled.isEmpty()) return
+    val shown = scheduled.take(LaterLogic.CARD_ITEMS)
+    val dueCount = scheduled.count { LaterLogic.isDue(it, now) }
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
-            .background(Color(0x66000000))
-            .padding(16.dp),
+            .glass(RoundedCornerShape(24.dp))
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(
-            stringResource(R.string.later_home_title, due.size),
+            if (dueCount > 0) stringResource(R.string.later_home_title, dueCount) else stringResource(R.string.later_home_title_next),
             color = WeatherText,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenScope),
@@ -623,13 +622,8 @@ fun LaterHomeCard(viewModel: LaterViewModel, onOpenScope: () -> Unit, modifier: 
                 SmallAction(stringResource(R.string.later_postpone)) { viewModel.startPostpone(item.id) }
             }
         }
-        if (due.size > shown.size) {
-            Text(
-                stringResource(R.string.later_home_more, due.size - shown.size),
-                color = WeatherTextMuted,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenScope),
-            )
+        if (scheduled.size > shown.size) {
+            SmallAction(stringResource(R.string.later_home_more, scheduled.size - shown.size), onOpenScope)
         }
     }
 }

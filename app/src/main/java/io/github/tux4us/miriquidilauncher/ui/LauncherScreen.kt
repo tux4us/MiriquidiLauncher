@@ -54,7 +54,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -814,14 +813,6 @@ private fun HomePage(
                     verticalArrangement = Arrangement.spacedBy(20.dp),
                 ) {
                     ClockHeader()
-                    if (homeSettings.media) {
-                        MediaHomeCard(
-                            podcastsViewModel = podcastsViewModel,
-                            musicViewModel = musicViewModel,
-                            visible = homeVisible,
-                            onOpen = onOpenScope,
-                        )
-                    }
                     if (homeSettings.weather) {
                         WeatherHomeCard(
                             report = weatherReport,
@@ -831,9 +822,20 @@ private fun HomePage(
                             onOpen = { onOpenScope(Scope.Weather) },
                         )
                     }
+                    if (homeSettings.media) {
+                        MediaHomeCard(
+                            podcastsViewModel = podcastsViewModel,
+                            musicViewModel = musicViewModel,
+                            visible = homeVisible,
+                            onOpen = onOpenScope,
+                        )
+                    }
                     val view = agenda.view
                     if (agenda.enabled && agenda.permissionGranted && view != null) {
                         AgendaCard(view = view, onRefresh = onAgendaRefresh, onOpen = onAgendaOpen, tomorrow = agenda.tomorrow)
+                    }
+                    if (homeSettings.later) {
+                        LaterHomeCard(viewModel = laterViewModel, onOpenScope = { onOpenScope(Scope.Later) })
                     }
                     if (homeSettings.messages) {
                         ChatHomeCard(
@@ -844,7 +846,6 @@ private fun HomePage(
                             onOpen = onOpenChat,
                         )
                     }
-                    LaterHomeCard(viewModel = laterViewModel, onOpenScope = { onOpenScope(Scope.Later) })
                     DogsHomeCard(entries = dogDue, onOpen = { onOpenScope(Scope.Dogs) })
                 }
             } else {
@@ -977,7 +978,7 @@ private fun SearchResultsContent(
                         color = TextSecondary,
                         style = MaterialTheme.typography.bodySmall,
                     )
-                    TextButton(onClick = onRequestContacts) {
+                    CommandButton(onClick = onRequestContacts) {
                         Text(stringResource(R.string.search_enable_contacts))
                     }
                 }
@@ -1293,7 +1294,7 @@ private fun SearchField(
     val trailing: @Composable () -> Unit = {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (query.isNotEmpty()) {
-                TextButton(
+                CommandButton(
                     onClick = { onQueryChange("") },
                     modifier = Modifier.semantics { contentDescription = clearLabel },
                 ) {

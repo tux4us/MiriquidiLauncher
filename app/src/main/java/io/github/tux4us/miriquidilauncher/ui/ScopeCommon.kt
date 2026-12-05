@@ -30,7 +30,6 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -240,7 +239,7 @@ internal fun AppPickerDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.scope_done)) } },
+        confirmButton = { CommandButton(onClick = onDismiss) { Text(stringResource(R.string.scope_done)) } },
     )
 }
 
@@ -279,11 +278,11 @@ internal fun GroupNameDialog(
             )
         },
         confirmButton = {
-            TextButton(
+            CommandButton(
                 enabled = result is GroupNameCheck.Ok,
                 onClick = { (result as? GroupNameCheck.Ok)?.let { onConfirm(it.name) } },
             ) { Text(stringResource(R.string.group_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.scope_cancel)) } },
+        dismissButton = { CommandButton(onClick = onDismiss) { Text(stringResource(R.string.scope_cancel)) } },
     )
 }

@@ -38,7 +38,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -164,12 +163,12 @@ fun WebAppsScreen(viewModel: WebAppsViewModel, modifier: Modifier = Modifier) {
             onDismissRequest = { deleting = null },
             title = { Text(stringResource(R.string.webapp_delete_title, app.name), maxLines = 2, overflow = TextOverflow.Ellipsis) },
             confirmButton = {
-                TextButton(onClick = {
+                CommandButton(onClick = {
                     viewModel.delete(app.id)
                     deleting = null
                 }) { Text(stringResource(R.string.webapp_delete)) }
             },
-            dismissButton = { TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.scope_cancel)) } },
+            dismissButton = { CommandButton(onClick = { deleting = null }) { Text(stringResource(R.string.scope_cancel)) } },
         )
     }
 }
@@ -317,9 +316,9 @@ private fun WebAppDialog(viewModel: WebAppsViewModel, initial: WebApp?, onDismis
                     IconBox(name = name, bitmap = shownIcon, size = 48.dp)
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        TextButton(onClick = { picker.launch(arrayOf("image/*")) }) { Text(stringResource(R.string.webapp_icon_choose)) }
+                        CommandButton(onClick = { picker.launch(arrayOf("image/*")) }) { Text(stringResource(R.string.webapp_icon_choose)) }
                         if (shownIcon != null) {
-                            TextButton(onClick = {
+                            CommandButton(onClick = {
                                 pickedUri = null
                                 removeIcon = true
                             }) { Text(stringResource(R.string.webapp_icon_remove)) }
@@ -336,7 +335,7 @@ private fun WebAppDialog(viewModel: WebAppsViewModel, initial: WebApp?, onDismis
             }
         },
         confirmButton = {
-            TextButton(
+            CommandButton(
                 enabled = canSave,
                 onClick = {
                     saving = true
@@ -356,6 +355,6 @@ private fun WebAppDialog(viewModel: WebAppsViewModel, initial: WebApp?, onDismis
                 },
             ) { Text(stringResource(R.string.webapp_save)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.scope_cancel)) } },
+        dismissButton = { CommandButton(onClick = onDismiss) { Text(stringResource(R.string.scope_cancel)) } },
     )
 }

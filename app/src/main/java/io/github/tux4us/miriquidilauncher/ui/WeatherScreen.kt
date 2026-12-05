@@ -27,7 +27,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.AssistChip
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -40,7 +39,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -228,7 +226,7 @@ private fun WeatherHeader(
             leadingIcon = { Icon(painterResource(R.drawable.ic_search), null) },
             trailingIcon = {
                 if (state.searchQuery.isNotEmpty()) {
-                    TextButton(onClick = onClearQuery, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) { Text(stringResource(R.string.weather_search_clear)) }
+                    CommandButton(onClick = onClearQuery, color = WeatherText) { Text(stringResource(R.string.weather_search_clear)) }
                 }
             },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -319,7 +317,7 @@ private fun StatusMessage(state: WeatherUiState, onRequestLocation: () -> Unit) 
             }
             Text(stringResource(text), color = WeatherErrorColor, style = MaterialTheme.typography.bodyMedium)
             if (error == WeatherError.LOCATION_PERMISSION) {
-                TextButton(onClick = onRequestLocation, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) { Text(stringResource(R.string.weather_permission_location_button)) }
+                CommandButton(onClick = onRequestLocation, color = WeatherText) { Text(stringResource(R.string.weather_permission_location_button)) }
             }
             if (state.showsStaleData) {
                 val time = state.report?.let { formatMillis(it.fetchedAtMillis, it.forecast.utcOffsetSeconds) }.orEmpty()

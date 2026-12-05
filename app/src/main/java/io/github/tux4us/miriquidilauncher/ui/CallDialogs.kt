@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -34,7 +33,7 @@ fun CallConfirmDialog(
                 Text(contact.number)
                 if (multipleSims) {
                     sims.forEach { sim ->
-                        TextButton(onClick = { onCall(sim) }, modifier = Modifier.fillMaxWidth()) {
+                        CommandButton(onClick = { onCall(sim) }, modifier = Modifier.fillMaxWidth()) {
                             Text(sim.label)
                         }
                     }
@@ -43,13 +42,13 @@ fun CallConfirmDialog(
         },
         confirmButton = {
             if (!multipleSims) {
-                TextButton(onClick = { onCall(null) }) {
+                CommandButton(onClick = { onCall(null) }) {
                     Text(stringResource(if (canCallDirectly) R.string.call_action else R.string.call_action_dial))
                 }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.call_cancel)) }
+            CommandButton(onClick = onDismiss) { Text(stringResource(R.string.call_cancel)) }
         },
     )
 }
@@ -65,10 +64,10 @@ fun RemoveContactDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.contact_remove_favorite_title, contact.name)) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(R.string.contact_remove)) }
+            CommandButton(onClick = onConfirm) { Text(stringResource(R.string.contact_remove)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.call_cancel)) }
+            CommandButton(onClick = onDismiss) { Text(stringResource(R.string.call_cancel)) }
         },
     )
 }

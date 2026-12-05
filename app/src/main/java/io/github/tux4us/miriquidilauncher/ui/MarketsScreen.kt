@@ -27,7 +27,6 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -607,7 +606,7 @@ private fun SourceCard(
                 modifier = Modifier.fillMaxWidth(),
             )
             val candidate = (check as? BaseUrlCheck.Ok)?.url
-            TextButton(
+            CommandButton(
                 enabled = candidate != null && candidate != state.customBaseUrl,
                 onClick = { candidate?.let(onApply) },
             ) { Text(stringResource(R.string.markets_source_apply)) }
@@ -637,14 +636,14 @@ private fun SourceCard(
                 modifier = Modifier.fillMaxWidth(),
             )
             Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                TextButton(
+                CommandButton(
                     enabled = state.stooqKey.isNotEmpty() || keyText.isNotEmpty(),
                     onClick = {
                         keyText = ""
                         onStooqKey("")
                     },
                 ) { Text(stringResource(R.string.markets_stooq_key_remove)) }
-                TextButton(
+                CommandButton(
                     enabled = keyText.isNotBlank() && keyText.trim() != state.stooqKey,
                     onClick = { onStooqKey(keyText) },
                 ) { Text(stringResource(R.string.markets_stooq_key_save)) }

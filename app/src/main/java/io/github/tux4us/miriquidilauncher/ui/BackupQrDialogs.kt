@@ -41,8 +41,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -168,15 +166,12 @@ internal fun BackupQrShowDialog(settingsViewModel: SettingsViewModel, includeCon
                     }
                     if (creating) Text(stringResource(R.string.backup_qr_creating), color = WeatherTextMuted)
                     Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                        TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+                        CommandButton(onClick = onDismiss, color = WeatherText) {
                             Text(stringResource(R.string.weather_cancel))
                         }
-                        TextButton(
+                        CommandButton(
                             enabled = !creating && (!usePassword || password.length >= BackupQr.MIN_PASSWORD_LENGTH),
-                            colors = ButtonDefaults.textButtonColors(
-                                contentColor = WeatherText,
-                                disabledContentColor = Color(0x66FFFFFF),
-                            ),
+                            color = WeatherText,
                             onClick = {
                                 creating = true
                                 errorRes = null
@@ -242,13 +237,13 @@ private fun QrPartsView(parts: List<String>, onClose: () -> Unit) {
     }
     if (count > 1) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-            TextButton(
+            CommandButton(
                 onClick = { auto = false; index = (index - 1 + count) % count },
-                colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                color = WeatherText,
             ) { Text(stringResource(R.string.backup_qr_prev)) }
-            TextButton(
+            CommandButton(
                 onClick = { auto = false; index = (index + 1) % count },
-                colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                color = WeatherText,
             ) { Text(stringResource(R.string.backup_qr_next)) }
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -269,7 +264,7 @@ private fun QrPartsView(parts: List<String>, onClose: () -> Unit) {
     }
     Text(stringResource(R.string.backup_qr_secure_note), style = MaterialTheme.typography.bodySmall, color = WeatherTextMuted)
     Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-        TextButton(onClick = onClose, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+        CommandButton(onClick = onClose, color = WeatherText) {
             Text(stringResource(R.string.qr_close))
         }
     }
@@ -444,14 +439,14 @@ private fun ScanPanel(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(stringResource(R.string.qr_camera_permission), color = WeatherText, textAlign = TextAlign.Center)
-                TextButton(onClick = {
+                CommandButton(onClick = {
                     runCatching {
                         context.startActivity(
                             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")),
                         )
                     }
                 }) { Text(stringResource(R.string.qr_camera_settings)) }
-                TextButton(onClick = onRequestPermission) { Text(stringResource(R.string.qr_camera_grant)) }
+                CommandButton(onClick = onRequestPermission) { Text(stringResource(R.string.qr_camera_grant)) }
             }
         }
         Column(Modifier.fillMaxSize().dialogInsets().padding(12.dp)) {
@@ -462,7 +457,7 @@ private fun ScanPanel(
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f).padding(start = 8.dp),
                 )
-                TextButton(onClick = onClose) { Text(stringResource(R.string.qr_close)) }
+                CommandButton(onClick = onClose) { Text(stringResource(R.string.qr_close)) }
             }
             // Zähler, fehlende Codes, Meldung und Hilfetext stehen gemeinsam oben unter der Titelleiste in einem
             // begrenzten, scrollbaren Block. Unten bleibt nichts stehen, was bei großer Anzeige- oder Schriftgröße
@@ -527,13 +522,13 @@ private fun PasswordPanel(
         )
         if (wrong) Text(stringResource(R.string.backup_qr_password_wrong), color = Color(0xFFFF9E9E))
         Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-            TextButton(onClick = onCancel, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+            CommandButton(onClick = onCancel, color = WeatherText) {
                 Text(stringResource(R.string.weather_cancel))
             }
-            TextButton(
+            CommandButton(
                 onClick = onDecrypt,
                 enabled = !working && password.isNotEmpty(),
-                colors = ButtonDefaults.textButtonColors(contentColor = WeatherText, disabledContentColor = Color(0x66FFFFFF)),
+                color = WeatherText,
             ) { Text(stringResource(R.string.backup_qr_decrypt)) }
         }
     }
@@ -554,10 +549,10 @@ private fun ConfirmPanel(data: BackupData, onConfirm: () -> Unit, onCancel: () -
             color = WeatherTextMuted,
         )
         Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-            TextButton(onClick = onCancel, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+            CommandButton(onClick = onCancel, color = WeatherText) {
                 Text(stringResource(R.string.weather_cancel))
             }
-            TextButton(onClick = onConfirm, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+            CommandButton(onClick = onConfirm, color = WeatherText) {
                 Text(stringResource(R.string.settings_backup_import_confirm_action))
             }
         }

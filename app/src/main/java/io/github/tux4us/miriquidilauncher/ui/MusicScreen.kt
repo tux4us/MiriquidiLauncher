@@ -27,7 +27,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -37,7 +36,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -194,7 +192,7 @@ private fun MusicNoticeBanner(notice: MusicNotice, onDismiss: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(text, color = if (failed) MusicError else WeatherText, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+        CommandButton(onClick = onDismiss, color = WeatherText) {
             Text(stringResource(R.string.music_notice_dismiss))
         }
     }
@@ -591,12 +589,12 @@ private fun MusicDialogs(dialog: MusicDialog?, state: MusicUiState, viewModel: M
             title = { Text(stringResource(R.string.music_delete_list_title, dialog.name)) },
             text = { Text(stringResource(R.string.music_delete_list_text)) },
             confirmButton = {
-                TextButton(onClick = { viewModel.deletePlaylist(dialog.id); dismiss() }, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+                CommandButton(onClick = { viewModel.deletePlaylist(dialog.id); dismiss() }, color = WeatherText) {
                     Text(stringResource(R.string.music_delete))
                 }
             },
             dismissButton = {
-                TextButton(onClick = dismiss, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) { Text(stringResource(R.string.music_cancel)) }
+                CommandButton(onClick = dismiss, color = WeatherText) { Text(stringResource(R.string.music_cancel)) }
             },
         )
         is MusicDialog.PickList -> PlaylistPickerDialog(dialog.tracks, state, viewModel, dismiss)
@@ -643,10 +641,10 @@ private fun TextInputDialog(
             )
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(text) }, enabled = text.isNotBlank(), colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) { Text(confirm) }
+            CommandButton(onClick = { onConfirm(text) }, enabled = text.isNotBlank(), color = WeatherText) { Text(confirm) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) { Text(stringResource(R.string.music_cancel)) }
+            CommandButton(onClick = onDismiss, color = WeatherText) { Text(stringResource(R.string.music_cancel)) }
         },
     )
 }
@@ -687,14 +685,14 @@ private fun PlaylistPickerDialog(tracks: List<Track>, state: MusicUiState, viewM
             }
         },
         confirmButton = {
-            TextButton(
+            CommandButton(
                 onClick = { if (viewModel.createPlaylist(newName, tracks.map(Track::id)) != null) dismiss() },
                 enabled = newName.isNotBlank(),
-                colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                color = WeatherText,
             ) { Text(stringResource(R.string.music_create)) }
         },
         dismissButton = {
-            TextButton(onClick = dismiss, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) { Text(stringResource(R.string.music_cancel)) }
+            CommandButton(onClick = dismiss, color = WeatherText) { Text(stringResource(R.string.music_cancel)) }
         },
     )
 }
@@ -730,14 +728,14 @@ private fun AddStationDialog(viewModel: MusicViewModel, dismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(
+            CommandButton(
                 onClick = { if (viewModel.addManualStation(name, url)) dismiss() },
                 enabled = url.isNotBlank(),
-                colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                color = WeatherText,
             ) { Text(stringResource(R.string.music_save)) }
         },
         dismissButton = {
-            TextButton(onClick = dismiss, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) { Text(stringResource(R.string.music_cancel)) }
+            CommandButton(onClick = dismiss, color = WeatherText) { Text(stringResource(R.string.music_cancel)) }
         },
     )
 }

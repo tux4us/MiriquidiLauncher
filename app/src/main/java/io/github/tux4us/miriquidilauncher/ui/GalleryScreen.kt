@@ -36,7 +36,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -46,7 +45,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -580,7 +578,7 @@ private fun TrashThumb(item: MediaEntry, selected: Boolean, locale: Locale, onCl
 
 @Composable
 private fun GalleryDialogButton(text: String, onClick: () -> Unit) {
-    TextButton(onClick = onClick, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) { Text(text) }
+    CommandButton(onClick = onClick, color = WeatherText) { Text(text) }
 }
 
 @Composable
@@ -619,12 +617,11 @@ internal fun GalleryDialogs(state: GalleryUiState, dialog: GalleryDialog?, viewM
                 text = {
                     LazyColumn(Modifier.fillMaxWidth()) {
                         item {
-                            Text(
-                                stringResource(R.string.gallery_album_new),
+                            CommandButton(
+                                onClick = { onChange(GalleryDialog.NewAlbum(dialog.entries, dialog.move)) },
+                                modifier = Modifier.fillMaxWidth(),
                                 color = WeatherText,
-                                style = MaterialTheme.typography.titleSmall,
-                                modifier = Modifier.fillMaxWidth().clickable { onChange(GalleryDialog.NewAlbum(dialog.entries, dialog.move)) }.padding(vertical = 12.dp),
-                            )
+                            ) { Text(stringResource(R.string.gallery_album_new)) }
                         }
                         items(targets, key = { it.bucketId }) { album ->
                             Column(

@@ -16,7 +16,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -148,13 +147,13 @@ private fun AddByCatalog(
         modifier = Modifier.fillMaxWidth(),
     )
     Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-        TextButton(
+        CommandButton(
             enabled = amount != null,
             onClick = {
-                onAdd(chosen, amount ?: return@TextButton)
+                onAdd(chosen, amount ?: return@CommandButton)
                 quantity = ""
             },
-            colors = ButtonDefaults.textButtonColors(contentColor = WeatherText, disabledContentColor = WeatherTextMuted),
+            color = WeatherText,
         ) { Text(stringResource(R.string.markets_own_add)) }
     }
 }
@@ -180,13 +179,13 @@ private fun AddSecurity(state: MarketsUiState, actions: SecurityActions) {
         modifier = Modifier.fillMaxWidth(),
     )
     Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-        TextButton(
+        CommandButton(
             enabled = ident.isNotBlank() && !loading && state.positions.size < io.github.tux4us.miriquidilauncher.markets.PositionsLogic.MAX_POSITIONS,
             onClick = {
                 chosen = null
                 actions.onSearch(ident)
             },
-            colors = ButtonDefaults.textButtonColors(contentColor = WeatherText, disabledContentColor = WeatherTextMuted),
+            color = WeatherText,
         ) { Text(stringResource(R.string.markets_sec_search)) }
     }
     when (search) {
@@ -239,15 +238,15 @@ private fun AddSecurity(state: MarketsUiState, actions: SecurityActions) {
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                    TextButton(
+                    CommandButton(
                         enabled = amount != null,
                         onClick = {
-                            actions.onAdd(hit, search.ident, amount ?: return@TextButton)
+                            actions.onAdd(hit, search.ident, amount ?: return@CommandButton)
                             ident = ""
                             quantity = ""
                             chosen = null
                         },
-                        colors = ButtonDefaults.textButtonColors(contentColor = WeatherText, disabledContentColor = WeatherTextMuted),
+                        color = WeatherText,
                     ) { Text(stringResource(R.string.markets_sec_add)) }
                 }
             }
@@ -303,14 +302,14 @@ private fun PositionRow(position: Position, actions: SecurityActions) {
             colors = holdingsFieldColors(),
             modifier = Modifier.weight(1f),
         )
-        TextButton(
+        CommandButton(
             enabled = candidate != null && candidate != position.quantity,
             onClick = { candidate?.let { actions.onQuantity(position.kind, position.symbol, it) } },
-            colors = ButtonDefaults.textButtonColors(contentColor = WeatherText, disabledContentColor = WeatherTextMuted),
+            color = WeatherText,
         ) { Text(stringResource(R.string.markets_holdings_save)) }
-        TextButton(
+        CommandButton(
             onClick = { actions.onRemove(position.kind, position.symbol) },
-            colors = ButtonDefaults.textButtonColors(contentColor = WeatherText, disabledContentColor = WeatherTextMuted),
+            color = WeatherText,
         ) { Text(stringResource(R.string.markets_holdings_remove)) }
     }
 }

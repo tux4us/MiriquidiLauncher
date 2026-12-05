@@ -23,7 +23,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -155,16 +154,16 @@ private fun CameraChooserDialog(
                             )
                         }
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                            TextButton(onClick = { onPick(app, false) }) { Text(stringResource(R.string.camera_once)) }
-                            TextButton(onClick = { onPick(app, true) }) { Text(stringResource(R.string.camera_always)) }
+                            CommandButton(onClick = { onPick(app, false) }) { Text(stringResource(R.string.camera_once)) }
+                            CommandButton(onClick = { onPick(app, true) }) { Text(stringResource(R.string.camera_always)) }
                         }
                     }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.camera_cancel)) } },
+        confirmButton = { CommandButton(onClick = onDismiss) { Text(stringResource(R.string.camera_cancel)) } },
         dismissButton = if (savedPackage != null) {
-            { TextButton(onClick = onReset) { Text(stringResource(R.string.camera_reset)) } }
+            { CommandButton(onClick = onReset) { Text(stringResource(R.string.camera_reset)) } }
         } else {
             null
         },

@@ -8,14 +8,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -93,14 +91,14 @@ internal fun GalleryMetadataDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            CommandButton(
                 onClick = { if (fields != null) onSave(fields, description, artist, copyright, date, removeGps) },
                 enabled = fields != null,
-                colors = ButtonDefaults.textButtonColors(contentColor = WeatherText, disabledContentColor = Color(0x66FFFFFF)),
+                color = WeatherText,
             ) { Text(stringResource(R.string.gallery_meta_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+            CommandButton(onClick = onDismiss, color = WeatherText) {
                 Text(stringResource(R.string.gallery_ed_cancel))
             }
         },

@@ -44,7 +44,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -172,7 +171,7 @@ private fun PermissionPrompt(onGrant: () -> Unit, onSettings: () -> Unit) {
                 textAlign = TextAlign.Center,
             )
             Button(onClick = onGrant) { Text(stringResource(R.string.cam_permission_grant)) }
-            TextButton(onClick = onSettings) { Text(stringResource(R.string.cam_permission_settings), color = WeatherText) }
+            CommandButton(onClick = onSettings, color = WeatherText) { Text(stringResource(R.string.cam_permission_settings)) }
         }
     }
 }

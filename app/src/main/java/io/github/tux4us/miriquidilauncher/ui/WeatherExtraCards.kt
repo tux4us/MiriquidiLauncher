@@ -15,12 +15,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,7 +69,7 @@ internal fun DetailDialog(content: DetailContent, onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+            CommandButton(onClick = onDismiss, color = WeatherText) {
                 Text(stringResource(R.string.weather_close))
             }
         },
@@ -120,17 +118,17 @@ internal fun ShadowHeightDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            CommandButton(
                 onClick = {
                     val p = parseInput(person)
                     val o = parseInput(obj)
                     if (p != null && o != null && onSave(p, o)) onDismiss() else invalid = true
                 },
-                colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                color = WeatherText,
             ) { Text(stringResource(R.string.weather_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+            CommandButton(onClick = onDismiss, color = WeatherText) {
                 Text(stringResource(R.string.weather_cancel))
             }
         },
@@ -306,7 +304,7 @@ internal fun SunCard(
             Text(stringResource(R.string.weather_shadow_person, oneDecimal2(heights.personM), oneDecimal2(person)))
             Text(stringResource(R.string.weather_shadow_object, oneDecimal2(heights.objectM), oneDecimal2(obj)))
         }
-        TextButton(onClick = onEditShadow, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+        CommandButton(onClick = onEditShadow, color = WeatherText) {
             Text(stringResource(R.string.weather_shadow_edit))
         }
 

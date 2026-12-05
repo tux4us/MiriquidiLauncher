@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.tux4us.miriquidilauncher.ui
 
+import androidx.compose.ui.graphics.SolidColor
 import android.text.format.DateUtils
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -8,7 +9,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -31,7 +31,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -43,7 +42,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -167,7 +165,7 @@ private fun RecentsFooter(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         if (showClearAll) {
-            TextButton(onClick = onDismissAll) { Text(stringResource(R.string.recents_clear_all)) }
+            CommandButton(onClick = onDismissAll) { Text(stringResource(R.string.recents_clear_all)) }
         }
     }
 }
@@ -318,10 +316,9 @@ private fun FanCard(
         Box(
             Modifier
                 .fillMaxSize()
-                .clip(CardShape)
-                .clickable(onClick = onClick)
-                .background(CardBase)
-                .border(1.dp, Color.White.copy(alpha = 0.28f), CardShape),
+                // Deckende Grundfläche: Die gefächerten Karten überlappen und dürfen nicht durchscheinen.
+                .glass(CardShape, SolidColor(CardBase))
+                .clickable(onClick = onClick),
         ) {
             AppIcon(item.entry, launcherViewModel, Modifier.align(Alignment.Center).size(72.dp))
             Row(

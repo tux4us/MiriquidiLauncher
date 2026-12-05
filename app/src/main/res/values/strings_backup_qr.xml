@@ -3,7 +3,7 @@
 <resources>
     <string name="settings_backup_qr_show">Show as QR code</string>
     <string name="settings_backup_qr_scan">Import via QR code</string>
-    <string name="settings_backup_qr_note">QR code: transfer directly between two devices. Large backups are split into several codes.</string>
+    <string name="settings_backup_qr_note">QR code: short version without podcast subscriptions, feed subscriptions, radio stations, notes and other data. Use the file for a full backup.</string>
 
     <string name="backup_qr_show_title">Backup as QR code</string>
     <string name="backup_qr_show_hint">On the other device: Settings, Backup, \"Import via QR code\", then scan all codes shown here. With several codes, the order does not matter.</string>

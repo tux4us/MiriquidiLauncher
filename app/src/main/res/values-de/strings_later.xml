@@ -49,7 +49,7 @@
     <string name="later_stale">Liegt seit 30 Tagen hier. Behalten oder löschen?</string>
     <string name="later_new">Neuer Eintrag</string>
     <string name="later_new_text">Text oder Webadresse</string>
-    <string name="later_hint">Fällige Einträge erscheinen auf der Startseite. Es gibt keine Benachrichtigungen.</string>
+    <string name="later_hint">Die nächsten drei Einträge mit Termin stehen auf der Startseite. Es gibt keine Benachrichtigungen.</string>
     <string name="later_times">Uhrzeiten</string>
     <string name="later_time_morning">Morgen: %1$s</string>
     <string name="later_time_evening">Abend: %1$s</string>
@@ -60,4 +60,7 @@
     <string name="later_meta_since">seit %1$s</string>
     <string name="later_home_title">Später · %1$d fällig</string>
     <string name="later_home_more">%1$d weitere</string>
+    <string name="later_home_title_next">Später · als Nächstes</string>
+    <string name="later_meta_today">heute %1$s</string>
+    <string name="later_meta_tomorrow">morgen %1$s</string>
 </resources>

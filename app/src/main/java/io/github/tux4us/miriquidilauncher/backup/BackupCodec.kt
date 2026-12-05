@@ -149,7 +149,7 @@ object BackupCodec {
         }
         data.agendaEnabled?.let { sb.append(",\n  \"agendaEnabled\": ").append(it) }
         data.homeCards?.let { h ->
-            sb.append(",\n  \"homeCards\": {\"tomorrow\": ${h.tomorrow}, \"messages\": ${h.messages}, \"messagesText\": ${h.messagesText}, \"weather\": ${h.weather}, \"menuOpacity\": ${h.menuOpacity}, \"media\": ${h.media}}")
+            sb.append(",\n  \"homeCards\": {\"tomorrow\": ${h.tomorrow}, \"messages\": ${h.messages}, \"messagesText\": ${h.messagesText}, \"weather\": ${h.weather}, \"menuOpacity\": ${h.menuOpacity}, \"media\": ${h.media}, \"later\": ${h.later}}")
         }
         data.dogs?.let { sb.append(",\n  \"dogs\": ").append(DogCodec.encode(it)) }
         data.music?.let { sb.append(",\n  \"music\": ").append(MusicCodec.encodeBackup(it)) }
@@ -250,6 +250,7 @@ object BackupCodec {
                     messagesText = o["messagesText"] as? Boolean ?: true,
                     weather = o["weather"] as? Boolean ?: false,
                     media = o["media"] as? Boolean ?: false,
+                    later = o["later"] as? Boolean ?: true,
                     menuOpacity = (o["menuOpacity"].asDouble()?.toFloat() ?: HomeCardsSettings.DEFAULT_MENU_OPACITY)
                         .coerceIn(HomeCardsSettings.MIN_MENU_OPACITY, HomeCardsSettings.MAX_MENU_OPACITY),
                 )

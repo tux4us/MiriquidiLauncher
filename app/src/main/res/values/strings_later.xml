@@ -49,7 +49,7 @@
     <string name="later_stale">Has been here for 30 days. Keep or delete?</string>
     <string name="later_new">New entry</string>
     <string name="later_new_text">Text or web address</string>
-    <string name="later_hint">Due entries appear on the home screen. There are no notifications.</string>
+    <string name="later_hint">The next three scheduled entries are shown on the home screen. There are no notifications.</string>
     <string name="later_times">Times</string>
     <string name="later_time_morning">Morning: %1$s</string>
     <string name="later_time_evening">Evening: %1$s</string>
@@ -60,4 +60,7 @@
     <string name="later_meta_since">since %1$s</string>
     <string name="later_home_title">Later · %1$d due</string>
     <string name="later_home_more">%1$d more</string>
+    <string name="later_home_title_next">Later · coming up</string>
+    <string name="later_meta_today">today %1$s</string>
+    <string name="later_meta_tomorrow">tomorrow %1$s</string>
 </resources>

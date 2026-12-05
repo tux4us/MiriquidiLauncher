@@ -3,6 +3,7 @@ package io.github.tux4us.miriquidilauncher.later
 
 import io.github.tux4us.miriquidilauncher.backup.BackupCodec
 import io.github.tux4us.miriquidilauncher.backup.BackupData
+import io.github.tux4us.miriquidilauncher.home.HomeCardsSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -27,6 +28,13 @@ class LaterBackupTest {
         val decoded = BackupCodec.decode(BackupCodec.encode(base.copy(later = data), "2026-12-05T00:00:00Z"))
         assertEquals(listOf(data.items[0]), decoded.later!!.items)
         assertEquals(data.settings, decoded.later!!.settings)
+    }
+
+    @Test fun homeCardSwitchSurvivesAndDefaultsToOn() {
+        val off = base.copy(homeCards = HomeCardsSettings(later = false))
+        val text = BackupCodec.encode(off, "2026-12-05T00:00:00Z")
+        assertEquals(false, BackupCodec.decode(text).homeCards!!.later)
+        assertEquals(true, BackupCodec.decode(text.replace(", \"later\": false}", "}")).homeCards!!.later)
     }
 
     @Test fun missingSectionStaysNull() =

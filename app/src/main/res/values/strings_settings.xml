@@ -11,7 +11,7 @@
     <string name="settings_move_up">Move %1$s up</string>
     <string name="settings_move_down">Move %1$s down</string>
     <string name="settings_section_backup">Backup</string>
-    <string name="settings_backup_hint">Saves favorites (apps, contacts, weather places) and shadow heights as a JSON file in the Downloads/MiriquidiLauncher folder. It also contains the notes (in plain text), the data of the Podcasts page (subscriptions, favorites, positions, played marks) and of the Markets page (holdings, selection, sources), also in plain text. Also saved are the order and visibility of the scopes, the local feed subscriptions, the settings of Gallery, Camera, Notes, Calculator (with history) and the agenda, and the address of your own weather server. Downloaded episodes, caches, passwords and API keys are never backed up. QR codes contain only favorites, app groups, weather places and the scope arrangement. From the Later page, texts, links and times are saved; images and PDF files are not.</string>
+    <string name="settings_backup_hint">There are two kinds of backup with different contents.\n\nFile (full backup, in Downloads/MiriquidiLauncher): app favorites and app groups, favorite contacts (optional), weather places, shadow heights, address of your own weather server, order and visibility of the scopes, notes, podcast subscriptions with favorites, positions and played marks, local feed subscriptions, radio stations, playlists, favorite tracks and equalizer, markets (holdings, selection, sources), dog profiles, web apps, texts and links from Later, and the settings of home screen, gallery, camera, notes, calculator (with history) and agenda.\n\nQR code (short version for direct transfer): only app favorites, app groups, favorite contacts (optional), weather places, shadow heights, and order and visibility of the scopes. Podcast subscriptions, feed subscriptions and radio stations are NOT included; use the file for those.\n\nPasswords, API keys, caches, downloaded episodes, and images and PDF files from Later are never saved. The file is not encrypted.</string>
     <string name="settings_backup_include_contacts">Include favorite contacts</string>
     <string name="settings_backup_contacts_warning">The file will then contain names and phone numbers in plain text.</string>
     <string name="settings_backup_export">Export backup</string>
@@ -83,6 +83,8 @@
     <string name="home_media_stop">Stop playback</string>
     <string name="settings_home_weather_title">Show weather card</string>
     <string name="settings_home_weather_text">Current values with a matching animated background. Uses the weather data of the Weather scope (network access).</string>
+    <string name="settings_home_later_title">Show Later card</string>
+    <string name="settings_home_later_text">The next three scheduled entries of the Later page.</string>
     <string name="settings_home_messages_title">Show card for unread messages</string>
     <string name="settings_home_messages_text">Lists unread conversations from Nextcloud Talk. Requires an account set up in the Chat scope.</string>
     <string name="settings_home_messages_preview_title">Show sender and text</string>

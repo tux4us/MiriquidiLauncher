@@ -54,7 +54,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -207,7 +206,7 @@ fun QrScannerScreen(onClose: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(stringResource(R.string.qr_camera_permission), color = WeatherText, textAlign = TextAlign.Center)
-                TextButton(onClick = {
+                CommandButton(onClick = {
                     // Nach einer dauerhaften Ablehnung öffnet die Anfrage keinen Dialog mehr; dann hilft nur die App-Info.
                     runCatching {
                         context.startActivity(
@@ -215,7 +214,7 @@ fun QrScannerScreen(onClose: () -> Unit) {
                         )
                     }
                 }) { Text(stringResource(R.string.qr_camera_settings)) }
-                TextButton(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) {
+                CommandButton(onClick = { permissionLauncher.launch(Manifest.permission.CAMERA) }) {
                     Text(stringResource(R.string.qr_camera_grant))
                 }
             }
@@ -230,11 +229,11 @@ fun QrScannerScreen(onClose: () -> Unit) {
                     modifier = Modifier.weight(1f).padding(start = 8.dp),
                 )
                 if (hasCamera && torchSupported) {
-                    TextButton(onClick = { torchOn = !torchOn }) {
+                    CommandButton(onClick = { torchOn = !torchOn }) {
                         Text(stringResource(if (torchOn) R.string.qr_torch_off else R.string.qr_torch_on))
                     }
                 }
-                TextButton(onClick = onClose) { Text(stringResource(R.string.qr_close)) }
+                CommandButton(onClick = onClose) { Text(stringResource(R.string.qr_close)) }
             }
             Box(Modifier.weight(1f))
             if (result == null) {
@@ -244,7 +243,7 @@ fun QrScannerScreen(onClose: () -> Unit) {
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                 )
-                TextButton(
+                CommandButton(
                     onClick = { imagePicker.launch(arrayOf("image/*")) },
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 ) { Text(stringResource(R.string.qr_from_image)) }
@@ -478,9 +477,9 @@ private fun ResultPanel(
         }
         Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
             PrimaryActions(context, content)
-            TextButton(onClick = { copyText(context, scanned.text) }) { Text(stringResource(R.string.qr_copy_text)) }
-            TextButton(onClick = { onSave(suggestion.name, suggestion.mime) }) { Text(stringResource(R.string.qr_save_file)) }
-            TextButton(onClick = onScanAgain) { Text(stringResource(R.string.qr_scan_again)) }
+            CommandButton(onClick = { copyText(context, scanned.text) }) { Text(stringResource(R.string.qr_copy_text)) }
+            CommandButton(onClick = { onSave(suggestion.name, suggestion.mime) }) { Text(stringResource(R.string.qr_save_file)) }
+            CommandButton(onClick = onScanAgain) { Text(stringResource(R.string.qr_scan_again)) }
         }
     }
 }
@@ -534,33 +533,33 @@ private fun Details(content: QrContent, binary: Boolean) {
 @Composable
 private fun PrimaryActions(context: Context, content: QrContent) {
     when (content) {
-        is QrContent.Url -> TextButton(onClick = { startSafely(context, Intent(Intent.ACTION_VIEW, Uri.parse(content.url))) }) {
+        is QrContent.Url -> CommandButton(onClick = { startSafely(context, Intent(Intent.ACTION_VIEW, Uri.parse(content.url))) }) {
             Text(stringResource(R.string.qr_open_link))
         }
-        is QrContent.Phone -> TextButton(onClick = {
+        is QrContent.Phone -> CommandButton(onClick = {
             startSafely(context, Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", content.number, null)))
         }) { Text(stringResource(R.string.qr_call)) }
-        is QrContent.Sms -> TextButton(onClick = {
+        is QrContent.Sms -> CommandButton(onClick = {
             val intent = Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", content.number, null))
             content.body?.let { intent.putExtra("sms_body", it) }
             startSafely(context, intent)
         }) { Text(stringResource(R.string.qr_sms)) }
-        is QrContent.Email -> TextButton(onClick = {
+        is QrContent.Email -> CommandButton(onClick = {
             val intent = Intent(Intent.ACTION_SENDTO, Uri.fromParts("mailto", content.address, null))
             content.subject?.let { intent.putExtra(Intent.EXTRA_SUBJECT, it) }
             content.body?.let { intent.putExtra(Intent.EXTRA_TEXT, it) }
             startSafely(context, intent)
         }) { Text(stringResource(R.string.qr_email)) }
-        is QrContent.Geo -> TextButton(onClick = {
+        is QrContent.Geo -> CommandButton(onClick = {
             val label = content.label?.let { "(" + Uri.encode(it) + ")" }.orEmpty()
             val uri = Uri.parse("geo:${content.latitude},${content.longitude}?q=${content.latitude},${content.longitude}$label")
             startSafely(context, Intent(Intent.ACTION_VIEW, uri))
         }) { Text(stringResource(R.string.qr_map)) }
         is QrContent.Wifi -> content.password?.let { password ->
-            TextButton(onClick = { copyText(context, password) }) { Text(stringResource(R.string.qr_copy_password)) }
+            CommandButton(onClick = { copyText(context, password) }) { Text(stringResource(R.string.qr_copy_password)) }
         }
         is QrContent.VCard -> Unit
-        is QrContent.Text -> TextButton(onClick = {
+        is QrContent.Text -> CommandButton(onClick = {
             startSafely(context, Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, content.raw))
         }) { Text(stringResource(R.string.qr_search_web)) }
     }

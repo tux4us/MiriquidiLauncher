@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.tux4us.miriquidilauncher.ui
 
+import androidx.compose.foundation.horizontalScroll
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.ContentUris
@@ -21,7 +22,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -39,7 +39,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -48,7 +47,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -92,6 +90,10 @@ import java.time.format.TextStyle as JavaTextStyle
 
 // Feste Farben wie auf der Wetterseite: Die Seite liegt über beliebigen Hintergrundbildern.
 private val PageScrim = Color(0x66000000)
+
+/** Tagesfelder der Monatsansicht auf der Glasfläche; Tage der Nachbarmonate bleiben blasser. */
+private val MonthCellFill = Color(0x1FFFFFFF)
+private val MonthCellOutsideFill = Color(0x0AFFFFFF)
 private val GridLine = Color(0x33FFFFFF)
 private val NowLine = Color(0xFFFF5252)
 private val DefaultEventColor = Color(0xFF4A90D9)
@@ -171,13 +173,13 @@ fun CalendarScreen(viewModel: CalendarViewModel, active: Boolean, modifier: Modi
             title = { Text(stringResource(R.string.calendar_delete_title)) },
             text = { Text(stringResource(R.string.calendar_delete_text, event.title.ifBlank { stringResource(R.string.calendar_untitled) })) },
             confirmButton = {
-                TextButton(
+                CommandButton(
                     onClick = { deleting = null; withWrite { viewModel.delete(event.id) } },
-                    colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                    color = WeatherText,
                 ) { Text(stringResource(R.string.calendar_delete)) }
             },
             dismissButton = {
-                TextButton(onClick = { deleting = null }, colors = ButtonDefaults.textButtonColors(contentColor = WeatherTextMuted)) {
+                CommandButton(onClick = { deleting = null }, color = WeatherTextMuted) {
                     Text(stringResource(R.string.calendar_cancel))
                 }
             },
@@ -281,6 +283,7 @@ private fun CalendarHeader(
             }
         }
         Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -307,15 +310,14 @@ private fun CalendarHeader(
                     ),
                 )
             }
-            Spacer(Modifier.weight(1f))
-            TextButton(
+            CommandButton(
                 onClick = onToday,
-                colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                color = WeatherText,
             ) { Text(stringResource(R.string.calendar_today)) }
             if (onNew != null) {
-                TextButton(
+                CommandButton(
                     onClick = onNew,
-                    colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                    color = WeatherText,
                 ) { Text(stringResource(R.string.calendar_new)) }
             }
         }
@@ -339,9 +341,9 @@ private fun PermissionNotice(onRequest: () -> Unit, onOpenSettings: () -> Unit) 
         )
         Button(onClick = onRequest) { Text(stringResource(R.string.calendar_permission_action)) }
         // Nach zweimaliger Ablehnung zeigt das System den Dialog nicht mehr; dann hilft nur die App-Info.
-        TextButton(
+        CommandButton(
             onClick = onOpenSettings,
-            colors = ButtonDefaults.textButtonColors(contentColor = WeatherTextMuted),
+            color = WeatherTextMuted,
         ) { Text(stringResource(R.string.calendar_permission_settings)) }
     }
 }
@@ -370,7 +372,7 @@ private fun MonthView(
 ) {
     val grid = remember(state.date, firstDay) { CalendarMath.monthGrid(YearMonth.from(state.date), firstDay) }
     val today = LocalDate.now()
-    Column(modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
+    Column(modifier.fillMaxWidth().padding(horizontal = 6.dp).glass(RoundedCornerShape(20.dp)).padding(4.dp)) {
         Row(Modifier.fillMaxWidth()) {
             grid.first().forEach { day ->
                 Text(
@@ -414,7 +416,7 @@ private fun MonthCell(
         modifier = modifier
             .padding(1.dp)
             .clip(RoundedCornerShape(8.dp))
-            .background(if (inMonth) WeatherCard else WeatherCard.copy(alpha = 0.45f))
+            .background(if (inMonth) MonthCellFill else MonthCellOutsideFill)
             .clickable(onClick = onClick)
             .padding(3.dp),
     ) {
@@ -484,7 +486,7 @@ private fun TimeGridView(
         days.none { day -> CalendarMath.eventsOn(events, day, zone).isNotEmpty() }
     }
 
-    Column(modifier.fillMaxWidth()) {
+    Column(modifier.fillMaxWidth().padding(horizontal = 6.dp).glass(RoundedCornerShape(20.dp)).padding(vertical = 4.dp)) {
         Row(Modifier.fillMaxWidth().padding(start = GutterWidth)) {
             days.forEach { day ->
                 DayHeader(
@@ -720,30 +722,30 @@ private fun EventDialog(
                 description?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
                 event.calendarName?.let { Text(it, color = WeatherTextMuted, style = MaterialTheme.typography.bodySmall) }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(onClick = onEdit, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+                    CommandButton(onClick = onEdit, color = WeatherText) {
                         Text(stringResource(R.string.calendar_edit))
                     }
-                    TextButton(onClick = onDelete, colors = ButtonDefaults.textButtonColors(contentColor = WeatherText)) {
+                    CommandButton(onClick = onDelete, color = WeatherText) {
                         Text(stringResource(R.string.calendar_delete))
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(
+            CommandButton(
                 onClick = {
                     if (!openInCalendar(context, event)) {
                         Toast.makeText(context, launchFailed, Toast.LENGTH_SHORT).show()
                     }
                     onDismiss()
                 },
-                colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                color = WeatherText,
             ) { Text(stringResource(R.string.calendar_open)) }
         },
         dismissButton = {
-            TextButton(
+            CommandButton(
                 onClick = onDismiss,
-                colors = ButtonDefaults.textButtonColors(contentColor = WeatherTextMuted),
+                color = WeatherTextMuted,
             ) { Text(stringResource(R.string.calendar_close)) }
         },
     )

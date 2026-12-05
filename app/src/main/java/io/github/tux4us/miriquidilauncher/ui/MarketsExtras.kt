@@ -13,7 +13,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -82,9 +81,9 @@ internal fun FxCard(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             CurrencyPicker(stringResource(R.string.markets_fx_from), from, Modifier.weight(1f)) { onPair(it, to) }
             val swapLabel = stringResource(R.string.markets_fx_swap)
-            TextButton(
+            CommandButton(
                 onClick = onSwap,
-                colors = ButtonDefaults.textButtonColors(contentColor = WeatherText),
+                color = WeatherText,
                 modifier = Modifier.semantics { contentDescription = swapLabel },
             ) { Text("⇄", style = MaterialTheme.typography.titleLarge) }
             CurrencyPicker(stringResource(R.string.markets_fx_to), to, Modifier.weight(1f)) { onPair(from, it) }

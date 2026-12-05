@@ -3,7 +3,7 @@
 <resources>
     <string name="settings_backup_qr_show">Als QR-Code anzeigen</string>
     <string name="settings_backup_qr_scan">Per QR-Code importieren</string>
-    <string name="settings_backup_qr_note">QR-Code: Übertragung direkt zwischen zwei Geräten. Umfangreiche Backups werden auf mehrere Codes verteilt.</string>
+    <string name="settings_backup_qr_note">QR-Code: Kurzfassung ohne Podcast-Abos, Feed-Abos, Radiosender, Notizen und weitere Daten. Für ein vollständiges Backup die Datei verwenden.</string>
 
     <string name="backup_qr_show_title">Backup als QR-Code</string>
     <string name="backup_qr_show_hint">Auf dem anderen Gerät: Einstellungen, Backup, „Per QR-Code importieren“ und alle angezeigten Codes scannen. Bei mehreren Codes ist die Reihenfolge beliebig.</string>
