@@ -92,8 +92,8 @@
     <string name="home_messages_title">Ungelesene Nachrichten</string>
     <string name="home_messages_more">+ %1$d weitere Gespräche</string>
     <string name="home_weather_empty">Wetter wird geladen …</string>
-    <string name="home_weather_range">%1$d° / %2$d°</string>
-    <string name="home_weather_wind">%1$d km/h</string>
+    <string name="home_weather_range">%1$s° / %2$s°</string>
+    <string name="home_weather_wind">%1$s</string>
     <string name="home_weather_rain">Regen %1$d %%</string>
     <plurals name="home_messages_count">
         <item quantity="one">%1$d ungelesene Nachricht</item>

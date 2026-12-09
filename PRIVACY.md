@@ -1,6 +1,6 @@
 # Privacy Policy – MiriquidiLauncher
 
-Last updated: 5 December 2026 · applies to MiriquidiLauncher 0.6.8 and later · [Deutsche Fassung](DATENSCHUTZ.md) (the German version is authoritative)
+Last updated: 10 December 2026 · applies to MiriquidiLauncher 0.6.8 and later · [Deutsche Fassung](DATENSCHUTZ.md) (the German version is authoritative)
 
 ## 1. Summary
 
@@ -37,7 +37,7 @@ For network requests (section 5), **your device** sends the request directly to 
 | App favourites, app groups, scope order | App identifiers, group names, settings | App-internal storage |
 | Search | Input is used for the running search only and is **not stored**. Searches installed apps, settings pages and (with permission) contacts | Memory |
 | Contact favourites | Name and phone number of selected contacts | App-internal storage |
-| Weather | Saved places (name, coordinates), shadow heights, last fetch (cache), optionally address and key of your own weather server | App-internal storage (key encrypted) |
+| Weather | Saved places (name, coordinates), shadow heights, units, card selection, weather notification settings and keys of events already reported, last fetch (cache), optionally address and key of your own weather server | App-internal storage (key encrypted) |
 | Dogs | Dog profiles (name, breed, birth date, weight, chip number, owner and phone number, vet, insurance, notes), due dates, selection of fields shown on the emergency card | App-internal storage |
 | Later | Texts, web addresses and notes you share or type, due times, preferred times; copies of shared images and PDF files (25 MB at most each). Done entries are removed after 30 days. The app does not fetch shared addresses. When you open an entry it hands the address or file to an app of your choice | App-internal storage, images and PDF files not in the backup |
 | Markets | Your own holdings, chart selection, data sources, optional Stooq key | App-internal storage (key encrypted) |
@@ -73,7 +73,7 @@ All connections use HTTPS (plain HTTP is blocked). The only exception: radio str
 
 | Feature | Recipient | Data transmitted | Trigger |
 |---|---|---|---|
-| Weather, dog weather | Open-Meteo (`api.open-meteo.com`, `air-quality-api.open-meteo.com`) or your own weather server | Coordinates of the chosen place (4 decimals, about 11 m) | Opening or refreshing the weather page |
+| Weather, dog weather | Open-Meteo (`api.open-meteo.com`, `air-quality-api.open-meteo.com`) or your own weather server | Coordinates of the chosen place (4 decimals, about 11 m); for the "Favorites" card the coordinates of all favorites in one request | Opening or refreshing the weather page; with weather notifications switched on, additionally about once an hour in the background (selected place only, no air quality, no location lookup) |
 | Place search | Open-Meteo Geocoding (`geocoding-api.open-meteo.com`) | Entered place name, language | Searching for a place |
 | Current location | OpenStreetMap Nominatim (`nominatim.openstreetmap.org`) | Coordinates (4 decimals) of the coarse location supplied by the system, language | Tapping "Use current location" |
 | Markets | Yahoo Finance (unofficial interface, can be switched off), CoinGecko, mempool.space or your own instance, Frankfurter (ECB rates), optionally Stooq | Identifiers of displayed values (e.g. indices, commodities, symbols), period; for "Own values" the identifiers of the entered values, for which prices and price histories (total value chart) are requested; for security search the search term or WKN/ISIN (to Yahoo Finance); optionally your Stooq key (to Stooq). **Your quantities are not transmitted.** | Opening or refreshing the markets page |
@@ -109,7 +109,7 @@ All permissions are optional and requested on use (exceptions: `INTERNET`, `WAKE
 | `WAKE_LOCK`, `ACCESS_WIFI_STATE` | Playing radio streams with the screen off (Media3) | no |
 | `PACKAGE_USAGE_STATS` (usage access, only with your consent in the system settings) | System page: data and cache sizes of other apps. Recent apps view: times at which apps moved to the foreground or background in the last three days, only to build the "recently used" list; they are condensed in memory, not stored and not sent. Only the apps you removed from the view are stored (package name and time, local, not in the backup) | no |
 | `REQUEST_DELETE_PACKAGES` | Uninstall apps on request | no |
-| `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Notification and foreground service for podcast and music playback; also the optional chat notifications of the messenger (background query about every 15 minutes, only after being switched on in the account dialog) | no |
+| `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Notification and foreground service for podcast and music playback; also the optional chat notifications of the messenger (background query about every 15 minutes, only after being switched on in the account dialog) and the optional weather notifications (fetch about once an hour, only after being switched on in the weather settings and only while the weather scope is shown) | no |
 
 The app does **not** use `QUERY_ALL_PACKAGES`; it sees only apps with a launcher activity and camera apps.
 

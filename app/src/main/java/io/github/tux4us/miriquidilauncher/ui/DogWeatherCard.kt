@@ -15,7 +15,6 @@ import io.github.tux4us.miriquidilauncher.weather.DogReason
 import io.github.tux4us.miriquidilauncher.weather.DogWeather
 import io.github.tux4us.miriquidilauncher.weather.WeatherReport
 import java.time.LocalDateTime
-import kotlin.math.roundToInt
 
 /** Karte „Hunde-Wetter“: Pfoten-/Hitzewarnung, beste Zeiten für den Spaziergang, Zecken. Alles sind Schätzungen. */
 @Composable
@@ -28,7 +27,8 @@ internal fun DogWeatherCard(report: WeatherReport, now: LocalDateTime) {
             report.place.latitude, report.place.longitude, report.forecast.utcOffsetSeconds, now,
         )
     }
-    SectionCard(stringResource(R.string.weather_section_dog)) {
+    val units = LocalWeatherUnits.current
+    SectionCard(stringResource(R.string.weather_section_dog), info = stringResource(R.string.weather_dog_note)) {
         val current = forecast.now
         if (current == null) {
             Text(stringResource(R.string.weather_dog_none))
@@ -43,13 +43,13 @@ internal fun DogWeatherCard(report: WeatherReport, now: LocalDateTime) {
             val cool = if (current.daylight) current.surfaceC else null
             if (cool != null) {
                 Text(
-                    stringResource(R.string.weather_dog_surface, current.surfaceC.roundToInt()),
+                    stringResource(R.string.weather_dog_surface, units.tempNumber(current.surfaceC)),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
             forecast.peakSurface?.let { peak ->
                 Text(
-                    stringResource(R.string.weather_dog_peak, peak.surfaceC.roundToInt(), peak.time.format(TimeFormat)),
+                    stringResource(R.string.weather_dog_peak, units.tempNumber(peak.surfaceC), peak.time.format(TimeFormat)),
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
@@ -71,15 +71,10 @@ internal fun DogWeatherCard(report: WeatherReport, now: LocalDateTime) {
             Text(
                 stringResource(
                     if (tick.active) R.string.weather_dog_tick_active else R.string.weather_dog_tick_inactive,
-                    tick.maxTempC.roundToInt(),
+                    units.tempNumber(tick.maxTempC),
                 ),
             )
         }
-        Text(
-            stringResource(R.string.weather_dog_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = WeatherTextMuted,
-        )
     }
 }
 

@@ -20,12 +20,30 @@ data class RawReport(val forecastJson: String, val airJson: String?, val fetched
  */
 class WeatherRepository {
 
+    companion object {
+        /** Vorhersagetage; ab Tag [RELIABLE_DAYS] + 1 kennzeichnet die Oberfläche die Werte als unsicher. */
+        const val FORECAST_DAYS = 16
+        const val RELIABLE_DAYS = 7
+    }
+
     /** [server] ist ein vom Nutzer eingetragener eigener Wetterserver; `null` = öffentliche Open-Meteo-Adressen. */
-    suspend fun fetch(place: GeoPlace, server: WeatherServer? = null): RawReport = coroutineScope {
+    suspend fun fetch(place: GeoPlace, server: WeatherServer? = null, includeAir: Boolean = true): RawReport = coroutineScope {
         val forecast = async(Dispatchers.IO) { get(forecastUrl(place, server)) }
         // Luftqualität ist optional (z. B. außerhalb Europas ohne Pollendaten); ein Fehler bricht nichts ab.
-        val air = async(Dispatchers.IO) { runCatching { get(airUrl(place, server)) }.getOrNull() }
+        val air = async(Dispatchers.IO) { if (includeAir) runCatching { get(airUrl(place, server)) }.getOrNull() else null }
         RawReport(forecast.await(), air.await(), System.currentTimeMillis())
+    }
+
+    /** Kurzwerte mehrerer Orte in einem Aufruf (Favoriten-Übersicht); höchstens 20 Orte. */
+    suspend fun fetchSnapshots(places: List<GeoPlace>, server: WeatherServer? = null): List<PlaceSnapshot> {
+        val list = places.take(Limits.MAX_SNAPSHOT_PLACES)
+        if (list.isEmpty()) return emptyList()
+        val url = WeatherEndpoints.forecastBase(server) + "/v1/forecast?latitude=" + list.joinToString(",") { coord(it.latitude) } +
+            "&longitude=" + list.joinToString(",") { coord(it.longitude) } +
+            "&current=temperature_2m,weather_code,is_day" +
+            "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+            "&timezone=auto&forecast_days=1" + WeatherEndpoints.keyParam(server)
+        return OpenMeteoParser.parseSnapshots(get(url), list)
     }
 
     fun parse(raw: RawReport, place: GeoPlace): WeatherReport = WeatherReport(
@@ -54,12 +72,12 @@ class WeatherRepository {
         "wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day,cloud_cover" +
         "&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,weather_code,wind_speed_10m," +
         "wind_gusts_10m,wind_direction_10m,cape,surface_pressure,uv_index,shortwave_radiation," +
-        "relative_humidity_2m,cloud_cover,visibility,snowfall,snow_depth,freezing_level_height,soil_temperature_0cm" +
+        "relative_humidity_2m,cloud_cover,visibility,snowfall,snow_depth,freezing_level_height,soil_temperature_0cm,is_day" +
         "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max," +
         "wind_gusts_10m_max,uv_index_max,sunshine_duration,sunrise,sunset,precipitation_sum," +
         "apparent_temperature_max,apparent_temperature_min,precipitation_hours,snowfall_sum" +
         "&minutely_15=precipitation&forecast_minutely_15=8&past_minutely_15=0" +
-        "&timezone=auto&forecast_days=7&past_days=1&wind_speed_unit=kmh" + WeatherEndpoints.keyParam(server)
+        "&timezone=auto&forecast_days=$FORECAST_DAYS&past_days=1&wind_speed_unit=kmh" + WeatherEndpoints.keyParam(server)
 
     private fun airUrl(p: GeoPlace, server: WeatherServer?) = WeatherEndpoints.airBase(server) + "/v1/air-quality?latitude=${coord(p.latitude)}&longitude=${coord(p.longitude)}" +
         "&hourly=pm10,pm2_5,nitrogen_dioxide,ozone,birch_pollen,grass_pollen,alder_pollen,mugwort_pollen,olive_pollen,ragweed_pollen," +
@@ -69,9 +87,9 @@ class WeatherRepository {
     private suspend fun get(url: String): String = withContext(Dispatchers.IO) {
         val connection = URL(url).openConnection() as HttpURLConnection
         try {
-            connection.connectTimeout = TIMEOUT_MS
-            connection.readTimeout = TIMEOUT_MS
-            connection.setRequestProperty("User-Agent", USER_AGENT)
+            connection.connectTimeout = Limits.TIMEOUT_MS
+            connection.readTimeout = Limits.TIMEOUT_MS
+            connection.setRequestProperty("User-Agent", Limits.USER_AGENT)
             connection.setRequestProperty("Accept", "application/json")
             val code = connection.responseCode
             if (code !in 200..299) throw IOException("HTTP $code")
@@ -82,7 +100,7 @@ class WeatherRepository {
                     val n = input.read(buffer)
                     if (n < 0) break
                     out.write(buffer, 0, n)
-                    if (out.size() > MAX_BYTES) throw IOException("Antwort zu groß")
+                    if (out.size() > Limits.MAX_BYTES) throw IOException("Antwort zu groß")
                 }
                 out.toString(Charsets.UTF_8.name())
             }
@@ -94,8 +112,9 @@ class WeatherRepository {
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
     private fun coord(v: Double) = String.format(Locale.ROOT, "%.4f", v)
 
-    private companion object {
+    private object Limits {
         const val TIMEOUT_MS = 12_000
+        const val MAX_SNAPSHOT_PLACES = 20
         const val MAX_BYTES = 4 * 1024 * 1024
         const val USER_AGENT = "MiriquidiLauncher/1.0 (FOSS Android launcher; https://github.com/tux4us)"
     }

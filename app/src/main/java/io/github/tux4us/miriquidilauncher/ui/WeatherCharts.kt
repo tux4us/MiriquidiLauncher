@@ -2,9 +2,20 @@
 package io.github.tux4us.miriquidilauncher.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.input.pointer.pointerInput
+import io.github.tux4us.miriquidilauncher.weather.HourPoint
+import io.github.tux4us.miriquidilauncher.weather.WeatherMath
+import io.github.tux4us.miriquidilauncher.weather.WeatherUnits
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -38,6 +49,7 @@ fun TemperatureChart(
     modifier: Modifier = Modifier,
     unit: String = "°",
     lineColor: Color = ChartYellow,
+    labelOf: (Double) -> String = { "${it.roundToInt()}$unit" },
 ) {
     if (values.size < 2) return
     val measurer = rememberTextMeasurer()
@@ -63,8 +75,8 @@ fun TemperatureChart(
 
         drawLine(grid, Offset(left, top), Offset(right, top), 1.dp.toPx())
         drawLine(grid, Offset(left, bottom), Offset(right, bottom), 1.dp.toPx())
-        val maxText = measurer.measure("${max.roundToInt()}$unit", labelStyle)
-        val minText = measurer.measure("${min.roundToInt()}$unit", labelStyle)
+        val maxText = measurer.measure(labelOf(max), labelStyle)
+        val minText = measurer.measure(labelOf(min), labelStyle)
         drawText(maxText, topLeft = Offset(0f, top - maxText.size.height / 2f))
         drawText(minText, topLeft = Offset(0f, bottom - minText.size.height / 2f))
 
@@ -105,6 +117,7 @@ fun PrecipitationChart(
     modifier: Modifier = Modifier,
     barColor: Color = ChartBlue,
     minScale: Double = 1.0,
+    labelOf: (Double) -> String = ::oneDecimalText,
 ) {
     if (values.isEmpty()) return
     val measurer = rememberTextMeasurer()
@@ -124,7 +137,7 @@ fun PrecipitationChart(
         val slot = (right - left) / values.size
         drawLine(grid, Offset(left, bottom), Offset(right, bottom), 1.dp.toPx())
         drawLine(grid, Offset(left, top), Offset(right, top), 1.dp.toPx())
-        val maxText = measurer.measure(oneDecimalText(max), labelStyle)
+        val maxText = measurer.measure(labelOf(max), labelStyle)
         drawText(maxText, topLeft = Offset(0f, top))
         values.forEachIndexed { i, v ->
             if (v > 0.0) {
@@ -182,3 +195,118 @@ fun SunshineChart(
         }
     }
 }
+
+/** Breite einer Stunde im Meteogramm. */
+private val MeteogramColumn = 30.dp
+
+/**
+ * Meteogramm: Temperatur (Linie), Niederschlag (Säulen, Skala mindestens 1 mm je Stunde), Regenwahrscheinlichkeit
+ * (Zahl ab 10 %), Wettersymbol alle zwei Stunden und Nacht (dunkle Spalten) auf einer gemeinsamen, waagrecht
+ * scrollbaren Zeitachse. Tippen auf eine Spalte ruft [onHourTap] auf. Werte werden in [units] beschriftet.
+ */
+@Composable
+fun Meteogram(
+    hours: List<HourPoint>,
+    isDay: (HourPoint) -> Boolean,
+    units: WeatherUnits,
+    description: String,
+    onHourTap: (HourPoint) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (hours.size < 2) return
+    val measurer = rememberTextMeasurer()
+    val small = TextStyle(color = WeatherTextMuted, fontSize = 10.sp)
+    val value = TextStyle(color = WeatherText, fontSize = 10.sp)
+    val dayStyle = TextStyle(color = WeatherText, fontSize = 11.sp)
+    val emojiStyle = TextStyle(fontSize = 15.sp)
+    val dayFormat = DateTimeFormatter.ofPattern("EEE d.M.", Locale.getDefault())
+    val days = hours.map(isDay)
+    Box(modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+        Canvas(
+            modifier = Modifier
+                .width(MeteogramColumn * hours.size)
+                .height(212.dp)
+                .semantics { contentDescription = description }
+                .pointerInput(hours) {
+                    detectTapGestures { offset ->
+                        val i = (offset.x / MeteogramColumn.toPx()).toInt()
+                        hours.getOrNull(i)?.let(onHourTap)
+                    }
+                },
+        ) {
+            val col = MeteogramColumn.toPx()
+            val dayTop = 0f
+            val emojiTop = 16.dp.toPx()
+            val tTop = 58.dp.toPx()
+            val tBottom = 128.dp.toPx()
+            val pTop = 136.dp.toPx()
+            val pBottom = 172.dp.toPx()
+            val probTop = 175.dp.toPx()
+            val hourTop = 192.dp.toPx()
+            val temps = hours.map { units.temp(it.temperature) }
+            val tMin = temps.min()
+            val tMax = temps.max()
+            val tSpan = (tMax - tMin).coerceAtLeast(2.0)
+            fun cx(i: Int) = col * i + col / 2f
+            fun ty(v: Double) = (tBottom - (tBottom - tTop) * ((v - tMin) / tSpan)).toFloat()
+            val pMax = hours.maxOf { it.precipitation }.coerceAtLeast(1.0)
+
+            // Tag/Nacht und Tageswechsel
+            hours.forEachIndexed { i, h ->
+                drawRect(
+                    if (days[i]) Color(0x12FFFFFF) else Color(0x40000000),
+                    topLeft = Offset(col * i, emojiTop),
+                    size = Size(col, hourTop - emojiTop),
+                )
+                if (i == 0 || h.time.hour == 0) {
+                    if (i > 0) drawLine(Color(0x66FFFFFF), Offset(col * i, dayTop), Offset(col * i, size.height), 1.dp.toPx())
+                    drawText(measurer.measure(h.time.format(dayFormat), dayStyle), topLeft = Offset(col * i + 3.dp.toPx(), dayTop))
+                }
+            }
+            // Wettersymbol alle zwei Stunden
+            hours.forEachIndexed { i, h ->
+                if (i % 2 == 0) {
+                    val m = measurer.measure(WeatherMath.weatherEmoji(h.weatherCode, days[i]), emojiStyle)
+                    drawText(m, topLeft = Offset(cx(i) - m.size.width / 2f, emojiTop + 2.dp.toPx()))
+                }
+            }
+            // Temperatur
+            val line = Path()
+            temps.forEachIndexed { i, v -> if (i == 0) line.moveTo(cx(i), ty(v)) else line.lineTo(cx(i), ty(v)) }
+            val area = Path().apply {
+                addPath(line)
+                lineTo(cx(temps.lastIndex), tBottom)
+                lineTo(cx(0), tBottom)
+                close()
+            }
+            drawPath(area, Brush.verticalGradient(listOf(ChartYellow.copy(alpha = 0.40f), ChartYellow.copy(alpha = 0.03f)), startY = tTop, endY = tBottom))
+            drawPath(line, ChartYellow, style = Stroke(width = 2.5.dp.toPx(), cap = StrokeCap.Round))
+            val maxIndex = temps.indexOf(tMax)
+            val minIndex = temps.indexOf(tMin)
+            temps.forEachIndexed { i, v ->
+                // Jede zweite Stunde sowie Höchst- und Tiefstwert beschriften (Spalten sind breit genug, nichts überlappt).
+                if (i % 2 == 0 || i == maxIndex || i == minIndex) {
+                    val m = measurer.measure("${v.roundToInt()}°", value)
+                    drawText(m, topLeft = Offset(cx(i) - m.size.width / 2f, ty(v) - m.size.height - 2.dp.toPx()))
+                }
+            }
+            // Niederschlag
+            drawLine(Color(0x33FFFFFF), Offset(0f, pBottom), Offset(size.width, pBottom), 1.dp.toPx())
+            hours.forEachIndexed { i, h ->
+                if (h.precipitation > 0.0) {
+                    val bar = ((pBottom - pTop) * (h.precipitation / pMax)).toFloat().coerceAtLeast(2.dp.toPx())
+                    drawRect(ChartBlue, topLeft = Offset(cx(i) - col * 0.3f, pBottom - bar), size = Size(col * 0.6f, bar))
+                }
+                if (h.precipitationProbability >= 10) {
+                    val m = measurer.measure("${h.precipitationProbability}%", small.copy(color = ChartBlue.copy(alpha = 0.95f)))
+                    drawText(m, topLeft = Offset(cx(i) - m.size.width / 2f, probTop))
+                }
+                val m = measurer.measure(h.time.hour.toString().padStart(2, '0'), small)
+                drawText(m, topLeft = Offset(cx(i) - m.size.width / 2f, hourTop))
+            }
+        }
+    }
+}
+
+/** Obergrenze der Niederschlagsskala des Meteogramms in mm (für die Legende). */
+internal fun meteogramPrecipScale(hours: List<HourPoint>): Double = hours.maxOfOrNull { it.precipitation }?.coerceAtLeast(1.0) ?: 1.0

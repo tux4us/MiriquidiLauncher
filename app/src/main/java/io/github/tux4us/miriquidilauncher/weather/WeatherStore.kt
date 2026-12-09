@@ -26,6 +26,13 @@ private val Context.weatherDataStore: DataStore<Preferences> by preferencesDataS
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
 
+/** Wetter-Benachrichtigungen: [enabled] = Schalter, [kinds] = gemeldete Ereignisse. */
+data class WeatherNotifySettings(val enabled: Boolean = false, val kinds: Set<AlertKind> = DEFAULT_KINDS) {
+    companion object {
+        val DEFAULT_KINDS: Set<AlertKind> = setOf(AlertKind.RAIN_SOON, AlertKind.THUNDER, AlertKind.FROST, AlertKind.GUST, AlertKind.HEAT)
+    }
+}
+
 /** Gespeicherter letzter Abruf zusammen mit dem Ort, zu dem er gehört. */
 data class CachedReport(val place: GeoPlace, val raw: RawReport)
 
@@ -53,6 +60,48 @@ class WeatherStore(context: Context) {
 
     /** Animierter Wetter-Hintergrund (Standard: ein). Nur auf dem Gerät, nicht im Backup. */
     val backgroundAnimated: Flow<Boolean> = safeData.map { it[BACKGROUND_ANIMATED] ?: true }
+
+    /** Anzeigeeinheiten (im Backup). */
+    val units: Flow<WeatherUnits> = safeData.map { WeatherUnits.decode(it[UNITS]) }
+
+    suspend fun saveUnits(units: WeatherUnits) {
+        store.edit { it[UNITS] = WeatherUnits.encode(units) }
+    }
+
+    suspend fun currentUnits(): WeatherUnits = units.first()
+
+    /** Reihenfolge und Sichtbarkeit der Karten (im Backup). */
+    val cards: Flow<WeatherCardConfig> = safeData.map { WeatherCardConfig.decode(it[CARD_ORDER], it[CARD_HIDDEN]) }
+
+    suspend fun saveCards(config: WeatherCardConfig) {
+        store.edit {
+            it[CARD_ORDER] = WeatherCardConfig.encodeOrder(config)
+            it[CARD_HIDDEN] = WeatherCardConfig.encodeHidden(config)
+        }
+    }
+
+    suspend fun currentCards(): WeatherCardConfig = cards.first()
+
+    /** Wetter-Benachrichtigungen: Schalter und gewählte Ereignisse. Nur auf dem Gerät, nicht im Backup (Berechtigung). */
+    val notify: Flow<WeatherNotifySettings> = safeData.map {
+        WeatherNotifySettings(it[NOTIFY_ENABLED] ?: false, it[NOTIFY_KINDS]?.let(WeatherAlerts::decodeKinds) ?: WeatherNotifySettings.DEFAULT_KINDS)
+    }
+
+    suspend fun saveNotify(settings: WeatherNotifySettings) {
+        store.edit {
+            it[NOTIFY_ENABLED] = settings.enabled
+            it[NOTIFY_KINDS] = WeatherAlerts.encodeKinds(settings.kinds)
+        }
+    }
+
+    suspend fun currentNotify(): WeatherNotifySettings = notify.first()
+
+    /** Schlüssel bereits gemeldeter Ereignisse (siehe [WeatherAlerts.mergeSent]). */
+    suspend fun loadSentAlerts(): List<String> = safeData.first()[NOTIFY_SENT]?.split('\n')?.filter { it.isNotBlank() }.orEmpty()
+
+    suspend fun saveSentAlerts(keys: List<String>) {
+        store.edit { it[NOTIFY_SENT] = keys.joinToString("\n") }
+    }
 
     suspend fun saveBackgroundAnimated(enabled: Boolean) {
         store.edit { it[BACKGROUND_ANIMATED] = enabled }
@@ -154,6 +203,12 @@ class WeatherStore(context: Context) {
         val SERVER_FORECAST = stringPreferencesKey("server_forecast")
         val SERVER_AIR = stringPreferencesKey("server_air")
         val SERVER_SECRET = stringPreferencesKey("server_secret")
+        val UNITS = stringPreferencesKey("units")
+        val CARD_ORDER = stringPreferencesKey("card_order")
+        val CARD_HIDDEN = stringPreferencesKey("card_hidden")
+        val NOTIFY_ENABLED = booleanPreferencesKey("notify_enabled")
+        val NOTIFY_KINDS = stringPreferencesKey("notify_kinds")
+        val NOTIFY_SENT = stringPreferencesKey("notify_sent")
         const val KEY_ALIAS = "miriquidilauncher_weather"
     }
 }

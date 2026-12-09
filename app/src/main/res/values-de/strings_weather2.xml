@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Wetter-Scope: Meteogramm, Einstellungen, Benachrichtigungen, Favoriten-Übersicht, Sonne und Mond (2026-12-10). -->
+<resources>
+    <string name="weather_section_meteogram">Verlauf (nächste 48 Stunden)</string>
+    <string name="weather_meteogram_legend">Gelb: Temperatur · Blau: Niederschlag (Skala bis %1$s je Stunde) · Zahl: Regenwahrscheinlichkeit · dunkel: Nacht</string>
+    <string name="weather_meteogram_desc">Temperatur %1$s bis %2$s, Niederschlag gesamt %3$s</string>
+    <string name="weather_meteogram_info">Stundenwerte von Open-Meteo. Waagrecht wischen für weitere Stunden, auf eine Stunde tippen für Details.</string>
+    <string name="weather_daily_title">Tagesvorhersage</string>
+    <string name="weather_daily_info">Auf einen Tag tippen: Stundenverlauf und Tageswerte. Ab Tag 8 sind die Modellwerte deutlich unsicherer.</string>
+    <string name="weather_daily_precip">%1$d %% · %2$s</string>
+    <string name="weather_daily_more">Alle %1$d Tage anzeigen</string>
+    <string name="weather_daily_less">Nur 7 Tage anzeigen</string>
+    <string name="weather_daily_uncertain">Ab hier unsichere Vorhersage</string>
+    <string name="weather_detail_hours">Stundenverlauf</string>
+    <string name="weather_cur_wind">Wind</string>
+    <string name="weather_cur_gusts">Böen</string>
+    <string name="weather_cur_humidity">Feuchte</string>
+    <string name="weather_cur_precip">Niederschlag</string>
+    <string name="weather_cur_uv">UV-Index</string>
+    <string name="weather_cur_pressure">Luftdruck</string>
+    <string name="weather_more">Mehr anzeigen</string>
+    <string name="weather_less">Weniger anzeigen</string>
+    <string name="weather_yesterday_warmer">%1$s° wärmer als gestern um diese Zeit</string>
+    <string name="weather_yesterday_colder">%1$s° kälter als gestern um diese Zeit</string>
+    <string name="weather_yesterday_same">Ähnlich wie gestern um diese Zeit</string>
+    <string name="weather_source_line">%1$s · abgerufen %2$s Uhr · %3$s</string>
+    <string name="weather_source_custom">Eigener Server</string>
+    <string name="weather_coord_n">N</string>
+    <string name="weather_coord_s">S</string>
+    <string name="weather_coord_e">O</string>
+    <string name="weather_coord_w">W</string>
+    <string name="weather_info">Hinweis anzeigen</string>
+    <string name="weather_info_title">Hinweis</string>
+    <string name="weather_section_favorites">Favoriten</string>
+    <string name="weather_fav_loading">Werte werden geladen …</string>
+    <string name="weather_fav_line">%1$s / %2$s · Regen %3$d %%</string>
+    <string name="weather_fav_info">Kurzwerte aller Favoriten aus einem gemeinsamen Abruf (höchstens 20 Orte). Antippen wählt den Ort.</string>
+    <string name="weather_section_sun_moon">Sonne und Mond</string>
+    <string name="weather_sub_sun">Sonne</string>
+    <string name="weather_sub_moon">Mond</string>
+    <string name="weather_sunrise_short">Sonnenaufgang %1$s Uhr</string>
+    <string name="weather_sunset_short">Sonnenuntergang %1$s Uhr</string>
+    <string name="weather_moonrise">Mondaufgang %1$s Uhr</string>
+    <string name="weather_moonset">Monduntergang %1$s Uhr</string>
+    <string name="weather_moon_no_rise">Heute kein Mondaufgang</string>
+    <string name="weather_moon_no_set">Heute kein Monduntergang</string>
+    <string name="weather_moon_always_up">Der Mond steht heute durchgehend über dem Horizont.</string>
+    <string name="weather_moon_always_down">Der Mond bleibt heute unter dem Horizont.</string>
+    <string name="weather_sun_moon_info">Sonnenauf- und -untergang laut Open-Meteo. Mondzeiten, Sonnenstand und Schatten werden auf dem Gerät berechnet (Mondzeiten auf wenige Minuten genau), ohne Gelände und Gebäude.</string>
+    <string name="weather_settings_title">Wetter-Einstellungen</string>
+    <string name="weather_settings_units">Einheiten</string>
+    <string name="weather_unit_temp">Temperatur</string>
+    <string name="weather_unit_speed">Wind</string>
+    <string name="weather_unit_precip">Niederschlag</string>
+    <string name="weather_unit_pressure">Luftdruck</string>
+    <string name="weather_units_note">Sicht, Schneehöhe und Nullgradgrenze bleiben metrisch. Richtwerte in den Hinweisen sind metrisch angegeben.</string>
+    <string name="weather_settings_cards">Karten anpassen</string>
+    <string name="weather_cards_hint">Die Karte „Aktuell“ steht immer oben. Haken: Karte anzeigen. Pfeile: Reihenfolge.</string>
+    <string name="weather_card_up">%1$s nach oben</string>
+    <string name="weather_card_down">%1$s nach unten</string>
+    <string name="weather_cards_reset">Standard</string>
+    <string name="weather_settings_notify">Benachrichtigungen</string>
+    <string name="weather_notify_switch">Wetter-Hinweise senden</string>
+    <string name="weather_notify_text">Prüft etwa stündlich die Vorhersage für den gewählten Ort (ohne Standortabfrage) und meldet die gewählten Ereignisse einmal. Modellvorhersage, keine amtliche Warnung. Im Energiesparmodus kann das System die Prüfung verschieben.</string>
+    <string name="weather_notify_denied">Benachrichtigungen sind für die App nicht erlaubt. Bitte in den Systemeinstellungen erlauben.</string>
+    <string name="weather_settings_server">Eigener Wetterserver …</string>
+    <string name="weather_notify_channel">Wetter-Hinweise</string>
+    <string name="weather_notify_channel_desc">Regen, Gewitter, Frost, Sturmböen und Hitze am gewählten Ort</string>
+    <string name="weather_alert_rain">Regen in etwa %1$d Minuten</string>
+    <string name="weather_alert_thunder">Gewitter wahrscheinlich, gegen %1$s</string>
+    <string name="weather_alert_frost">Frost ab %1$s, Tiefstwert %2$s</string>
+    <string name="weather_alert_frost_icy">Frost und Glätte möglich ab %1$s, Tiefstwert %2$s</string>
+    <string name="weather_alert_gust">Sturmböen bis %1$s gegen %2$s</string>
+    <string name="weather_alert_heat">Heißer Tag: bis %1$s gegen %2$s</string>
+    <string name="weather_alert_text">%1$s · Modellvorhersage, keine amtliche Warnung</string>
+    <string name="weather_attr_short">Daten: Open-Meteo.com</string>
+    <string-array name="weather_card_names">
+        <item>Regen in der nächsten Stunde</item>
+        <item>Zusammenfassung</item>
+        <item>Verlauf 48 Stunden</item>
+        <item>Tagesvorhersage</item>
+        <item>Favoriten</item>
+        <item>Wind</item>
+        <item>Gewitter</item>
+        <item>Hunde-Wetter</item>
+        <item>Schnee und Nullgradgrenze</item>
+        <item>Luftqualität und Pollen</item>
+        <item>Luftdruck</item>
+        <item>Biowetter</item>
+        <item>UV-Index</item>
+        <item>Sonne und Mond</item>
+    </string-array>
+    <string-array name="weather_alert_kinds">
+        <item>Regen in der nächsten Stunde</item>
+        <item>Gewitter (Stufe hoch)</item>
+        <item>Frost und Glätte</item>
+        <item>Sturmböen ab 65 km/h</item>
+        <item>Hitze ab 30 °C</item>
+    </string-array>
+</resources>

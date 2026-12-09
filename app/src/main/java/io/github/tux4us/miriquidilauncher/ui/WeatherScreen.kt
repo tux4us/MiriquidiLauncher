@@ -4,6 +4,8 @@ package io.github.tux4us.miriquidilauncher.ui
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -16,49 +18,54 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.material3.AlertDialog
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -66,6 +73,7 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import io.github.tux4us.miriquidilauncher.R
 import io.github.tux4us.miriquidilauncher.weather.AirHour
@@ -76,17 +84,19 @@ import io.github.tux4us.miriquidilauncher.weather.Biowetter
 import io.github.tux4us.miriquidilauncher.weather.DayPoint
 import io.github.tux4us.miriquidilauncher.weather.GeoPlace
 import io.github.tux4us.miriquidilauncher.weather.HourPoint
+import io.github.tux4us.miriquidilauncher.weather.PlaceSnapshot
 import io.github.tux4us.miriquidilauncher.weather.PollenType
 import io.github.tux4us.miriquidilauncher.weather.ThunderLevel
 import io.github.tux4us.miriquidilauncher.weather.Thunderstorm
+import io.github.tux4us.miriquidilauncher.weather.WeatherCard as WeatherCardKind
 import io.github.tux4us.miriquidilauncher.weather.WeatherError
 import io.github.tux4us.miriquidilauncher.weather.WeatherInsights
 import io.github.tux4us.miriquidilauncher.weather.WeatherMath
 import io.github.tux4us.miriquidilauncher.weather.WeatherReport
+import io.github.tux4us.miriquidilauncher.weather.WeatherRepository
 import io.github.tux4us.miriquidilauncher.weather.WeatherUiState
+import io.github.tux4us.miriquidilauncher.weather.WeatherUnits
 import io.github.tux4us.miriquidilauncher.weather.WeatherViewModel
-import io.github.tux4us.miriquidilauncher.weather.ShadowHeights
-import io.github.tux4us.miriquidilauncher.weather.SunMath
 
 private val CardShape = RoundedCornerShape(20.dp)
 
@@ -97,6 +107,9 @@ internal val WeatherCard = Color(0xE6141A22)
 private val WeatherPageScrim = Color(0x66000000)
 private val WeatherErrorColor = Color(0xFFFF9E9E)
 internal val TimeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+
+/** Anzeigeeinheiten der Wetterkarten; gesetzt von [WeatherScreen] und der Startseiten-Card. */
+internal val LocalWeatherUnits = staticCompositionLocalOf { WeatherUnits() }
 
 /**
  * Wetterseite rechts neben dem Launcher. [active] ist `true`, solange die Seite sichtbar ist; dann werden
@@ -115,7 +128,18 @@ fun WeatherScreen(viewModel: WeatherViewModel, active: Boolean, dogsShown: Boole
     var detail by remember { mutableStateOf<DetailContent?>(null) }
     var editShadow by remember { mutableStateOf(false) }
     var editServer by remember { mutableStateOf(false) }
+    var editSettings by remember { mutableStateOf(false) }
     if (editServer) WeatherServerDialog(viewModel, onDismiss = { editServer = false })
+    if (editSettings) {
+        WeatherSettingsDialog(
+            state = state,
+            viewModel = viewModel,
+            dogsShown = dogsShown,
+            onServer = { editSettings = false; editServer = true },
+            onDismiss = { editSettings = false },
+        )
+    }
+    CompositionLocalProvider(LocalWeatherUnits provides state.units) {
     detail?.let { content -> DetailDialog(content, onDismiss = { detail = null }) }
     if (editShadow) {
         ShadowHeightDialog(
@@ -143,7 +167,7 @@ fun WeatherScreen(viewModel: WeatherViewModel, active: Boolean, dogsShown: Boole
                 onClearQuery = viewModel::clearSearch,
                 onRefresh = viewModel::refresh,
                 onUseLocation = requestLocation,
-                onServer = { editServer = true },
+                onSettings = { editSettings = true },
                 onToggleFavorite = { state.place?.let(viewModel::toggleFavorite) },
             )
         }
@@ -159,15 +183,15 @@ fun WeatherScreen(viewModel: WeatherViewModel, active: Boolean, dogsShown: Boole
             val report = state.report
             if (report != null) {
                 weatherSections(
-                    report, state.shadowHeights, dogsShown,
-                    backgroundAnimated = state.backgroundAnimated,
-                    onToggleBackground = viewModel::setBackgroundAnimated,
+                    report, state, dogsShown,
+                    onSelectPlace = viewModel::selectPlace,
                     onDetail = { detail = it },
                     onEditShadow = { editShadow = true },
                 )
             }
         }
         item { Spacer(Modifier.size(8.dp)) }
+    }
     }
     }
     }
@@ -182,7 +206,7 @@ private fun WeatherHeader(
     onClearQuery: () -> Unit,
     onRefresh: () -> Unit,
     onUseLocation: () -> Unit,
-    onServer: () -> Unit,
+    onSettings: () -> Unit,
     onToggleFavorite: () -> Unit,
 ) {
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -213,8 +237,8 @@ private fun WeatherHeader(
             IconButton(onClick = onUseLocation) {
                 Icon(painterResource(R.drawable.ic_my_location), stringResource(R.string.weather_use_location))
             }
-            IconButton(onClick = onServer) {
-                Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.weather_server_title))
+            IconButton(onClick = onSettings) {
+                Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.weather_settings_title))
             }
         }
         OutlinedTextField(
@@ -331,12 +355,11 @@ private fun StatusMessage(state: WeatherUiState, onRequestLocation: () -> Unit) 
 
 // region Abschnitte ------------------------------------------------------------------------------
 
-private fun androidx.compose.foundation.lazy.LazyListScope.weatherSections(
+private fun LazyListScope.weatherSections(
     report: WeatherReport,
-    heights: ShadowHeights,
+    state: WeatherUiState,
     dogsShown: Boolean,
-    backgroundAnimated: Boolean,
-    onToggleBackground: (Boolean) -> Unit,
+    onSelectPlace: (GeoPlace) -> Unit,
     onDetail: (DetailContent) -> Unit,
     onEditShadow: () -> Unit,
 ) {
@@ -344,37 +367,52 @@ private fun androidx.compose.foundation.lazy.LazyListScope.weatherSections(
     val hourStart = now.withMinute(0).withSecond(0).withNano(0)
     val upcoming = report.forecast.hours.filter { !it.time.isBefore(hourStart) }.take(24)
 
-    val pressure = WeatherInsights.pressureOutlook(report.forecast.hours, hourStart)
-    val uvWindow = WeatherInsights.uvWindow(report.forecast.hours, hourStart)
-    val snow = WeatherInsights.snowOutlook(report.forecast.hours, hourStart)
-
-    val rainSoon = WeatherInsights.rainSoon(report.forecast.minutely, now)
-
-    item { CurrentCard(report) }
-    if (rainSoon != null) item { RainSoonCard(rainSoon) }
-    if (upcoming.size >= 2) item { SummaryCard(report, hourStart) }
-    if (upcoming.size >= 2) item { HourlyCard(upcoming, onDetail) }
-    if (upcoming.size >= 2) item { WindCard(upcoming) }
-    if (report.forecast.days.isNotEmpty()) item { DailyCard(report.forecast.days, report.forecast.hours, now, onDetail) }
-    item { ThunderCard(report.forecast.hours, now) }
-    // Die Karte „Hunde-Wetter“ erscheint nur bei eingeblendeter Hunde-Scope.
-    if (dogsShown) item { DogWeatherCard(report, now) }
-    if (snow != null) item { SnowCard(snow, hourStart.toLocalDate()) }
-    item { AirCard(report.air, hourStart) }
-    if (pressure != null) item { PressureCard(pressure) }
-    item { BioCard(report, hourStart) }
-    if (uvWindow != null) item { UvCard(uvWindow, upcoming, hourStart.toLocalDate()) }
-    item { SunCard(report, now, heights, onDetail, onEditShadow) }
-    item { DaylightCard(report.forecast.days, now) }
-    item { MoonCard() }
-    item { Footer(backgroundAnimated, onToggleBackground) }
+    item { CurrentCard(report, state.customServer, now) }
+    for (card in state.cards.visible) {
+        when (card) {
+            WeatherCardKind.RAIN_SOON -> WeatherInsights.rainSoon(report.forecast.minutely, now)?.let { soon -> item { RainSoonCard(soon) } }
+            WeatherCardKind.SUMMARY -> if (upcoming.size >= 2) item { SummaryCard(report, hourStart) }
+            WeatherCardKind.HOURLY -> if (upcoming.size >= 2) item { MeteogramCard(report, hourStart, onDetail) }
+            WeatherCardKind.DAILY -> if (report.forecast.days.isNotEmpty()) item { DailyCard(report, now, onDetail) }
+            WeatherCardKind.FAVORITES -> if (state.favorites.isNotEmpty()) item { FavoritesCard(state.favorites, state.snapshots, state.place, onSelectPlace) }
+            WeatherCardKind.WIND -> if (upcoming.size >= 2) item { WindCard(upcoming) }
+            WeatherCardKind.THUNDER -> item { ThunderCard(report.forecast.hours, now) }
+            // Die Karte „Hunde-Wetter“ erscheint nur bei eingeblendeter Hunde-Scope.
+            WeatherCardKind.DOG -> if (dogsShown) item { DogWeatherCard(report, now) }
+            WeatherCardKind.SNOW -> WeatherInsights.snowOutlook(report.forecast.hours, hourStart)?.let { snow ->
+                item { SnowCard(snow, hourStart.toLocalDate()) }
+            }
+            WeatherCardKind.AIR -> item { AirCard(report.air, hourStart) }
+            WeatherCardKind.PRESSURE -> WeatherInsights.pressureOutlook(report.forecast.hours, hourStart)?.let { p -> item { PressureCard(p) } }
+            WeatherCardKind.BIO -> item { BioCard(report, hourStart) }
+            WeatherCardKind.UV -> if (hasUv(report, now)) item { UvCard(report, now, onDetail) }
+            WeatherCardKind.SUN_MOON -> item { SunMoonCard(report, now, state.shadowHeights, onEditShadow) }
+        }
+    }
+    item { Footer() }
 }
 
-/** Inhalt eines Detaildialogs; Titel und Zeilen sind bereits übersetzt. */
-internal data class DetailContent(val title: String, val lines: List<String>)
+/**
+ * Inhalt eines Detaildialogs; Titel und Zeilen sind bereits übersetzt. [hours] (optional) zeigt den Stundenverlauf als
+ * Meteogramm über den Zeilen, [isDay] bestimmt dort die Nachtspalten.
+ */
+internal data class DetailContent(
+    val title: String,
+    val lines: List<String>,
+    val hours: List<HourPoint> = emptyList(),
+    val isDay: (HourPoint) -> Boolean = { true },
+)
 
+/**
+ * Glas-Karte mit optionalem Titel. [info] erscheint hinter einem Info-Symbol neben dem Titel (Hinweise, Quellen,
+ * Richtwerte), damit die Karte selbst kurz bleibt.
+ */
 @Composable
-internal fun SectionCard(title: String?, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun SectionCard(title: String?, modifier: Modifier = Modifier, info: String? = null, content: @Composable () -> Unit) {
+    var showInfo by remember { mutableStateOf(false) }
+    if (showInfo && info != null) {
+        DetailDialog(DetailContent(title ?: stringResource(R.string.weather_info_title), listOf(info)), onDismiss = { showInfo = false })
+    }
     Column(
         modifier = modifier
             .padding(horizontal = 16.dp)
@@ -384,14 +422,45 @@ internal fun SectionCard(title: String?, modifier: Modifier = Modifier, content:
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         CompositionLocalProvider(LocalContentColor provides WeatherText) {
-            if (title != null) Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            if (title != null || info != null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        title.orEmpty(),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (info != null) {
+                        IconButton(onClick = { showInfo = true }, modifier = Modifier.size(32.dp)) {
+                            Icon(
+                                painterResource(R.drawable.ic_info),
+                                stringResource(R.string.weather_info),
+                                tint = WeatherTextMuted,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+                }
+            }
             content()
         }
     }
 }
 
+// region Aktuell -------------------------------------------------------------------------------------
+
+/** Kennzahl im Raster der Karte „Aktuell“: Beschriftung klein, Wert darunter. */
 @Composable
-private fun CurrentCard(report: WeatherReport) {
+private fun Metric(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier.semantics(mergeDescendants = true) {}) {
+        Text(label, style = MaterialTheme.typography.labelSmall, color = WeatherTextMuted, maxLines = 1)
+        Text(value, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun CurrentCard(report: WeatherReport, customServer: Boolean, now: LocalDateTime) {
+    val units = LocalWeatherUnits.current
     val c = report.forecast.current
     val codes = stringArrayResource(R.array.weather_codes)
     val dirs = stringArrayResource(R.array.weather_wind_dirs)
@@ -399,36 +468,105 @@ private fun CurrentCard(report: WeatherReport) {
     val uvLevels = stringArrayResource(R.array.weather_uv_levels)
     val description = WeatherMath.weatherCodeIndex(c.weatherCode)?.let { codes[it] } ?: "–"
     val bft = WeatherMath.beaufort(c.windSpeed)
+    var expanded by rememberSaveable { mutableStateOf(false) }
     SectionCard(null) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(WeatherMath.weatherEmoji(c.weatherCode, c.isDay), fontSize = 56.sp)
             Spacer(Modifier.width(12.dp))
             Column {
-                Text("${c.temperature.roundToInt()}°", fontSize = 56.sp, fontWeight = FontWeight.Light)
+                Text(units.tempShort(c.temperature), fontSize = 56.sp, fontWeight = FontWeight.Light)
                 Text(description, style = MaterialTheme.typography.titleMedium)
             }
         }
-        Text(stringResource(R.string.weather_feels_like, c.feelsLike.roundToInt().toString()))
+        Text(stringResource(R.string.weather_feels_like, units.tempNumber(c.feelsLike)))
+        WeatherInsights.deltaToYesterday(report.forecast.hours, now, c.temperature)?.let { delta ->
+            val shown = units.tempDelta(abs(delta)).roundToInt().toString()
+            Text(
+                when {
+                    abs(delta) < WeatherInsights.YESTERDAY_DELTA_K -> stringResource(R.string.weather_yesterday_same)
+                    delta > 0 -> stringResource(R.string.weather_yesterday_warmer, shown)
+                    else -> stringResource(R.string.weather_yesterday_colder, shown)
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = WeatherTextMuted,
+            )
+        }
+        val cell = Modifier
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Metric(stringResource(R.string.weather_cur_wind), units.speedText(c.windSpeed) + " " + dirs[WeatherMath.compassIndex(c.windDirection)], cell.weight(1f))
+            Metric(stringResource(R.string.weather_cur_gusts), units.speedText(c.windGusts), cell.weight(1f))
+            Metric(stringResource(R.string.weather_cur_humidity), "${c.humidity} %", cell.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Metric(stringResource(R.string.weather_cur_precip), units.precipText(c.precipitation), cell.weight(1f))
+            Metric(stringResource(R.string.weather_cur_uv), oneDecimal(c.uvIndex) + " · " + uvLevels[WeatherMath.uvLevel(c.uvIndex)], cell.weight(1f))
+            Metric(stringResource(R.string.weather_cur_pressure), units.pressureText(c.pressure), cell.weight(1f))
+        }
+        if (expanded) {
+            val hourNow = WeatherInsights.hourAt(report.forecast.hours, now)
+            Text(
+                stringResource(
+                    R.string.weather_wind_value,
+                    beaufortNames[bft], dirs[WeatherMath.compassIndex(c.windDirection)], units.speedText(c.windSpeed), bft,
+                ),
+            )
+            Text(stringResource(R.string.weather_dewpoint_value, units.tempNumber(WeatherMath.dewPoint(c.temperature, c.humidity))))
+            val cloud = c.cloudCover ?: hourNow?.cloudCover?.roundToInt()
+            if (cloud != null) Text(stringResource(R.string.weather_cloud_value, cloud))
+            hourNow?.visibility?.let { Text(stringResource(R.string.weather_visibility_value, kilometers(it))) }
+            hourNow?.soilTemperature?.let { Text(stringResource(R.string.weather_ground_value, units.tempNumber(it))) }
+        }
+        CommandButton(onClick = { expanded = !expanded }, color = WeatherText) {
+            Text(stringResource(if (expanded) R.string.weather_less else R.string.weather_more))
+        }
+        val source = if (customServer) stringResource(R.string.weather_source_custom) else "Open-Meteo.com"
         Text(
             stringResource(
-                R.string.weather_wind_value,
-                beaufortNames[bft], dirs[WeatherMath.compassIndex(c.windDirection)],
-                c.windSpeed.roundToInt().toString(), bft,
+                R.string.weather_source_line,
+                source,
+                formatMillis(report.fetchedAtMillis, report.forecast.utcOffsetSeconds),
+                coordinates(report.place),
             ),
+            style = MaterialTheme.typography.bodySmall,
+            color = WeatherTextMuted,
         )
-        Text(stringResource(R.string.weather_gusts_value, c.windGusts.roundToInt().toString()))
-        Text(stringResource(R.string.weather_humidity_value, c.humidity))
-        Text(stringResource(R.string.weather_dewpoint_value, WeatherMath.dewPoint(c.temperature, c.humidity).roundToInt().toString()))
-        val hourNow = WeatherInsights.hourAt(report.forecast.hours, report.forecast.localNow())
-        val cloud = c.cloudCover ?: hourNow?.cloudCover?.roundToInt()
-        if (cloud != null) Text(stringResource(R.string.weather_cloud_value, cloud))
-        hourNow?.visibility?.let { Text(stringResource(R.string.weather_visibility_value, kilometers(it))) }
-        hourNow?.soilTemperature?.let { Text(stringResource(R.string.weather_ground_value, it.roundToInt().toString())) }
-        Text(stringResource(R.string.weather_pressure_value, c.pressure.roundToInt().toString()))
-        Text(stringResource(R.string.weather_precip_value, oneDecimal(c.precipitation)))
-        Text(stringResource(R.string.weather_uv_value, oneDecimal(c.uvIndex), uvLevels[WeatherMath.uvLevel(c.uvIndex)]))
+    }
+}
+
+/** Koordinaten mit zwei Nachkommastellen und Himmelsrichtung, z. B. „49,05° N, 19,83° O“. */
+@Composable
+private fun coordinates(place: GeoPlace): String {
+    val ns = stringResource(if (place.latitude >= 0) R.string.weather_coord_n else R.string.weather_coord_s)
+    val ew = stringResource(if (place.longitude >= 0) R.string.weather_coord_e else R.string.weather_coord_w)
+    val f = { v: Double -> String.format(Locale.getDefault(), "%.2f", abs(v)) }
+    return "${f(place.latitude)}° $ns, ${f(place.longitude)}° $ew"
+}
+
+// endregion
+
+// region Verlauf und Tage ----------------------------------------------------------------------------
+
+@Composable
+private fun MeteogramCard(report: WeatherReport, hourStart: LocalDateTime, onDetail: (DetailContent) -> Unit) {
+    val context = LocalContext.current
+    val units = LocalWeatherUnits.current
+    val days = report.forecast.days
+    val hours = remember(report, hourStart) { report.forecast.hours.filter { !it.time.isBefore(hourStart) }.take(48) }
+    val isDay = remember(report) { { h: HourPoint -> WeatherInsights.isDaylight(h, days) } }
+    SectionCard(stringResource(R.string.weather_section_meteogram), info = stringResource(R.string.weather_meteogram_info)) {
+        Meteogram(
+            hours = hours,
+            isDay = isDay,
+            units = units,
+            description = stringResource(
+                R.string.weather_meteogram_desc,
+                units.tempShort(hours.minOf { it.temperature }), units.tempShort(hours.maxOf { it.temperature }),
+                units.precipText(hours.sumOf { it.precipitation }),
+            ),
+            onHourTap = { h -> onDetail(hourDetail(context, h, units, isDay(h))) },
+        )
         Text(
-            stringResource(R.string.weather_updated, formatMillis(report.fetchedAtMillis, report.forecast.utcOffsetSeconds)),
+            stringResource(R.string.weather_meteogram_legend, units.precipText(meteogramPrecipScale(hours))),
             style = MaterialTheme.typography.bodySmall,
             color = WeatherTextMuted,
         )
@@ -436,86 +574,154 @@ private fun CurrentCard(report: WeatherReport) {
 }
 
 @Composable
-private fun HourlyCard(hours: List<HourPoint>, onDetail: (DetailContent) -> Unit) {
+private fun DailyCard(report: WeatherReport, now: LocalDateTime, onDetail: (DetailContent) -> Unit) {
     val context = LocalContext.current
-    val temps = hours.map { it.temperature }
-    val labels = hours.mapIndexed { i, h -> if (i % 6 == 0) h.time.format(TimeFormat) else "" }
-    SectionCard(stringResource(R.string.weather_section_hourly)) {
-        Text(stringResource(R.string.weather_chart_temperature), style = MaterialTheme.typography.labelMedium)
-        TemperatureChart(
-            values = temps,
-            labels = labels,
-            description = stringResource(R.string.weather_chart_temperature) + ": " +
-                temps.min().roundToInt() + "° – " + temps.max().roundToInt() + "°",
-        )
-        Text(stringResource(R.string.weather_chart_precipitation), style = MaterialTheme.typography.labelMedium)
-        val precip = hours.map { it.precipitation }
-        PrecipitationChart(
-            values = precip,
-            description = stringResource(R.string.weather_chart_precipitation) + ": " + oneDecimal(precip.sum()) + " mm",
-        )
-        Text(stringResource(R.string.weather_section_hours), style = MaterialTheme.typography.labelMedium)
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            hours.forEach { h ->
-                Column(
-                    modifier = Modifier
-                        .width(56.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { onDetail(hourDetail(context, h)) }
-                        .padding(vertical = 6.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(h.time.format(TimeFormat), style = MaterialTheme.typography.labelSmall, color = WeatherTextMuted)
-                    Text(WeatherMath.weatherEmoji(h.weatherCode, h.time.hour in 6..20), fontSize = 22.sp)
-                    Text("${h.temperature.roundToInt()}°", fontWeight = FontWeight.Medium)
-                    Text("${h.precipitationProbability}%", style = MaterialTheme.typography.labelSmall, color = WeatherTextMuted)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun DailyCard(days: List<DayPoint>, hours: List<HourPoint>, now: LocalDateTime, onDetail: (DetailContent) -> Unit) {
-    val context = LocalContext.current
+    val units = LocalWeatherUnits.current
     val codes = stringArrayResource(R.array.weather_codes)
     val format = remember { DateTimeFormatter.ofPattern("EEE d.M.", Locale.getDefault()) }
     val today = stringResource(R.string.weather_today)
-    SectionCard(stringResource(R.string.weather_section_daily)) {
-        days.filter { !it.date.isBefore(now.toLocalDate()) }.take(7).forEach { day ->
+    val allDays = report.forecast.days.filter { !it.date.isBefore(now.toLocalDate()) }
+    var showAll by rememberSaveable { mutableStateOf(false) }
+    val shown = if (showAll) allDays else allDays.take(WeatherRepository.RELIABLE_DAYS)
+    // Spannweite aller gezeigten Tage für die Temperaturbalken.
+    val low = shown.minOfOrNull { it.temperatureMin } ?: 0.0
+    val high = shown.maxOfOrNull { it.temperatureMax } ?: 0.0
+    val isDay = remember(report) { { h: HourPoint -> WeatherInsights.isDaylight(h, report.forecast.days) } }
+    SectionCard(stringResource(R.string.weather_daily_title), info = stringResource(R.string.weather_daily_info)) {
+        shown.forEachIndexed { index, day ->
+            if (index == WeatherRepository.RELIABLE_DAYS) {
+                Text(
+                    stringResource(R.string.weather_daily_uncertain),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = WeatherTextMuted,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+            val label = if (day.date == now.toLocalDate()) today else day.date.format(format)
+            val description = WeatherMath.weatherCodeIndex(day.weatherCode)?.let { codes[it] } ?: "–"
+            val precip = stringResource(
+                R.string.weather_daily_precip,
+                day.precipitationProbabilityMax, units.precipText(day.precipitationSum ?: 0.0),
+            )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .clickable { onDetail(dayDetail(context, day, if (day.date == now.toLocalDate()) today else day.date.format(format), hours)) }
+                    .clickable {
+                        onDetail(
+                            dayDetail(context, day, label, report.forecast.hours, units).copy(
+                                hours = WeatherInsights.hoursOf(report.forecast.hours, day.date),
+                                isDay = isDay,
+                            ),
+                        )
+                    }
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = "$label, $description, ${units.tempShort(day.temperatureMin)} – ${units.tempShort(day.temperatureMax)}, $precip"
+                    }
                     .padding(vertical = 4.dp),
             ) {
+                Text(label, modifier = Modifier.width(70.dp), maxLines = 1)
+                Text(WeatherMath.weatherEmoji(day.weatherCode), fontSize = 20.sp, modifier = Modifier.width(30.dp))
                 Text(
-                    if (day.date == now.toLocalDate()) today else day.date.format(format),
-                    modifier = Modifier.width(84.dp),
+                    precip,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = WeatherTextMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
                 )
-                Text(WeatherMath.weatherEmoji(day.weatherCode), fontSize = 22.sp)
-                Spacer(Modifier.width(8.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(WeatherMath.weatherCodeIndex(day.weatherCode)?.let { codes[it] } ?: "–", style = MaterialTheme.typography.bodyMedium, maxLines = 1)
-                    Text(
-                        stringResource(R.string.weather_precip_probability, day.precipitationProbabilityMax),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = WeatherTextMuted,
-                    )
-                }
-                Text("${day.temperatureMin.roundToInt()}° / ${day.temperatureMax.roundToInt()}°", fontWeight = FontWeight.Medium)
+                Text(units.tempShort(day.temperatureMin), color = WeatherTextMuted, modifier = Modifier.width(34.dp), maxLines = 1)
+                TemperatureRange(day.temperatureMin, day.temperatureMax, low, high, Modifier.width(56.dp))
+                Text(
+                    units.tempShort(day.temperatureMax),
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier.width(38.dp).padding(start = 6.dp),
+                    maxLines = 1,
+                )
+            }
+        }
+        if (allDays.size > WeatherRepository.RELIABLE_DAYS) {
+            CommandButton(onClick = { showAll = !showAll }, color = WeatherText) {
+                Text(if (showAll) stringResource(R.string.weather_daily_less) else stringResource(R.string.weather_daily_more, allDays.size))
             }
         }
     }
 }
 
+/** Balken des Tagesbereichs (Tiefst- bis Höchstwert) innerhalb der Spannweite [low]..[high] aller gezeigten Tage. */
+@Composable
+private fun TemperatureRange(min: Double, max: Double, low: Double, high: Double, modifier: Modifier = Modifier) {
+    Canvas(modifier.height(6.dp)) {
+        val span = (high - low).coerceAtLeast(1.0)
+        val r = CornerRadius(size.height / 2f)
+        drawRoundRect(Color(0x33FFFFFF), size = size, cornerRadius = r)
+        val start = (size.width * ((min - low) / span)).toFloat()
+        val end = (size.width * ((max - low) / span)).toFloat().coerceAtLeast(start + size.height)
+        drawRoundRect(
+            Brush.horizontalGradient(listOf(ChartBlue, ChartYellow), startX = 0f, endX = size.width),
+            topLeft = Offset(start, 0f),
+            size = Size(end - start, size.height),
+            cornerRadius = r,
+        )
+    }
+}
+
+// endregion
+
+// region Favoriten -----------------------------------------------------------------------------------
+
+@Composable
+private fun FavoritesCard(favorites: List<GeoPlace>, snapshots: List<PlaceSnapshot>, current: GeoPlace?, onSelect: (GeoPlace) -> Unit) {
+    val units = LocalWeatherUnits.current
+    SectionCard(stringResource(R.string.weather_section_favorites), info = stringResource(R.string.weather_fav_info)) {
+        if (snapshots.isEmpty()) {
+            Text(stringResource(R.string.weather_fav_loading), style = MaterialTheme.typography.bodyMedium)
+            return@SectionCard
+        }
+        val byKey = snapshots.associateBy { it.place.key }
+        favorites.forEach { place ->
+            val s = byKey[place.key] ?: return@forEach
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable { onSelect(place) }
+                    .padding(vertical = 4.dp),
+            ) {
+                Text(WeatherMath.weatherEmoji(s.weatherCode, s.isDay), fontSize = 20.sp, modifier = Modifier.width(32.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        place.name.substringBefore(','),
+                        fontWeight = if (current?.key == place.key) FontWeight.SemiBold else FontWeight.Normal,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (s.temperatureMin != null && s.temperatureMax != null) {
+                        Text(
+                            stringResource(
+                                R.string.weather_fav_line,
+                                units.tempShort(s.temperatureMin), units.tempShort(s.temperatureMax), s.precipitationProbabilityMax ?: 0,
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = WeatherTextMuted,
+                        )
+                    }
+                }
+                Text(units.tempShort(s.temperature), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Light)
+            }
+        }
+    }
+}
+
+// endregion
+
 @Composable
 private fun ThunderCard(hours: List<HourPoint>, now: LocalDateTime) {
     val levels = stringArrayResource(R.array.weather_thunder_levels)
     val forecast = remember(hours, now.hour, now.toLocalDate()) { Thunderstorm.forecast(hours, now, 12) }
-    SectionCard(stringResource(R.string.weather_section_thunder)) {
+    SectionCard(stringResource(R.string.weather_section_thunder), info = stringResource(R.string.weather_thunder_note)) {
         val peak = forecast.peak
         if (peak == null) {
             Text(stringResource(R.string.weather_thunder_none))
@@ -539,11 +745,6 @@ private fun ThunderCard(hours: List<HourPoint>, now: LocalDateTime) {
                 )
             }
         }
-        Text(
-            stringResource(R.string.weather_thunder_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = WeatherTextMuted,
-        )
     }
 }
 
@@ -623,7 +824,7 @@ private fun BioCard(report: WeatherReport, hourStart: LocalDateTime) {
         )
     }
     val levels = stringArrayResource(R.array.weather_bio_levels)
-    SectionCard(stringResource(R.string.weather_section_bio)) {
+    SectionCard(stringResource(R.string.weather_section_bio), info = stringResource(R.string.weather_bio_disclaimer)) {
         val overallText = if (result.overall <= BioLevel.LOW) {
             stringResource(R.string.weather_bio_summary_none)
         } else {
@@ -633,11 +834,6 @@ private fun BioCard(report: WeatherReport, hourStart: LocalDateTime) {
             Text(overallText, fontWeight = FontWeight.Medium)
         }
         result.indicators.forEach { BioRow(it, levels) }
-        Text(
-            stringResource(R.string.weather_bio_disclaimer),
-            style = MaterialTheme.typography.bodySmall,
-            color = WeatherTextMuted,
-        )
     }
 }
 
@@ -655,12 +851,13 @@ private fun BioRow(indicator: BioIndicator, levels: Array<String>) {
         },
     )
     val v = indicator.value
+    val units = LocalWeatherUnits.current
     val valueText = when (indicator.kind) {
         BioKind.PRESSURE -> if (v == null) stringResource(R.string.weather_bio_pressure_unknown)
-        else stringResource(R.string.weather_bio_pressure_value, signed(v))
-        BioKind.HUMIDITY -> stringResource(R.string.weather_bio_humidity_value, oneDecimal(v ?: 0.0))
-        BioKind.HEAT -> stringResource(R.string.weather_bio_heat_value, oneDecimal(v ?: 0.0))
-        BioKind.COLD -> stringResource(R.string.weather_bio_cold_value, oneDecimal(v ?: 0.0))
+        else stringResource(R.string.weather_bio_pressure_value, units.pressureDeltaText(v))
+        BioKind.HUMIDITY -> stringResource(R.string.weather_bio_humidity_value, oneDecimal(units.temp(v ?: 0.0)))
+        BioKind.HEAT -> stringResource(R.string.weather_bio_heat_value, oneDecimal(units.temp(v ?: 0.0)))
+        BioKind.COLD -> stringResource(R.string.weather_bio_cold_value, oneDecimal(units.temp(v ?: 0.0)))
         BioKind.THERMAL_NEUTRAL -> stringResource(R.string.weather_bio_neutral_value)
         BioKind.CAPE -> stringResource(R.string.weather_bio_cape_value, (v ?: 0.0).roundToInt().toString())
     }
@@ -687,25 +884,9 @@ private fun BioRow(indicator: BioIndicator, levels: Array<String>) {
 }
 
 @Composable
-private fun Footer(backgroundAnimated: Boolean, onToggleBackground: (Boolean) -> Unit) {
+private fun Footer() {
     val context = LocalContext.current
     Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Switch(
-                checked = backgroundAnimated,
-                onCheckedChange = onToggleBackground,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = Color(0xFF141A22),
-                    checkedTrackColor = WeatherText,
-                    uncheckedThumbColor = WeatherText,
-                    uncheckedTrackColor = Color(0x33FFFFFF),
-                    uncheckedBorderColor = Color(0x99FFFFFF),
-                ),
-            )
-            Spacer(Modifier.width(12.dp))
-            Text(stringResource(R.string.weather_background_toggle))
-        }
-        Text(stringResource(R.string.weather_background_hint), style = MaterialTheme.typography.bodySmall, color = WeatherTextMuted)
         AttributionLink(R.string.weather_attr_open_meteo, "https://open-meteo.com/") { openWebLink(context, it) }
         AttributionLink(R.string.weather_attr_cams, "https://atmosphere.copernicus.eu/") { openWebLink(context, it) }
         AttributionLink(R.string.weather_attr_osm, "https://www.openstreetmap.org/copyright") { openWebLink(context, it) }
@@ -751,8 +932,6 @@ private fun thunderColor(level: ThunderLevel): Color = when (level) {
 internal fun kilometers(meters: Double): String = String.format(Locale.getDefault(), "%.1f", meters / 1000.0)
 
 internal fun oneDecimal(v: Double): String = String.format(Locale.getDefault(), "%.1f", v)
-
-internal fun signed(v: Double): String = String.format(Locale.getDefault(), "%+.1f", v)
 
 private fun formatMillis(millis: Long, utcOffsetSeconds: Int): String =
     Instant.ofEpochMilli(millis).atZone(java.time.ZoneOffset.ofTotalSeconds(utcOffsetSeconds)).format(TimeFormat)

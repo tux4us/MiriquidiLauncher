@@ -57,6 +57,8 @@ data class HourPoint(
     val freezingLevel: Double? = null,
     /** Temperatur der Bodenoberfläche in °C. */
     val soilTemperature: Double? = null,
+    /** Tag (`true`) oder Nacht laut Quelle; `null`, wenn nicht geliefert (dann zählt Sonnenauf-/-untergang). */
+    val isDay: Boolean? = null,
 )
 
 /**
@@ -125,6 +127,17 @@ data class ForecastData(
     /** Aktuelle Ortszeit des Standorts. */
     fun localNow(): LocalDateTime = LocalDateTime.now(ZoneOffset.ofTotalSeconds(utcOffsetSeconds))
 }
+
+/** Kurzwerte eines Favoriten-Ortes für die Übersicht. */
+data class PlaceSnapshot(
+    val place: GeoPlace,
+    val temperature: Double,
+    val weatherCode: Int,
+    val isDay: Boolean,
+    val temperatureMin: Double?,
+    val temperatureMax: Double?,
+    val precipitationProbabilityMax: Int?,
+)
 
 /** Vollständiger Wetterbericht für einen Ort. [fetchedAtMillis] = Zeitpunkt des Abrufs. */
 data class WeatherReport(

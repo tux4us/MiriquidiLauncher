@@ -38,7 +38,9 @@ import io.github.tux4us.miriquidilauncher.later.LaterCodec
 import io.github.tux4us.miriquidilauncher.music.MusicCodec
 import io.github.tux4us.miriquidilauncher.weather.MiniJson
 import io.github.tux4us.miriquidilauncher.weather.ShadowHeights
+import io.github.tux4us.miriquidilauncher.weather.WeatherCardConfig
 import io.github.tux4us.miriquidilauncher.weather.WeatherEndpoints
+import io.github.tux4us.miriquidilauncher.weather.WeatherUnits
 import io.github.tux4us.miriquidilauncher.weather.asArray
 import io.github.tux4us.miriquidilauncher.weather.asDouble
 import io.github.tux4us.miriquidilauncher.weather.asObject
@@ -126,6 +128,11 @@ object BackupCodec {
             w.forecastBase?.let { parts += "\"forecast\": ${str(it)}" }
             w.airBase?.let { parts += "\"air\": ${str(it)}" }
             sb.append(parts.joinToString(", ")).append("}")
+        }
+        data.weatherDisplay?.let { w ->
+            sb.append(",\n  \"weatherDisplay\": {\"units\": ").append(str(WeatherUnits.encode(w.units)))
+            sb.append(", \"cardOrder\": [").append(w.cards.order.joinToString(", ") { str(it.key) })
+            sb.append("], \"cardHidden\": [").append(w.cards.hidden.map { it.key }.sorted().joinToString(", ") { str(it) }).append("]}")
         }
         data.feed?.let { f ->
             sb.append(",\n  \"feed\": {\"unreadOnly\": ${f.unreadOnly}, \"loadImages\": ${f.loadImages}, \"fullText\": ${f.fullText}, \"markScroll\": ${f.markScroll}")
@@ -237,6 +244,7 @@ object BackupCodec {
             markets = markets,
             scopes = root["scopes"].asObject()?.let { parseScopes(it) },
             weatherServer = root["weatherServer"].asObject()?.let { parseWeatherServer(it) },
+            weatherDisplay = root["weatherDisplay"].asObject()?.let { parseWeatherDisplay(it) },
             feed = root["feed"].asObject()?.let { parseFeed(it) },
             gallery = root["gallery"].asObject()?.let { parseGallery(it) },
             calculator = root["calculator"].asString()?.takeIf { it.length <= MAX_CODEC_TEXT }?.let { CalcCodec.decode(it) },
@@ -279,6 +287,15 @@ object BackupCodec {
         fun base(key: String) = o[key].asString()?.let { (WeatherEndpoints.parseBase(it) as? ServerUrl.Ok)?.baseUrl }
         val forecast = base("forecast")
         return BackupWeatherServer(forecast, if (forecast != null) base("air") else null)
+    }
+
+    /** Unbekannte Einheiten und Karten werden verworfen bzw. auf den Standard gesetzt. */
+    private fun parseWeatherDisplay(o: Map<String, Any?>): BackupWeatherDisplay {
+        fun keys(key: String) = o[key].asArray().orEmpty().mapNotNull { it.asString()?.take(40) }.take(MAX_SCOPE_NAMES)
+        return BackupWeatherDisplay(
+            units = WeatherUnits.decode(o["units"].asString()?.take(40)),
+            cards = WeatherCardConfig.fromKeys(keys("cardOrder"), keys("cardHidden")),
+        )
     }
 
     private fun parseFeed(o: Map<String, Any?>): BackupFeed {

@@ -110,6 +110,7 @@ class BackupManager(context: Context) {
             // Anordnung der Scopes ist klein und steht auch in QR-Codes; alles Weitere nur in der Datei.
             scopes = BackupScopes(scopeStore.loadHidden(ScopeNames.toSet(), DefaultHiddenScopeNames, NetworkScopeNames), scopeStore.loadOrder(ScopeNames)),
             weatherServer = if (includeFileOnlyData) weatherStore.loadServer().let { BackupWeatherServer(it?.forecastBase, it?.airBase) } else null,
+            weatherDisplay = if (includeFileOnlyData) BackupWeatherDisplay(weatherStore.currentUnits(), weatherStore.currentCards()) else null,
             feed = if (includeFileOnlyData) feedForBackup() else null,
             gallery = if (includeFileOnlyData) galleryStore.load().let { BackupGallery(it.favorites, it.hiddenBuckets, it.ascending, it.showHidden) } else null,
             calculator = if (includeFileOnlyData) calculatorStore.load() else null,
@@ -245,6 +246,10 @@ class BackupManager(context: Context) {
             scopeStore.replaceAll(hidden, ScopeVisibility.orderOf(s.order, ScopeNames))
         }
         data.weatherServer?.let { restoreWeatherServer(it) }
+        data.weatherDisplay?.let { w ->
+            weatherStore.saveUnits(w.units)
+            weatherStore.saveCards(w.cards)
+        }
         data.feed?.let { f ->
             feedStore.setUnreadOnly(f.unreadOnly)
             feedStore.setLoadImages(f.loadImages)

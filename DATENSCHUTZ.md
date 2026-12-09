@@ -1,6 +1,6 @@
 # Datenschutzerklärung MiriquidiLauncher
 
-Stand: 5. Dezember 2026 · gilt für MiriquidiLauncher ab Version 0.6.8 · [English version](PRIVACY.md)
+Stand: 10. Dezember 2026 · gilt für MiriquidiLauncher ab Version 0.6.8 · [English version](PRIVACY.md)
 
 ## 1. Kurzfassung
 
@@ -41,7 +41,7 @@ Soweit die App auf Informationen im Endgerät zugreift oder dort speichert, gesc
 | App-Favoriten, App-Gruppen, Scope-Reihenfolge | Kennungen von Apps, Namen der Gruppen, Einstellungen | Interner App-Speicher |
 | Suche | Eingabe wird nur für die laufende Suche verwendet und **nicht gespeichert**. Durchsucht werden installierte Apps, Einstellungsseiten und (nur mit Berechtigung) Kontakte | Arbeitsspeicher |
 | Kontakt-Favoriten | Name und Telefonnummer ausgewählter Kontakte | Interner App-Speicher |
-| Wetter | Gespeicherte Orte (Name, Koordinaten), Schattenhöhen, letzter Abruf (Zwischenspeicher), optional Adresse und Schlüssel eines eigenen Wetterservers | Interner App-Speicher (Schlüssel verschlüsselt) |
+| Wetter | Gespeicherte Orte (Name, Koordinaten), Schattenhöhen, Einheiten, Kartenauswahl, Einstellungen der Wetter-Benachrichtigungen und Schlüssel bereits gemeldeter Ereignisse, letzter Abruf (Zwischenspeicher), optional Adresse und Schlüssel eines eigenen Wetterservers | Interner App-Speicher (Schlüssel verschlüsselt) |
 | Hunde | Hundeprofile (Name, Rasse, Geburtsdatum, Gewicht, Chipnummer, Besitzer und Telefonnummer, Tierarzt, Versicherung, Hinweise), Fälligkeiten, Auswahl der Angaben auf der Notfallkarte | Interner App-Speicher |
 | Später | Von dir geteilte oder eingegebene Texte, Webadressen und Notizen, Zeitpunkte, Uhrzeiten; Kopien geteilter Bilder und PDF-Dateien (je höchstens 25 MB). Erledigtes wird nach 30 Tagen entfernt. Die App ruft geteilte Adressen nicht ab. Beim Öffnen übergibt sie die Adresse oder die Datei an eine App deiner Wahl | Interner App-Speicher, Bilder und PDF nicht im Backup |
 | Kurse | Eigener Bestand („Eigene Werte“), Diagrammauswahl, Datenquellen, optional Stooq-Schlüssel | Interner App-Speicher (Schlüssel verschlüsselt) |
@@ -77,7 +77,7 @@ Alle Verbindungen laufen verschlüsselt über HTTPS (unverschlüsseltes HTTP ist
 
 | Funktion | Empfänger | Übertragene Daten | Auslöser |
 |---|---|---|---|
-| Wetter, Hunde-Wetter | Open-Meteo (`api.open-meteo.com`, `air-quality-api.open-meteo.com`) oder dein eigener Wetterserver | Koordinaten des gewählten Ortes (4 Nachkommastellen, ca. 11 m) | Öffnen oder Aktualisieren der Wetterseite |
+| Wetter, Hunde-Wetter | Open-Meteo (`api.open-meteo.com`, `air-quality-api.open-meteo.com`) oder dein eigener Wetterserver | Koordinaten des gewählten Ortes (4 Nachkommastellen, ca. 11 m); für die Karte „Favoriten“ die Koordinaten aller Favoriten in einem Abruf | Öffnen oder Aktualisieren der Wetterseite; bei eingeschalteten Wetter-Benachrichtigungen zusätzlich etwa stündlich im Hintergrund (nur gewählter Ort, ohne Luftqualität, ohne Standortabfrage) |
 | Ortssuche | Open-Meteo Geocoding (`geocoding-api.open-meteo.com`) | eingegebener Ortsname, Sprache | Suche nach einem Ort |
 | Aktueller Standort | OpenStreetMap Nominatim (`nominatim.openstreetmap.org`) | Koordinaten (4 Nachkommastellen) des vom System gelieferten groben Standorts, Sprache | Tippen auf „Aktuellen Standort verwenden“ |
 | Kurse | Yahoo Finance (inoffizielle Schnittstelle, abschaltbar), CoinGecko, mempool.space oder eigene Instanz, Frankfurter (EZB-Kurse), optional Stooq | Kennungen der angezeigten Werte (z. B. Indizes, Rohstoffe, Symbole), Zeitraum; für „Eigene Werte“ die Kennungen der eingetragenen Werte, zu denen Kurse und Kursverläufe (Diagramm des Gesamtwerts) abgerufen werden; bei der Wertpapiersuche der Suchbegriff bzw. die WKN/ISIN (an Yahoo Finance); ggf. dein Stooq-Schlüssel (an Stooq). **Deine Stückzahlen werden nicht übertragen.** | Öffnen oder Aktualisieren der Kursseite |
@@ -115,7 +115,7 @@ Alle Berechtigungen sind optional und werden erst beim Gebrauch der Funktion ang
 | `WAKE_LOCK`, `ACCESS_WIFI_STATE` | Wiedergabe von Radiostreams bei ausgeschaltetem Bildschirm (Media3) | nein |
 | `PACKAGE_USAGE_STATS` (Nutzungszugriff, nur auf deine Zustimmung in den Systemeinstellungen) | Systemseite: Daten- und Cachegrößen anderer Apps. App-Übersicht: Zeitpunkte, zu denen Apps der letzten drei Tage in den Vordergrund oder Hintergrund wechselten, nur um die Liste „zuletzt verwendet“ zu bilden; sie werden im Arbeitsspeicher verdichtet, nicht gespeichert und nicht gesendet. Gespeichert wird nur, welche Apps du aus der Übersicht entfernt hast (Paketname und Zeitpunkt, lokal, nicht im Backup) | nein |
 | `REQUEST_DELETE_PACKAGES` | Apps auf Wunsch deinstallieren | nein |
-| `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Benachrichtigung und Vordergrunddienst der Podcast- und Musikwiedergabe; außerdem die optionalen Chat-Benachrichtigungen des Messengers (Abfrage etwa alle 15 Minuten im Hintergrund, nur nach dem Einschalten im Konto-Dialog) | nein |
+| `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Benachrichtigung und Vordergrunddienst der Podcast- und Musikwiedergabe; außerdem die optionalen Chat-Benachrichtigungen des Messengers (Abfrage etwa alle 15 Minuten im Hintergrund, nur nach dem Einschalten im Konto-Dialog) und die optionalen Wetter-Benachrichtigungen (Abruf etwa stündlich, nur nach dem Einschalten in den Wetter-Einstellungen und nur bei eingeblendeter Wetter-Scope) | nein |
 
 Die App verwendet **kein** `QUERY_ALL_PACKAGES`; sie sieht nur Apps mit Launcher-Aktivität und Kamera-Apps.
 

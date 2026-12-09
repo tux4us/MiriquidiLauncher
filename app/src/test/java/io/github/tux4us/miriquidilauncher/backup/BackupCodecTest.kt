@@ -256,6 +256,20 @@ class BackupCodecTest {
         assertEquals(public, file(full.copy(weatherServer = public)).weatherServer)
     }
 
+    @Test fun weatherDisplayRoundTripAndSanitizing() {
+        val display = BackupWeatherDisplay(
+            io.github.tux4us.miriquidilauncher.weather.WeatherUnits.decode("f,kn,in,inhg"),
+            io.github.tux4us.miriquidilauncher.weather.WeatherCardConfig.decode("sunMoon,daily", "bio"),
+        )
+        assertEquals(display, file(full.copy(weatherDisplay = display)).weatherDisplay)
+        assertEquals(null, file(full).weatherDisplay)
+        val tampered = BackupCodec.encode(full.copy(weatherDisplay = display), "x")
+            .replace("\"sunMoon\"", "\"bogus\"").replace("\"f,kn,in,inhg\"", "\"x,y\"")
+        val parsed = BackupCodec.decode(tampered).weatherDisplay!!
+        assertEquals(io.github.tux4us.miriquidilauncher.weather.WeatherUnits(), parsed.units)
+        assertEquals(io.github.tux4us.miriquidilauncher.weather.WeatherCard.values().size, parsed.cards.order.size)
+    }
+
     @Test fun weatherServerRejectsInsecureAddressesAndNeverCarriesAKey() {
         val text = BackupCodec.encode(full.copy(weatherServer = BackupWeatherServer("https://wetter.example.org", "https://luft.example.org")), "x")
         assertTrue(!text.contains("apikey", ignoreCase = true))

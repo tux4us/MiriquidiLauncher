@@ -36,6 +36,13 @@ data class WeatherUiState(
     val customServer: Boolean = false,
     /** Animierter Wetter-Hintergrund eingeschaltet. */
     val backgroundAnimated: Boolean = true,
+    val units: WeatherUnits = WeatherUnits(),
+    val cards: WeatherCardConfig = WeatherCardConfig(),
+    val notify: WeatherNotifySettings = WeatherNotifySettings(),
+    /** Benachrichtigungen wurden eingeschaltet, die Berechtigung aber verweigert. */
+    val notifyPermissionDenied: Boolean = false,
+    /** Kurzwerte der Favoriten (Übersicht); leer, solange nicht abgerufen. */
+    val snapshots: List<PlaceSnapshot> = emptyList(),
 ) {
     /** `true`, wenn der angezeigte Bericht nicht aus dem aktuellen Abruf stammt (Fehler beim Aktualisieren). */
     val showsStaleData: Boolean get() = report != null && error != null
@@ -54,12 +61,18 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     private var fetchJob: Job? = null
     private var searchJob: Job? = null
     private var initialized = false
+    private var snapshotJob: Job? = null
+    private var snapshotsFetchedAt = 0L
+    private var snapshotKeys: List<String> = emptyList()
 
     private val languageTag: String get() = Locale.getDefault().toLanguageTag()
 
     init {
         viewModelScope.launch {
-            store.favorites.collect { favorites -> _state.update { it.copy(favorites = favorites) } }
+            store.favorites.collect { favorites ->
+                _state.update { it.copy(favorites = favorites) }
+                if (initialized) refreshSnapshotsIfStale()
+            }
         }
         viewModelScope.launch {
             _state.update { it.copy(customServer = runCatching { store.loadServer() }.getOrNull() != null) }
@@ -70,6 +83,55 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             store.backgroundAnimated.collect { on -> _state.update { it.copy(backgroundAnimated = on) } }
         }
+        viewModelScope.launch { store.units.collect { u -> _state.update { it.copy(units = u) } } }
+        viewModelScope.launch { store.cards.collect { c -> _state.update { it.copy(cards = c) } } }
+        viewModelScope.launch {
+            store.notify.collect { n -> _state.update { it.copy(notify = n) } }
+        }
+    }
+
+    /** Holt die Kurzwerte aller Favoriten, wenn sie fehlen, veraltet sind oder sich die Favoriten geändert haben. */
+    fun refreshSnapshotsIfStale(force: Boolean = false) {
+        val s = _state.value
+        val favorites = s.favorites
+        if (favorites.isEmpty() || WeatherCard.FAVORITES in s.cards.hidden) return
+        val keys = favorites.map { it.key }
+        val stale = force || keys != snapshotKeys || System.currentTimeMillis() - snapshotsFetchedAt > SNAPSHOT_STALE_MS
+        if (!stale || snapshotJob?.isActive == true) return
+        snapshotJob = viewModelScope.launch {
+            try {
+                val list = repository.fetchSnapshots(favorites, loadServerOrNull())
+                snapshotKeys = keys
+                snapshotsFetchedAt = System.currentTimeMillis()
+                _state.update { it.copy(snapshots = list) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Übersicht bleibt beim letzten Stand; die nächste Anzeige versucht es erneut.
+            }
+        }
+    }
+
+    fun setUnits(units: WeatherUnits) {
+        _state.update { it.copy(units = units) }
+        viewModelScope.launch { store.saveUnits(units) }
+    }
+
+    fun setCards(config: WeatherCardConfig) {
+        _state.update { it.copy(cards = config) }
+        viewModelScope.launch { store.saveCards(config) }
+        refreshSnapshotsIfStale()
+    }
+
+    /** Speichert die Benachrichtigungs-Einstellungen und plant den Hintergrundabruf oder beendet ihn. */
+    fun setNotify(settings: WeatherNotifySettings) {
+        _state.update { it.copy(notify = settings, notifyPermissionDenied = false) }
+        viewModelScope.launch { store.saveNotify(settings) }
+        WeatherNotifyScheduler.apply(getApplication(), settings.enabled && settings.kinds.isNotEmpty())
+    }
+
+    fun onNotifyPermissionDenied() {
+        _state.update { it.copy(notifyPermissionDenied = true) }
     }
 
     /** Nach dem Einspielen eines Backups: gewählten Ort und Cache neu aus dem Speicher laden. */
@@ -104,6 +166,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun refreshIfStale() {
+        refreshSnapshotsIfStale()
         val s = _state.value
         val report = s.report
         val stale = report == null || System.currentTimeMillis() - report.fetchedAtMillis > STALE_AFTER_MS
@@ -266,6 +329,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
 
     private companion object {
         const val STALE_AFTER_MS = 15 * 60 * 1000L
+        const val SNAPSHOT_STALE_MS = 30 * 60 * 1000L
         const val SEARCH_DEBOUNCE_MS = 400L
         const val MIN_QUERY_LENGTH = 2
     }

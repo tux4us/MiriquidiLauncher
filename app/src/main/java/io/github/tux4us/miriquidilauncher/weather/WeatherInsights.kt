@@ -431,4 +431,32 @@ object WeatherInsights {
         val levels = slice.mapNotNull { it.freezingLevel }
         return SnowOutlook(snowfall, depth, levels.minOrNull(), levels.maxOrNull(), coldest)
     }
+
+    // --- Tag/Nacht, Vergleich mit gestern, Tagesstunden ----------------------------------------------
+
+    /**
+     * Tag oder Nacht für eine Stunde: zuerst `is_day` der Quelle, sonst Sonnenauf-/-untergang des Tages aus [days],
+     * zuletzt 6 bis 20 Uhr. Eine Stunde zählt als Tag, wenn ihre Mitte nach Sonnenaufgang und vor Sonnenuntergang liegt.
+     */
+    fun isDaylight(hour: HourPoint, days: List<DayPoint>): Boolean {
+        hour.isDay?.let { return it }
+        val day = days.firstOrNull { it.date == hour.time.toLocalDate() }
+        val rise = day?.sunrise
+        val set = day?.sunset
+        if (rise != null && set != null) {
+            val mid = hour.time.plusMinutes(30)
+            return mid.isAfter(rise) && mid.isBefore(set)
+        }
+        return hour.time.hour in 6..20
+    }
+
+    /** Mindestabstand in K, ab dem „wärmer“ bzw. „kälter als gestern“ gemeldet wird. */
+    const val YESTERDAY_DELTA_K = 1.0
+
+    /** Temperaturdifferenz aktuell minus gleiche Stunde gestern (K) oder `null`, wenn der Vortag fehlt. */
+    fun deltaToYesterday(hours: List<HourPoint>, now: LocalDateTime, currentTemp: Double): Double? =
+        hourAt(hours, now.minusDays(1))?.let { currentTemp - it.temperature }
+
+    /** Stunden eines Kalendertags (für den Stundenverlauf im Tagesdetail). */
+    fun hoursOf(hours: List<HourPoint>, date: LocalDate): List<HourPoint> = hours.filter { it.time.toLocalDate() == date }
 }

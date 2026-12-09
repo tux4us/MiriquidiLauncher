@@ -102,6 +102,7 @@ import io.github.tux4us.miriquidilauncher.gallery.GalleryViewModel
 import io.github.tux4us.miriquidilauncher.notes.NotesViewModel
 import io.github.tux4us.miriquidilauncher.chat.ChatViewModel
 import io.github.tux4us.miriquidilauncher.weather.WeatherReport
+import io.github.tux4us.miriquidilauncher.weather.WeatherUnits
 import io.github.tux4us.miriquidilauncher.home.HomeCardsSettings
 import io.github.tux4us.miriquidilauncher.chat.ChatRoom
 import io.github.tux4us.miriquidilauncher.home.HomeCardsViewModel
@@ -471,6 +472,7 @@ fun LauncherScreen(
                             unreadRooms = homeUnread,
                             weatherReport = weatherState.report,
                             weatherAnimated = weatherState.backgroundAnimated,
+                            weatherUnits = weatherState.units,
                             homeVisible = sidePagerState.currentPage == homePage && pagerState.currentPage == PAGE_HOME,
                             onChatRefresh = chatViewModel::refreshHome,
                             onOpenChat = { token ->
@@ -777,6 +779,7 @@ private fun HomePage(
     unreadRooms: List<ChatRoom>,
     weatherReport: WeatherReport?,
     weatherAnimated: Boolean,
+    weatherUnits: WeatherUnits,
     homeVisible: Boolean,
     onChatRefresh: () -> Unit,
     onOpenChat: (String) -> Unit,
@@ -816,6 +819,7 @@ private fun HomePage(
                     if (homeSettings.weather) {
                         WeatherHomeCard(
                             report = weatherReport,
+                            units = weatherUnits,
                             animated = weatherAnimated,
                             visible = homeVisible,
                             onRefresh = onWeatherRefresh,

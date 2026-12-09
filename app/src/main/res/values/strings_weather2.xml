@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Wetter-Scope: Meteogramm, Einstellungen, Benachrichtigungen, Favoriten-Übersicht, Sonne und Mond (2026-12-10). -->
+<resources>
+    <string name="weather_section_meteogram">Trend (next 48 hours)</string>
+    <string name="weather_meteogram_legend">Yellow: temperature · Blue: precipitation (scale up to %1$s per hour) · Number: chance of rain · dark: night</string>
+    <string name="weather_meteogram_desc">Temperature %1$s to %2$s, total precipitation %3$s</string>
+    <string name="weather_meteogram_info">Hourly values from Open-Meteo. Swipe sideways for more hours, tap an hour for details.</string>
+    <string name="weather_daily_title">Daily forecast</string>
+    <string name="weather_daily_info">Tap a day for its hourly trend and daily values. From day 8 on, model values are much less certain.</string>
+    <string name="weather_daily_precip">%1$d %% · %2$s</string>
+    <string name="weather_daily_more">Show all %1$d days</string>
+    <string name="weather_daily_less">Show 7 days only</string>
+    <string name="weather_daily_uncertain">Less certain forecast from here</string>
+    <string name="weather_detail_hours">Hourly trend</string>
+    <string name="weather_cur_wind">Wind</string>
+    <string name="weather_cur_gusts">Gusts</string>
+    <string name="weather_cur_humidity">Humidity</string>
+    <string name="weather_cur_precip">Precipitation</string>
+    <string name="weather_cur_uv">UV index</string>
+    <string name="weather_cur_pressure">Pressure</string>
+    <string name="weather_more">Show more</string>
+    <string name="weather_less">Show less</string>
+    <string name="weather_yesterday_warmer">%1$s° warmer than yesterday at this time</string>
+    <string name="weather_yesterday_colder">%1$s° colder than yesterday at this time</string>
+    <string name="weather_yesterday_same">Similar to yesterday at this time</string>
+    <string name="weather_source_line">%1$s · fetched %2$s · %3$s</string>
+    <string name="weather_source_custom">Own server</string>
+    <string name="weather_coord_n">N</string>
+    <string name="weather_coord_s">S</string>
+    <string name="weather_coord_e">E</string>
+    <string name="weather_coord_w">W</string>
+    <string name="weather_info">Show note</string>
+    <string name="weather_info_title">Note</string>
+    <string name="weather_section_favorites">Favorites</string>
+    <string name="weather_fav_loading">Loading values …</string>
+    <string name="weather_fav_line">%1$s / %2$s · Rain %3$d %%</string>
+    <string name="weather_fav_info">Short values of all favorites from one combined request (up to 20 places). Tap to select the place.</string>
+    <string name="weather_section_sun_moon">Sun and moon</string>
+    <string name="weather_sub_sun">Sun</string>
+    <string name="weather_sub_moon">Moon</string>
+    <string name="weather_sunrise_short">Sunrise %1$s</string>
+    <string name="weather_sunset_short">Sunset %1$s</string>
+    <string name="weather_moonrise">Moonrise %1$s</string>
+    <string name="weather_moonset">Moonset %1$s</string>
+    <string name="weather_moon_no_rise">No moonrise today</string>
+    <string name="weather_moon_no_set">No moonset today</string>
+    <string name="weather_moon_always_up">The moon stays above the horizon all day.</string>
+    <string name="weather_moon_always_down">The moon stays below the horizon all day.</string>
+    <string name="weather_sun_moon_info">Sunrise and sunset from Open-Meteo. Moon times, sun position and shadows are calculated on the device (moon times to within a few minutes), without terrain or buildings.</string>
+    <string name="weather_settings_title">Weather settings</string>
+    <string name="weather_settings_units">Units</string>
+    <string name="weather_unit_temp">Temperature</string>
+    <string name="weather_unit_speed">Wind</string>
+    <string name="weather_unit_precip">Precipitation</string>
+    <string name="weather_unit_pressure">Pressure</string>
+    <string name="weather_units_note">Visibility, snow depth and freezing level stay metric. Guide values in the notes are given in metric units.</string>
+    <string name="weather_settings_cards">Customize cards</string>
+    <string name="weather_cards_hint">The “Current” card always stays on top. Tick: show card. Arrows: order.</string>
+    <string name="weather_card_up">Move %1$s up</string>
+    <string name="weather_card_down">Move %1$s down</string>
+    <string name="weather_cards_reset">Default</string>
+    <string name="weather_settings_notify">Notifications</string>
+    <string name="weather_notify_switch">Send weather notices</string>
+    <string name="weather_notify_text">Checks the forecast for the selected place about once an hour (no location lookup) and reports each selected event once. Model forecast, not an official warning. The system may postpone the check in battery saver mode.</string>
+    <string name="weather_notify_denied">Notifications are not allowed for the app. Please allow them in the system settings.</string>
+    <string name="weather_settings_server">Own weather server …</string>
+    <string name="weather_notify_channel">Weather notices</string>
+    <string name="weather_notify_channel_desc">Rain, thunderstorms, frost, storm gusts and heat at the selected place</string>
+    <string name="weather_alert_rain">Rain in about %1$d minutes</string>
+    <string name="weather_alert_thunder">Thunderstorm likely around %1$s</string>
+    <string name="weather_alert_frost">Frost from %1$s, low %2$s</string>
+    <string name="weather_alert_frost_icy">Frost and icy roads possible from %1$s, low %2$s</string>
+    <string name="weather_alert_gust">Storm gusts up to %1$s around %2$s</string>
+    <string name="weather_alert_heat">Hot day: up to %1$s around %2$s</string>
+    <string name="weather_alert_text">%1$s · Model forecast, not an official warning</string>
+    <string name="weather_attr_short">Data: Open-Meteo.com</string>
+    <string-array name="weather_card_names">
+        <item>Rain in the next hour</item>
+        <item>Summary</item>
+        <item>48-hour trend</item>
+        <item>Daily forecast</item>
+        <item>Favorites</item>
+        <item>Wind</item>
+        <item>Thunderstorms</item>
+        <item>Dog weather</item>
+        <item>Snow and freezing level</item>
+        <item>Air quality and pollen</item>
+        <item>Air pressure</item>
+        <item>Biometeorology</item>
+        <item>UV index</item>
+        <item>Sun and moon</item>
+    </string-array>
+    <string-array name="weather_alert_kinds">
+        <item>Rain in the next hour</item>
+        <item>Thunderstorms (high level)</item>
+        <item>Frost and icy roads</item>
+        <item>Storm gusts from 65 km/h</item>
+        <item>Heat from 30 °C</item>
+    </string-array>
+</resources>

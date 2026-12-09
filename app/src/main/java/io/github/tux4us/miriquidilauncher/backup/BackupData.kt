@@ -45,6 +45,8 @@ data class BackupData(
     val scopes: BackupScopes? = null,
     /** Adresse des eigenen Wetterservers (ohne Schlüssel); nur in der Backup-Datei. */
     val weatherServer: BackupWeatherServer? = null,
+    /** Einheiten und Kartenauswahl der Wetterseite; nur in der Backup-Datei. Benachrichtigungen gehören zum Gerät. */
+    val weatherDisplay: BackupWeatherDisplay? = null,
     /** Lokale Feed-Abos und Einstellungen der Scope „Feed“ (ohne Nextcloud-Zugang); nur in der Backup-Datei. */
     val feed: BackupFeed? = null,
     /** Favoriten, ausgeblendete Alben und Sortierung der Galerie; nur in der Backup-Datei. */
@@ -72,6 +74,12 @@ data class BackupData(
 
 /** Ausgeblendete Scopes und die Reihenfolge aller Scopes (Namen). Unbekannte Namen werden beim Einspielen verworfen. */
 data class BackupScopes(val hidden: Set<String>, val order: List<String>)
+
+/** Einheiten (Kodierung von [io.github.tux4us.miriquidilauncher.weather.WeatherUnits]) und Karten der Wetterseite. */
+data class BackupWeatherDisplay(
+    val units: io.github.tux4us.miriquidilauncher.weather.WeatherUnits,
+    val cards: io.github.tux4us.miriquidilauncher.weather.WeatherCardConfig,
+)
 
 /** Eigener Wetterserver ohne Schlüssel; [forecastBase] `null` = öffentliche Adressen. */
 data class BackupWeatherServer(val forecastBase: String?, val airBase: String?)

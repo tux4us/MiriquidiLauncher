@@ -27,21 +27,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.tux4us.miriquidilauncher.R
 import io.github.tux4us.miriquidilauncher.weather.DayPoint
 import io.github.tux4us.miriquidilauncher.weather.WeatherMath
 import io.github.tux4us.miriquidilauncher.weather.WeatherReport
+import io.github.tux4us.miriquidilauncher.weather.WeatherUnits
 import kotlinx.coroutines.delay
-import kotlin.math.roundToInt
 
 private val CardText = Color.White
 private val CardTextMuted = Color.White.copy(alpha = 0.85f)
 
 /**
- * Card der Startseite mit dem aktuellen Wetter des gewählten Ortes: Temperatur, Lage, gefühlte Temperatur, Tageshöchst-
+ * Card der Startseite mit dem aktuellen Wetter des gewählten Ortes (Werte in [units]): Temperatur, Lage, gefühlte Temperatur, Tageshöchst-
  * und -tiefstwert, Wind und Regenwahrscheinlichkeit. Hinter den Angaben läuft derselbe animierte Himmel wie auf der
  * Wetterseite ([animated], siehe Einstellung der Wetterseite); die Animation läuft nur, solange [visible] gilt und die
  * App im Vordergrund ist. Tippen öffnet die Wetterseite. [onRefresh] ruft alle fünf Minuten die Aktualisierung bei
@@ -50,6 +53,7 @@ private val CardTextMuted = Color.White.copy(alpha = 0.85f)
 @Composable
 fun WeatherHomeCard(
     report: WeatherReport?,
+    units: WeatherUnits,
     animated: Boolean,
     visible: Boolean,
     onRefresh: () -> Unit,
@@ -89,6 +93,7 @@ fun WeatherHomeCard(
                 .fillMaxSize()
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.45f)))),
         )
+        val context = LocalContext.current
         val codes = stringArrayResource(R.array.weather_codes)
         val description = WeatherMath.weatherCodeIndex(current.weatherCode)?.let { codes[it] } ?: "–"
         val today: DayPoint? = remember(report) {
@@ -109,29 +114,43 @@ fun WeatherHomeCard(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(WeatherMath.weatherEmoji(current.weatherCode, current.isDay), fontSize = 44.sp)
                 Spacer(Modifier.width(10.dp))
-                Text("${current.temperature.roundToInt()}°", fontSize = 44.sp, fontWeight = FontWeight.Light, color = CardText)
+                Text(units.tempShort(current.temperature), fontSize = 44.sp, fontWeight = FontWeight.Light, color = CardText)
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text(description, style = MaterialTheme.typography.titleMedium, color = CardText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        stringResource(R.string.weather_feels_like, current.feelsLike.roundToInt().toString()),
+                        stringResource(R.string.weather_feels_like, units.tempNumber(current.feelsLike)),
                         style = MaterialTheme.typography.bodySmall,
                         color = CardTextMuted,
                     )
                 }
             }
             val parts = buildList {
-                today?.let { add(stringResource(R.string.home_weather_range, it.temperatureMin.roundToInt(), it.temperatureMax.roundToInt())) }
-                add(stringResource(R.string.home_weather_wind, current.windSpeed.roundToInt()))
+                today?.let { add(stringResource(R.string.home_weather_range, units.tempNumber(it.temperatureMin), units.tempNumber(it.temperatureMax))) }
+                add(stringResource(R.string.home_weather_wind, units.speedText(current.windSpeed)))
                 today?.let { add(stringResource(R.string.home_weather_rain, it.precipitationProbabilityMax)) }
             }
-            Text(
-                text = parts.joinToString("  ·  "),
-                style = MaterialTheme.typography.bodySmall,
-                color = CardTextMuted,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = parts.joinToString("  ·  "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = CardTextMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                // Open-Meteo verlangt einen Link neben jeder Anzeige seiner Daten.
+                Text(
+                    text = stringResource(R.string.weather_attr_short),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = CardTextMuted,
+                    textDecoration = TextDecoration.Underline,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .padding(start = 8.dp)
+                        .clickable(role = Role.Button) { openWebLink(context, "https://open-meteo.com/") },
+                )
+            }
         }
     }
 }

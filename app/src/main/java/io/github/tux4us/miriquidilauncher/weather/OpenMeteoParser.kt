@@ -68,6 +68,7 @@ object OpenMeteoParser {
         val snowDepth = hourly["snow_depth"].asArray()
         val freezing = hourly["freezing_level_height"].asArray()
         val soil = hourly["soil_temperature_0cm"].asArray()
+        val isDay = hourly["is_day"].asArray()
         val out = ArrayList<HourPoint>(times.size)
         for (i in times.indices) {
             val time = parseDateTime(times.stringAt(i)) ?: continue
@@ -93,6 +94,7 @@ object OpenMeteoParser {
                 snowDepth = snowDepth.doubleAt(i),
                 freezingLevel = freezing.doubleAt(i),
                 soilTemperature = soil.doubleAt(i),
+                isDay = isDay.doubleAt(i)?.let { it >= 1.0 },
             )
         }
         return out
@@ -177,6 +179,33 @@ object OpenMeteoParser {
             )
         }
         return out
+    }
+
+    /**
+     * Antwort einer Abfrage mit mehreren Koordinaten (Favoriten-Übersicht). Open-Meteo liefert bei mehreren Orten ein
+     * Array, bei einem Ort ein Objekt; die Reihenfolge entspricht [places]. Orte ohne gültige Werte fehlen im Ergebnis.
+     */
+    fun parseSnapshots(json: String, places: List<GeoPlace>): List<PlaceSnapshot> {
+        val root = try {
+            MiniJson.parse(json)
+        } catch (e: MiniJson.JsonException) {
+            throw ParseException(e.message ?: "Ungültiges JSON")
+        }
+        val entries = root.asArray() ?: listOfNotNull(root.asObject())
+        return places.indices.mapNotNull { i ->
+            val o = entries.getOrNull(i).asObject() ?: return@mapNotNull null
+            val cur = o["current"].asObject() ?: return@mapNotNull null
+            val daily = o["daily"].asObject()
+            PlaceSnapshot(
+                place = places[i],
+                temperature = cur["temperature_2m"].asDouble() ?: return@mapNotNull null,
+                weatherCode = cur["weather_code"].asDouble()?.toInt() ?: -1,
+                isDay = (cur["is_day"].asDouble() ?: 1.0) >= 1.0,
+                temperatureMin = daily?.get("temperature_2m_min").asArray().doubleAt(0),
+                temperatureMax = daily?.get("temperature_2m_max").asArray().doubleAt(0),
+                precipitationProbabilityMax = daily?.get("precipitation_probability_max").asArray().doubleAt(0)?.toInt(),
+            )
+        }
     }
 
     /** Antwort der Open-Meteo-Geocoding-API (Ortssuche). */
