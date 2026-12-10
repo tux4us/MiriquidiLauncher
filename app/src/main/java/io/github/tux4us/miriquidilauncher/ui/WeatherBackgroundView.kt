@@ -112,6 +112,7 @@ class WeatherBackgroundView @JvmOverloads constructor(
     private val moonRect = RectF()
     private val moonEllipse = RectF()
     private val cloudPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val cloudShadePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val flashPaint = Paint().apply { color = Color.WHITE }
 
     private val rainFarPaint = linePaint(1.0f)
@@ -188,9 +189,22 @@ class WeatherBackgroundView @JvmOverloads constructor(
         if (cloudShaderTint == scene.cloudTint && cloudPaint.shader != null) return
         cloudShaderTint = scene.cloudTint
         val t = scene.cloudTint
+        // Kern bis 45 % des Radius deckend, danach weicher Rand: mehr Kontrast zum Himmel als der bisherige Verlauf.
         cloudPaint.shader = RadialGradient(
             0f, 0f, 1f,
-            intArrayOf(t, (t and 0x00FFFFFF) or 0x99000000.toInt(), t and 0x00FFFFFF),
+            intArrayOf(t, t, (t and 0x00FFFFFF) or 0xBB000000.toInt(), t and 0x00FFFFFF),
+            floatArrayOf(0f, 0.45f, 0.75f, 1f),
+            Shader.TileMode.CLAMP
+        )
+        // Dunklere Unterseite in derselben Wolkenfarbe (55 % Helligkeit), gibt den Wolken Tiefe.
+        val shade = Color.rgb(
+            (Color.red(t) * 0.55f).toInt(),
+            (Color.green(t) * 0.55f).toInt(),
+            (Color.blue(t) * 0.55f).toInt(),
+        )
+        cloudShadePaint.shader = RadialGradient(
+            0f, 0f, 1f,
+            intArrayOf(shade, (shade and 0x00FFFFFF) or 0x99000000.toInt(), shade and 0x00FFFFFF),
             floatArrayOf(0f, 0.55f, 1f),
             Shader.TileMode.CLAMP
         )
@@ -389,11 +403,11 @@ class WeatherBackgroundView @JvmOverloads constructor(
         canvas.restore()
     }
 
-    private fun drawBlob(canvas: Canvas, cx: Float, cy: Float, rx: Float, ry: Float) {
+    private fun drawBlob(canvas: Canvas, cx: Float, cy: Float, rx: Float, ry: Float, paint: Paint = cloudPaint) {
         canvas.save()
         canvas.translate(cx, cy)
         canvas.scale(rx, ry)
-        canvas.drawCircle(0f, 0f, 1f, cloudPaint)
+        canvas.drawCircle(0f, 0f, 1f, paint)
         canvas.restore()
     }
 
@@ -402,11 +416,15 @@ class WeatherBackgroundView @JvmOverloads constructor(
         if (frac < 0.04f) return
         updateCloudShader()
         val n = ceil(frac * MAX_CLOUDS).toInt().coerceIn(1, MAX_CLOUDS)
-        cloudPaint.alpha = ((55 + 95 * frac) * c).toInt().coerceIn(0, 255)
+        // Deckkraft: bisher 55 + 95 × Bewölkung (höchstens 150), jetzt 90 + 140 × Bewölkung (höchstens 230).
+        cloudPaint.alpha = ((90 + 150 * frac) * c).toInt().coerceIn(0, 255)
+        cloudShadePaint.alpha = ((50 + 110 * frac) * c).toInt().coerceIn(0, 255)
         for (i in 0 until n) {
             val x = cloudX[i] * w
             val y = cloudY[i] * h
             val cw = cloudW[i] * w
+            // Schatten zuerst, leicht nach unten versetzt; die helle Wolke liegt darüber.
+            drawBlob(canvas, x, y + cw * 0.10f, cw * 1.05f, cw * 0.36f, cloudShadePaint)
             drawBlob(canvas, x, y, cw, cw * 0.38f)
             drawBlob(canvas, x - cw * 0.55f, y + cw * 0.08f, cw * 0.70f, cw * 0.30f)
             drawBlob(canvas, x + cw * 0.60f, y + cw * 0.10f, cw * 0.65f, cw * 0.28f)

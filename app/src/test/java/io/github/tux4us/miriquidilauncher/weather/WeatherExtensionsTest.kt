@@ -82,7 +82,7 @@ class WeatherExtensionsTest {
         val c = WeatherCardConfig()
         assertEquals(WeatherCard.values().toList(), c.visible)
         val moved = c.moved(WeatherCard.DAILY, -2)
-        assertEquals(1, moved.order.indexOf(WeatherCard.DAILY))
+        assertEquals(c.order.indexOf(WeatherCard.DAILY) - 2, moved.order.indexOf(WeatherCard.DAILY))
         assertEquals(c, c.moved(c.order.first(), -1))
         assertEquals(c.order.last(), c.moved(c.order.last(), 3).order.last())
         val hidden = c.toggled(WeatherCard.BIO)

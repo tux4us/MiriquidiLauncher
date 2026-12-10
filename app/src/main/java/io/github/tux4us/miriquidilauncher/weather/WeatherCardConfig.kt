@@ -7,6 +7,7 @@ package io.github.tux4us.miriquidilauncher.weather
  */
 enum class WeatherCard(val key: String) {
     RAIN_SOON("rainSoon"),
+    RADAR("radar"),
     SUMMARY("summary"),
     HOURLY("hourly"),
     DAILY("daily"),

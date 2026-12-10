@@ -124,13 +124,13 @@ object WeatherScene {
         }
 
         var tint = when (kind) {
-            Kind.CLEAR, Kind.CLOUD -> 0xFFAFC0D4.toInt()
+            Kind.CLEAR, Kind.CLOUD -> 0xFFE2E8F0.toInt()
             Kind.FOG -> 0xFFB4BEC8.toInt()
             Kind.RAIN -> 0xFF7C8A9C.toInt()
             Kind.SNOW -> 0xFFC4CFDC.toInt()
             Kind.STORM -> 0xFF5E6978.toInt()
         }
-        if (!isDay) tint = lerpColor(tint, BLACK, 0.45f)
+        if (!isDay) tint = lerpColor(tint, BLACK, 0.30f)
 
         // Wind: Neigung des Niederschlags und Wolkenrichtung. Richtung = Herkunft, Bewegung zeigt in die Gegenrichtung.
         val dirRad = Math.toRadians(windDir ?: 270.0)

@@ -59,7 +59,7 @@
     <string name="weather_sunshine">Sunshine today: %1$s h</string>
     <string name="weather_moon_illumination">Illumination %1$s%%</string>
     <string name="weather_moon_age">Moon age %1$s days</string>
-    <string name="weather_attr_open_meteo">Weather data: Open-Meteo.com (CC BY 4.0)</string>
+    <string name="weather_attr_open_meteo">Weather data by Open-Meteo.com (CC BY 4.0)</string>
     <string name="weather_attr_cams">Air quality and pollen: CAMS (Copernicus Atmosphere Monitoring Service) via Open-Meteo</string>
     <string name="weather_attr_osm">Place names: © OpenStreetMap contributors (ODbL)</string>
     <string name="weather_privacy_note">Coordinates or search terms are sent to Open-Meteo (or your own weather server) and Nominatim when loading; the "Favorites" card sends the coordinates of all favorites, enabled notifications send those of the selected place about once an hour.</string>

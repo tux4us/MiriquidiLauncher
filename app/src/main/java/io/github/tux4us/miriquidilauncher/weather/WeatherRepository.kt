@@ -46,6 +46,16 @@ class WeatherRepository {
         return OpenMeteoParser.parseSnapshots(get(url), list)
     }
 
+    /** Aktueller Wind (10 m) an den Rasterpunkten der Niederschlagskarte, ein Aufruf mit mehreren Koordinaten. */
+    suspend fun fetchWind(points: List<Pair<Double, Double>>, server: WeatherServer? = null): List<WindPoint> {
+        if (points.isEmpty()) return emptyList()
+        val url = WeatherEndpoints.forecastBase(server) + "/v1/forecast?latitude=" + points.joinToString(",") { coord(it.first) } +
+                "&longitude=" + points.joinToString(",") { coord(it.second) } +
+                "&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m" +
+                "&timezone=auto&forecast_days=1" + WeatherEndpoints.keyParam(server)
+        return WindGrid.parse(get(url), points)
+    }
+
     fun parse(raw: RawReport, place: GeoPlace): WeatherReport = WeatherReport(
         place = place,
         forecast = OpenMeteoParser.parseForecast(raw.forecastJson),

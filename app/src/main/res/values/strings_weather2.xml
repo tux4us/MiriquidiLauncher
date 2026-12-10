@@ -74,9 +74,38 @@
     <string name="weather_alert_gust">Storm gusts up to %1$s around %2$s</string>
     <string name="weather_alert_heat">Hot day: up to %1$s around %2$s</string>
     <string name="weather_alert_text">%1$s · Model forecast, not an official warning</string>
-    <string name="weather_attr_short">Data: Open-Meteo.com</string>
+    <string name="weather_attr_short">Weather data by Open-Meteo.com</string>
+    <string name="weather_radar_title">Precipitation map</string>
+    <string name="weather_radar_settings">Provider and key …</string>
+    <string name="weather_radar_info">Precipitation tiles of the chosen provider over a built-in base map. Whether the tiles show radar measurements, model values or a blend is up to the provider. Fetched with your own key; plan, request limits and terms are governed by your contract with the provider. Tiles are reloaded only while the map is visible (OpenWeather at most every 10, Tomorrow.io every 30 minutes per tile). Each zoom level loads its own tiles.</string>
+    <string name="weather_radar_desc">Precipitation map around %1$s, zoom level %2$d</string>
+    <string name="weather_radar_zoom_in">Zoom in</string>
+    <string name="weather_radar_zoom_out">Zoom out</string>
+    <string name="weather_radar_status">%1$s · fetched %2$s</string>
+    <string name="weather_radar_error_key">The provider rejects the key, or your plan does not include precipitation maps.</string>
+    <string name="weather_radar_error_limit">Request limit of your plan reached. The map will try again later.</string>
+    <string name="weather_radar_error_network">No connection to the provider.</string>
+    <string name="weather_radar_error_server">The provider did not return a valid tile.</string>
+    <string name="weather_radar_basemap_credit">Base map: Natural Earth (public domain)</string>
+    <string name="weather_radar_provider_owm">OpenWeather</string>
+    <string name="weather_radar_provider_tomorrow">Tomorrow.io</string>
+    <string name="weather_radar_off">Off. The map needs your own key from OpenWeather or Tomorrow.io.</string>
+    <string name="weather_radar_no_key">%1$s selected, but no key saved.</string>
+    <string name="weather_radar_on">%1$s, key saved.</string>
+    <string name="weather_radar_off_short">Off</string>
+    <string name="weather_radar_provider">Provider</string>
+    <string name="weather_radar_dialog_hint">The precipitation map only uses your own key. You create the account and key with the provider; costs, request limits and terms depend on your plan.</string>
+    <string name="weather_radar_hint_owm">OpenWeather, layer \"precipitation_new\" (Weather Maps 1.0). According to the current documentation from the \"Developer\" plan; smaller plans may be rejected. Data under CC BY-SA 4.0, the notice \"Weather data provided by OpenWeather\" is shown.</string>
+    <string name="weather_radar_hint_tomorrow">Tomorrow.io, field \"precipitationIntensity\". The free plan has tight request limits (up to 9 tiles per map image). The notice \"Powered by Tomorrow.io\" with link is shown.</string>
+    <string name="weather_radar_key">Own API key</string>
+    <string name="weather_radar_key_stored">Saved – leave empty to keep</string>
+    <string name="weather_radar_privacy">The key is stored encrypted on the device and not written to backups. When loading, the key and the tile numbers of the map area (approximate location) are sent to the provider.</string>
+    <string name="weather_radar_error_key_missing">Please enter a key or choose \"Off\".</string>
+    <string name="weather_radar_wind_line">Wind at the place: %1$s from %2$s, gusts %3$s</string>
+    <string name="weather_radar_wind_legend">Arrows: wind direction (where the wind blows to) and speed in %1$s, 10 m above ground, model values from Open-Meteo</string>
     <string-array name="weather_card_names">
         <item>Rain in the next hour</item>
+        <item>Precipitation map</item>
         <item>Summary</item>
         <item>48-hour trend</item>
         <item>Daily forecast</item>

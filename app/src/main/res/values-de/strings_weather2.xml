@@ -74,9 +74,38 @@
     <string name="weather_alert_gust">Sturmböen bis %1$s gegen %2$s</string>
     <string name="weather_alert_heat">Heißer Tag: bis %1$s gegen %2$s</string>
     <string name="weather_alert_text">%1$s · Modellvorhersage, keine amtliche Warnung</string>
-    <string name="weather_attr_short">Daten: Open-Meteo.com</string>
+    <string name="weather_attr_short">Weather data by Open-Meteo.com</string>
+    <string name="weather_radar_title">Niederschlagskarte</string>
+    <string name="weather_radar_settings">Anbieter und Schlüssel …</string>
+    <string name="weather_radar_info">Niederschlagskacheln des gewählten Anbieters über einer eingebauten Grundkarte. Ob die Kacheln Radarmessung, Modellwerte oder eine Mischung zeigen, bestimmt der Anbieter. Abruf mit deinem eigenen Schlüssel; Tarif, Abrufgrenzen und Nutzungsbedingungen regelt dein Vertrag mit dem Anbieter. Neu geladen wird nur, solange die Karte sichtbar ist (OpenWeather höchstens alle 10, Tomorrow.io alle 30 Minuten je Kachel). Jede Zoomstufe lädt eigene Kacheln.</string>
+    <string name="weather_radar_desc">Niederschlagskarte um %1$s, Zoomstufe %2$d</string>
+    <string name="weather_radar_zoom_in">Hineinzoomen</string>
+    <string name="weather_radar_zoom_out">Herauszoomen</string>
+    <string name="weather_radar_status">%1$s · abgerufen %2$s Uhr</string>
+    <string name="weather_radar_error_key">Der Anbieter lehnt den Schlüssel ab, oder dein Tarif enthält keine Niederschlagskarten.</string>
+    <string name="weather_radar_error_limit">Abrufgrenze deines Tarifs erreicht. Die Karte versucht es später erneut.</string>
+    <string name="weather_radar_error_network">Keine Verbindung zum Anbieter.</string>
+    <string name="weather_radar_error_server">Der Anbieter hat keine gültige Kachel geliefert.</string>
+    <string name="weather_radar_basemap_credit">Grundkarte: Natural Earth (gemeinfrei)</string>
+    <string name="weather_radar_provider_owm">OpenWeather</string>
+    <string name="weather_radar_provider_tomorrow">Tomorrow.io</string>
+    <string name="weather_radar_off">Aus. Für die Karte brauchst du einen eigenen Schlüssel von OpenWeather oder Tomorrow.io.</string>
+    <string name="weather_radar_no_key">%1$s gewählt, aber kein Schlüssel gespeichert.</string>
+    <string name="weather_radar_on">%1$s, Schlüssel gespeichert.</string>
+    <string name="weather_radar_off_short">Aus</string>
+    <string name="weather_radar_provider">Anbieter</string>
+    <string name="weather_radar_dialog_hint">Die Niederschlagskarte nutzt ausschließlich deinen eigenen Schlüssel. Konto und Schlüssel erstellst du beim Anbieter; Kosten, Abrufgrenzen und Nutzungsbedingungen richten sich nach deinem Tarif.</string>
+    <string name="weather_radar_hint_owm">OpenWeather, Ebene „precipitation_new“ (Weather Maps 1.0). Laut aktueller Dokumentation ab dem Tarif „Developer“; bei kleineren Tarifen ggf. abgelehnt. Daten unter CC BY-SA 4.0, Hinweis „Weather data provided by OpenWeather“ wird angezeigt.</string>
+    <string name="weather_radar_hint_tomorrow">Tomorrow.io, Feld „precipitationIntensity“. Der kostenlose Tarif hat enge Abrufgrenzen (je Kartenbild bis zu 9 Kacheln). Hinweis „Powered by Tomorrow.io“ mit Link wird angezeigt.</string>
+    <string name="weather_radar_key">Eigener API-Schlüssel</string>
+    <string name="weather_radar_key_stored">Gespeichert – leer lassen zum Behalten</string>
+    <string name="weather_radar_privacy">Der Schlüssel wird verschlüsselt auf dem Gerät gespeichert und nicht ins Backup geschrieben. Beim Abruf gehen Schlüssel und die Kachelnummern des Ausschnitts (ungefährer Ort) an den Anbieter.</string>
+    <string name="weather_radar_error_key_missing">Bitte einen Schlüssel eintragen oder „Aus“ wählen.</string>
+    <string name="weather_radar_wind_line">Wind am Ort: %1$s aus %2$s, Böen %3$s</string>
+    <string name="weather_radar_wind_legend">Pfeile: Windrichtung (wohin der Wind weht) und Geschwindigkeit in %1$s, 10 m über Grund, Modellwerte von Open-Meteo</string>
     <string-array name="weather_card_names">
         <item>Regen in der nächsten Stunde</item>
+        <item>Niederschlagskarte</item>
         <item>Zusammenfassung</item>
         <item>Verlauf 48 Stunden</item>
         <item>Tagesvorhersage</item>

@@ -100,6 +100,7 @@ import io.github.tux4us.miriquidilauncher.weather.WeatherRepository
 import io.github.tux4us.miriquidilauncher.weather.WeatherUiState
 import io.github.tux4us.miriquidilauncher.weather.WeatherUnits
 import io.github.tux4us.miriquidilauncher.weather.WeatherViewModel
+import io.github.tux4us.miriquidilauncher.weather.WebMercator
 
 private val CardShape = RoundedCornerShape(20.dp)
 
@@ -192,6 +193,9 @@ fun WeatherScreen(viewModel: WeatherViewModel, active: Boolean, dogsShown: Boole
                     onSelectPlace = viewModel::selectPlace,
                     onDetail = { detail = it },
                     onEditShadow = { editShadow = true },
+                    onRadarLoad = viewModel::loadRadar,
+                    onRadarZoom = viewModel::setRadarZoom,
+                    onRadarWind = viewModel::loadRadarWind,
                 )
             }
         }
@@ -368,6 +372,9 @@ private fun LazyListScope.weatherSections(
     onSelectPlace: (GeoPlace) -> Unit,
     onDetail: (DetailContent) -> Unit,
     onEditShadow: () -> Unit,
+    onRadarLoad: (List<WebMercator.Tile>) -> Unit,
+    onRadarZoom: (Int) -> Unit,
+    onRadarWind: (List<Pair<Double, Double>>) -> Unit,
 ) {
     val now = report.forecast.localNow()
     val hourStart = now.withMinute(0).withSecond(0).withNano(0)
@@ -377,6 +384,8 @@ private fun LazyListScope.weatherSections(
     for (card in state.cards.visible) {
         when (card) {
             WeatherCardKind.RAIN_SOON -> WeatherInsights.rainSoon(report.forecast.minutely, now)?.let { soon -> item { RainSoonCard(soon) } }
+            // Nur mit Anbieter und eigenem Schlüssel; ohne Einrichtung entfällt die Karte.
+            WeatherCardKind.RADAR -> if (state.radar.config.configured) item { RadarCard(report, state.radar, onRadarLoad, onRadarZoom,  onRadarWind) }
             WeatherCardKind.SUMMARY -> if (upcoming.size >= 2) item { SummaryCard(report, hourStart) }
             WeatherCardKind.HOURLY -> if (upcoming.size >= 2) item { MeteogramCard(report, hourStart, onDetail) }
             WeatherCardKind.DAILY -> if (report.forecast.days.isNotEmpty()) item { DailyCard(report, now, onDetail) }

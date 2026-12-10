@@ -2,11 +2,18 @@
 package io.github.tux4us.miriquidilauncher.weather
 
 import android.app.Application
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.tux4us.miriquidilauncher.feed.ServerUrl
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +27,27 @@ enum class WeatherError { NETWORK, LOCATION_UNAVAILABLE, LOCATION_PERMISSION, DA
 
 /** Ergebnis der Eingabe des eigenen Wetterservers. */
 enum class ServerCheck { OK, FORECAST_NOT_HTTPS, FORECAST_INVALID, AIR_NOT_HTTPS, AIR_INVALID, KEY_INVALID, STORE_FAILED }
+
+/** Eine geladene Kachel der Niederschlagskarte. */
+class RadarTileImage(val provider: RadarProvider, val zoom: Int, val x: Int, val y: Int, val bitmap: Bitmap, val fetchedAt: Long)
+
+/** Zustand der Niederschlagskarte; [tiles] nach „Zoom/x/y“. */
+data class RadarUiState(
+    val config: RadarConfig = RadarConfig(),
+    val tiles: Map<String, RadarTileImage> = emptyMap(),
+    val loading: Boolean = false,
+    val error: RadarError? = null,
+    /** Abrufzeit der ältesten angezeigten Kachel (für die Zeitangabe in der Karte). */
+    val fetchedAt: Long = 0L,
+    /** Windpfeile (Open-Meteo) für das Raster [windKey]. */
+    val wind: List<WindPoint> = emptyList(),
+    val windKey: String = "",
+    val windFetchedAt: Long = 0L,
+) {
+    companion object {
+        fun tileKey(zoom: Int, x: Int, y: Int) = "$zoom/$x/$y"
+    }
+}
 
 data class WeatherUiState(
     val place: GeoPlace? = null,
@@ -43,6 +71,7 @@ data class WeatherUiState(
     val notifyPermissionDenied: Boolean = false,
     /** Kurzwerte der Favoriten (Übersicht); leer, solange nicht abgerufen. */
     val snapshots: List<PlaceSnapshot> = emptyList(),
+    val radar: RadarUiState = RadarUiState(),
 ) {
     /** `true`, wenn der angezeigte Bericht nicht aus dem aktuellen Abruf stammt (Fehler beim Aktualisieren). */
     val showsStaleData: Boolean get() = report != null && error != null
@@ -87,6 +116,122 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch { store.cards.collect { c -> _state.update { it.copy(cards = c) } } }
         viewModelScope.launch {
             store.notify.collect { n -> _state.update { it.copy(notify = n) } }
+        }
+        viewModelScope.launch {
+            store.radar.collect { c ->
+                _state.update { s ->
+                    // Anderer Anbieter: Kacheln des bisherigen verwerfen.
+                    val tiles = s.radar.tiles.filterValues { it.provider == c.provider }
+                    s.copy(radar = s.radar.copy(config = c, tiles = tiles, error = if (c.configured) s.radar.error else null))
+                }
+            }
+        }
+    }
+
+    private val radarRepository = RadarRepository()
+    private var radarJob: Job? = null
+
+    /**
+     * Lädt die Kacheln für den sichtbaren Ausschnitt. Kacheln, die jünger als die Wartezeit des Anbieters sind, werden
+     * nicht erneut abgerufen; so bleiben Zoomwechsel und erneutes Öffnen innerhalb der Abrufgrenzen der Tarife.
+     */
+    fun loadRadar(needed: List<WebMercator.Tile>) {
+        val config = _state.value.radar.config
+        val provider = config.provider ?: return
+        if (!config.configured || needed.isEmpty()) return
+        val now = System.currentTimeMillis()
+        val maxAge = provider.refreshMinutes * 60_000L
+        val current = _state.value.radar.tiles
+        val missing = needed.filter { t ->
+            val have = current[RadarUiState.tileKey(t.zoom, t.x, t.y)]
+            have == null || now - have.fetchedAt > maxAge
+        }
+        if (missing.isEmpty() || radarJob?.isActive == true) return
+        radarJob = viewModelScope.launch {
+            _state.update { it.copy(radar = it.radar.copy(loading = true)) }
+            val key = runCatching { store.loadRadarKey() }.getOrNull()
+            if (key.isNullOrEmpty()) {
+                _state.update { it.copy(radar = it.radar.copy(loading = false, error = RadarError.KEY_REJECTED)) }
+                return@launch
+            }
+            // Erster Fehler der parallelen Abrufe (Schlüssel abgelehnt, Limit, Netz).
+            val failure = AtomicReference<RadarError?>(null)
+            val loaded = withContext(Dispatchers.IO) {
+                missing.map { t ->
+                    async {
+                        try {
+                            val bytes = radarRepository.fetchTile(provider.tileUrl(t.zoom, t.x, t.y, key))
+                            val bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: throw RadarException(RadarError.SERVER)
+                            RadarTileImage(provider, t.zoom, t.x, t.y, bitmap, System.currentTimeMillis())
+                        } catch (e: RadarException) {
+                            failure.compareAndSet(null, e.kind)
+                            null
+                        }
+                    }
+                }.awaitAll().filterNotNull()
+            }
+            _state.update { s ->
+                val merged = LinkedHashMap(s.radar.tiles)
+                loaded.forEach { merged[RadarUiState.tileKey(it.zoom, it.x, it.y)] = it }
+                // Zwischenspeicher begrenzen: älteste Kacheln zuerst entfernen.
+                val trimmed = merged.values.sortedByDescending { it.fetchedAt }.take(MAX_RADAR_TILES)
+                    .associateBy { RadarUiState.tileKey(it.zoom, it.x, it.y) }
+                val shown = needed.mapNotNull { trimmed[RadarUiState.tileKey(it.zoom, it.x, it.y)]?.fetchedAt }
+                s.copy(
+                    radar = s.radar.copy(
+                        tiles = trimmed,
+                        loading = false,
+                        error = failure.get(),
+                        fetchedAt = shown.minOrNull() ?: s.radar.fetchedAt,
+                    ),
+                )
+            }
+        }
+    }
+
+    private var windJob: Job? = null
+
+    /** Lädt den Wind für die Rasterpunkte, wenn sich das Raster geändert hat oder die Werte älter als 30 Minuten sind. */
+    fun loadRadarWind(points: List<Pair<Double, Double>>) {
+        if (points.isEmpty() || windJob?.isActive == true) return
+        val key = WindGrid.key(points)
+        val r = _state.value.radar
+        if (key == r.windKey && System.currentTimeMillis() - r.windFetchedAt < WindGrid.REFRESH_MS) return
+        windJob = viewModelScope.launch {
+            try {
+                val wind = repository.fetchWind(points, loadServerOrNull())
+                _state.update { it.copy(radar = it.radar.copy(wind = wind, windKey = key, windFetchedAt = System.currentTimeMillis())) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Pfeile bleiben beim letzten Stand; die Karte selbst ist davon unabhängig.
+            }
+        }
+    }
+
+    fun setRadarZoom(zoom: Int) {
+        val z = RadarZoom.clamp(zoom)
+        _state.update { it.copy(radar = it.radar.copy(config = it.radar.config.copy(zoom = z))) }
+        viewModelScope.launch { store.saveRadarZoom(z) }
+    }
+
+    /** Prüft und speichert Anbieter und Schlüssel. Leerer Schlüssel bei gleichem Anbieter = gespeicherten behalten. */
+    fun saveRadar(provider: RadarProvider?, keyInput: String, onResult: (RadarCheck) -> Unit) {
+        val key = keyInput.trim()
+        val keepStored = provider != null && key.isEmpty() && provider == _state.value.radar.config.provider && _state.value.radar.config.hasKey
+        val check = if (keepStored) RadarCheck.OK else RadarSettingsCheck.check(provider, key)
+        if (check != RadarCheck.OK) {
+            onResult(check)
+            return
+        }
+        viewModelScope.launch {
+            val saved = runCatching { store.saveRadar(provider, key) }.isSuccess
+            if (saved) {
+                radarJob?.cancel()
+                // Neuer Schlüssel: Kacheln neu laden, Fehler zurücksetzen.
+                _state.update { it.copy(radar = it.radar.copy(tiles = if (keepStored) it.radar.tiles else emptyMap(), error = null, loading = false)) }
+            }
+            onResult(if (saved) RadarCheck.OK else RadarCheck.STORE_FAILED)
         }
     }
 
@@ -328,6 +473,7 @@ class WeatherViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private companion object {
+        const val MAX_RADAR_TILES = 36
         const val STALE_AFTER_MS = 15 * 60 * 1000L
         const val SNAPSHOT_STALE_MS = 30 * 60 * 1000L
         const val SEARCH_DEBOUNCE_MS = 400L

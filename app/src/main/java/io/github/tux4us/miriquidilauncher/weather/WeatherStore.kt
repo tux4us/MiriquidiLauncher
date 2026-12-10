@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import io.github.tux4us.miriquidilauncher.feed.SecretBox
@@ -25,6 +26,11 @@ private val Context.weatherDataStore: DataStore<Preferences> by preferencesDataS
     name = "weather",
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
+
+/** Einstellungen der Niederschlagskarte; [hasKey] = ein Schlüssel ist gespeichert (der Schlüssel selbst bleibt im Speicher). */
+data class RadarConfig(val provider: RadarProvider? = null, val hasKey: Boolean = false, val zoom: Int = RadarZoom.DEFAULT) {
+    val configured: Boolean get() = provider != null && hasKey
+}
 
 /** Wetter-Benachrichtigungen: [enabled] = Schalter, [kinds] = gemeldete Ereignisse. */
 data class WeatherNotifySettings(val enabled: Boolean = false, val kinds: Set<AlertKind> = DEFAULT_KINDS) {
@@ -101,6 +107,42 @@ class WeatherStore(context: Context) {
 
     suspend fun saveSentAlerts(keys: List<String>) {
         store.edit { it[NOTIFY_SENT] = keys.joinToString("\n") }
+    }
+
+    /**
+     * Niederschlagskarte: Anbieter und Zoom; der Schlüssel liegt verschlüsselt im Keystore. Alles nur auf dem Gerät,
+     * nicht im Backup (der Schlüssel gehört zum Vertrag des Nutzers mit dem Anbieter).
+     */
+    val radar: Flow<RadarConfig> = safeData.map {
+        RadarConfig(
+            provider = RadarProvider.fromKey(it[RADAR_PROVIDER]),
+            hasKey = it[RADAR_SECRET] != null,
+            zoom = RadarZoom.clamp(it[RADAR_ZOOM] ?: RadarZoom.DEFAULT),
+        )
+    }
+
+    suspend fun loadRadarKey(): String? = withContext(Dispatchers.IO) { safeData.first()[RADAR_SECRET]?.let(box::decrypt) }
+
+    /**
+     * Speichert Anbieter und Schlüssel; `null` als Anbieter schaltet die Karte ab und löscht den Schlüssel.
+     * Ein leerer [key] bei gleichem Anbieter behält den gespeicherten Schlüssel.
+     * @throws java.security.GeneralSecurityException wenn der Keystore nicht verfügbar ist
+     */
+    suspend fun saveRadar(provider: RadarProvider?, key: String) {
+        val secret = if (provider != null && key.isNotEmpty()) withContext(Dispatchers.IO) { box.encrypt(key) } else null
+        store.edit { prefs ->
+            if (provider == null) {
+                prefs.remove(RADAR_PROVIDER); prefs.remove(RADAR_SECRET)
+            } else {
+                if (prefs[RADAR_PROVIDER] != provider.key && secret == null) prefs.remove(RADAR_SECRET)
+                prefs[RADAR_PROVIDER] = provider.key
+                if (secret != null) prefs[RADAR_SECRET] = secret
+            }
+        }
+    }
+
+    suspend fun saveRadarZoom(zoom: Int) {
+        store.edit { it[RADAR_ZOOM] = RadarZoom.clamp(zoom) }
     }
 
     suspend fun saveBackgroundAnimated(enabled: Boolean) {
@@ -203,6 +245,9 @@ class WeatherStore(context: Context) {
         val SERVER_FORECAST = stringPreferencesKey("server_forecast")
         val SERVER_AIR = stringPreferencesKey("server_air")
         val SERVER_SECRET = stringPreferencesKey("server_secret")
+        val RADAR_PROVIDER = stringPreferencesKey("radar_provider")
+        val RADAR_SECRET = stringPreferencesKey("radar_secret")
+        val RADAR_ZOOM = intPreferencesKey("radar_zoom")
         val UNITS = stringPreferencesKey("units")
         val CARD_ORDER = stringPreferencesKey("card_order")
         val CARD_HIDDEN = stringPreferencesKey("card_hidden")

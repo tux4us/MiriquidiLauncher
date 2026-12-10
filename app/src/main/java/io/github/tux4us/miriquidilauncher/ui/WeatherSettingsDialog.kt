@@ -82,6 +82,8 @@ internal fun WeatherSettingsDialog(
 ) {
     val context = LocalContext.current
     var editCards by remember { mutableStateOf(false) }
+    var editRadar by remember { mutableStateOf(false) }
+    if (editRadar) RadarDialog(viewModel, state.radar.config, onDismiss = { editRadar = false })
     if (editCards) {
         WeatherCardsDialog(state.cards, dogsShown, onSave = viewModel::setCards, onDismiss = { editCards = false })
     }
@@ -123,6 +125,12 @@ internal fun WeatherSettingsDialog(
 
                 CommandButton(onClick = { editCards = true }, color = WeatherText) {
                     Text(stringResource(R.string.weather_settings_cards))
+                }
+
+                Heading(stringResource(R.string.weather_radar_title))
+                Note(radarSummary(state.radar.config))
+                CommandButton(onClick = { editRadar = true }, color = WeatherText) {
+                    Text(stringResource(R.string.weather_radar_settings))
                 }
 
                 Heading(stringResource(R.string.weather_settings_notify))
@@ -223,7 +231,7 @@ private fun Note(text: String) {
 
 /** Einzelauswahl als Reihe kleiner Felder; das gewählte ist hell hinterlegt und für Screenreader als gewählt markiert. */
 @Composable
-private fun ChoiceRow(label: String, options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+internal fun ChoiceRow(label: String, options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = WeatherTextMuted)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

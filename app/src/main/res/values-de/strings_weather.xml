@@ -59,7 +59,7 @@
     <string name="weather_sunshine">Sonnenscheindauer heute: %1$s h</string>
     <string name="weather_moon_illumination">Beleuchtung %1$s %%</string>
     <string name="weather_moon_age">Mondalter %1$s Tage</string>
-    <string name="weather_attr_open_meteo">Wetterdaten: Open-Meteo.com (CC BY 4.0)</string>
+    <string name="weather_attr_open_meteo">Weather data by Open-Meteo.com (CC BY 4.0)</string>
     <string name="weather_attr_cams">Luftqualität und Pollen: CAMS (Copernicus Atmosphere Monitoring Service) über Open-Meteo</string>
     <string name="weather_attr_osm">Ortsnamen: © OpenStreetMap contributors (ODbL)</string>
     <string name="weather_privacy_note">Beim Abruf werden Koordinaten bzw. Suchbegriff an Open-Meteo (bzw. deinen eigenen Wetterserver) und Nominatim gesendet; die Karte „Favoriten“ sendet die Koordinaten aller Favoriten, eingeschaltete Benachrichtigungen etwa stündlich die des gewählten Ortes.</string>

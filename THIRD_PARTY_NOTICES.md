@@ -36,6 +36,9 @@ Die Symbole in `app/src/main/res/drawable/` mit der Kopfzeile `SPDX-License-Iden
 | fyyd (Podcast-Suche) | Öffentliche Schnittstelle ohne Schlüssel; es gelten die Bedingungen des Dienstes; abgefragt wird nur auf Wunsch des Nutzers | Podcast-Seite, Verzeichnis-Auswahl |
 | Frankfurter (Wechselkurse, Referenzkurse der EZB) | Frei nutzbar, Quelle EZB | Kursseite, Fußzeile (verlinkt) |
 | Nextcloud Notes und Nextcloud News (eigene Instanz des Nutzers) | Schnittstellen der Nextcloud (Server unter AGPL-3.0); nur mit Zugang des Nutzers, nur HTTPS, kein Code übernommen | Notizen, FeedReader |
+| Natural Earth (Grundkarte der Niederschlagskarte, `res/raw/basemap.bin`, erzeugt mit `tools/basemap/build_basemap.py`) | gemeinfrei (public domain), https://www.naturalearthdata.com/about/terms-of-use/ | Niederschlagskarte („Grundkarte: Natural Earth“) |
+| OpenWeather Weather Maps (optional, nur mit eigenem Schlüssel des Nutzers) | Free/Startup/Developer: CC BY-SA 4.0 und ODbL; Hinweis „Weather data provided by OpenWeather“ Pflicht; Vertrag zwischen Nutzer und OpenWeather | Niederschlagskarte (verlinkt) |
+| Tomorrow.io Map Tiles (optional, nur mit eigenem Schlüssel des Nutzers) | Bedingungen von Tomorrow.io; Hinweis „Powered by Tomorrow.io“ mit Link Pflicht; Vertrag zwischen Nutzer und Tomorrow.io | Niederschlagskarte (verlinkt) |
 | Eigener Wetterserver (optional) | Vom Nutzer eingetragener Open-Meteo-kompatibler Server; Bedingungen des jeweiligen Betreibers | Wetterseite, Fußzeile |
 
 Bei einer Monetarisierung (Werbung, Abo, Bezahlversion) ist für Open-Meteo ein kostenpflichtiges Abonnement nötig.

@@ -28,6 +28,8 @@ DATEN / DATA
 - Wechselkurse: Frankfurter (Referenzkurse der Europäischen Zentralbank), https://frankfurter.dev/
 - Notizen und Feeds (optional): Nextcloud Notes bzw. Nextcloud News auf der eigenen Instanz des Nutzers, nur über HTTPS
 - Wetter (optional): vom Nutzer eingetragener Open-Meteo-kompatibler Server
+- Grundkarte der Niederschlagskarte: Natural Earth, gemeinfrei / public domain, https://www.naturalearthdata.com/
+- Niederschlagskarte (optional, eigener Schlüssel): OpenWeather (CC BY-SA 4.0, "Weather data provided by OpenWeather", https://openweathermap.org/) oder Tomorrow.io ("Powered by Tomorrow.io", https://www.tomorrow.io/)
 
 Der Launcher wird ohne jede Gewährleistung bereitgestellt. / The launcher is provided without any warranty.
 
