@@ -28,12 +28,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -46,7 +43,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
@@ -70,7 +66,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -124,9 +119,6 @@ private val ChatOwnLabel = Color(0xFF7FD3FA)
 private val ChatOwnShape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomEnd = 4.dp, bottomStart = 16.dp)
 private val ChatOtherShape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomEnd = 16.dp, bottomStart = 4.dp)
 
-/** Platz rechts neben dem Eingabefeld bei geöffneter Tastatur (dann ist die Navigation des Launchers verdeckt oder knapp darüber). */
-private val ChatHomeButtonClearance = 72.dp
-
 private sealed interface ChatDialog {
     data object Login : ChatDialog
     data object Account : ChatDialog
@@ -175,7 +167,7 @@ fun ChatScreen(viewModel: ChatViewModel, active: Boolean, modifier: Modifier = M
                     else -> ChatView(state, room, viewModel)
                 }
             }
-            if (room == null) Spacer(Modifier.height(ScopeBottomClearance))
+            if (room == null) Spacer(Modifier.height(scopeBottomClearance))
         }
     }
 
@@ -434,13 +426,13 @@ private fun Composer(state: ChatUiState, room: ChatRoom, viewModel: ChatViewMode
             if (ChatLogic.clean(draft).length <= io.github.tux4us.miriquidilauncher.chat.ChatApi.MAX_MESSAGE_CHARS) draft = ""
         }
     }
-    // Ohne Tastatur liegt die Navigation des Launchers (Home-Taste, Nachbar-Scopes) unten rechts; das Eingabefeld rückt darüber.
-    val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
-    val endClearance = if (keyboardOpen) ChatHomeButtonClearance else 0.dp
-    Column(Modifier.fillMaxWidth().imePadding()) {
+    // Ohne Tastatur liegt die Navigation des Launchers (Home-Taste, Nachbar-Scopes) unten rechts; das Eingabefeld rückt
+    // darüber (`scopeBottomClearance`). Bei geöffneter Tastatur ist die Navigation ausgeblendet und die Scope-Seite
+    // endet über der Tastatur (`ScopePage`).
+    Column(Modifier.fillMaxWidth()) {
         state.replyTo?.let { reply ->
             Row(
-                Modifier.fillMaxWidth().padding(top = 6.dp, end = endClearance).glass(RoundedCornerShape(12.dp)).padding(start = 12.dp, end = 4.dp),
+                Modifier.fillMaxWidth().padding(top = 6.dp).glass(RoundedCornerShape(12.dp)).padding(start = 12.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
@@ -456,7 +448,7 @@ private fun Composer(state: ChatUiState, room: ChatRoom, viewModel: ChatViewMode
             }
         }
         Row(
-            Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp, end = endClearance),
+            Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 8.dp),
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -489,7 +481,7 @@ private fun Composer(state: ChatUiState, room: ChatRoom, viewModel: ChatViewMode
                 Icon(painterResource(R.drawable.ic_send), stringResource(R.string.chat_send), tint = WeatherText)
             }
         }
-        if (!keyboardOpen) Spacer(Modifier.height(ScopeBottomClearance))
+        Spacer(Modifier.height(scopeBottomClearance))
     }
 }
 

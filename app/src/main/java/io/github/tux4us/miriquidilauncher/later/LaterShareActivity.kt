@@ -2,11 +2,14 @@
 package io.github.tux4us.miriquidilauncher.later
 
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
@@ -37,6 +40,12 @@ class LaterShareActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Wie die Hauptansicht Edge-to-Edge: Das Blatt erhält Systemleisten und Tastatur auf allen Android-Versionen
+        // als Insets und rückt mit `systemBarsPadding`/`imePadding` darüber (ab Android 15 ist das ohnehin erzwungen).
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+        )
         val store = LaterStore(this)
         lifecycleScope.launch {
             val draft = withContext(Dispatchers.IO) { runCatching { read(intent) }.getOrNull() }

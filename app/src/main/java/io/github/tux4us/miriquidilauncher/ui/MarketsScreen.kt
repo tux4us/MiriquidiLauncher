@@ -106,7 +106,7 @@ fun MarketsScreen(viewModel: MarketsViewModel, active: Boolean, modifier: Modifi
     ScopePage(title = stringResource(R.string.scope_markets), modifier = modifier) {
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(bottom = ScopeBottomClearance),
+            contentPadding = PaddingValues(bottom = scopeBottomClearance),
             modifier = Modifier.fillMaxWidth(),
         ) {
             item { StatusRow(state, locale, onRefresh = viewModel::refresh) }

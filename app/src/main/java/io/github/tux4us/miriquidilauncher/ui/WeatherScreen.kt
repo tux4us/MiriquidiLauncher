@@ -17,8 +17,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -154,9 +157,11 @@ fun WeatherScreen(viewModel: WeatherViewModel, active: Boolean, dogsShown: Boole
     CompositionLocalProvider(LocalContentColor provides WeatherText) {
     Box(modifier.fillMaxSize()) {
     if (sky && skyReport != null) WeatherBackground(skyReport.forecast.current, skyReport.place.latitude, active)
+    // Die Liste endet über der Tastatur (`imePadding`), damit das Suchfeld beim Tippen sichtbar bleibt; die übrigen
+    // Leisten kommen als Innenabstand hinzu. Die Tastatur ist dort ausgenommen, sonst zählte sie doppelt.
     LazyColumn(
-        modifier = Modifier.fillMaxSize().then(if (sky) Modifier else Modifier.background(WeatherPageScrim)),
-        contentPadding = WindowInsets.safeDrawing.asPaddingValues(),
+        modifier = Modifier.fillMaxSize().then(if (sky) Modifier else Modifier.background(WeatherPageScrim)).imePadding(),
+        contentPadding = WindowInsets.safeDrawing.exclude(WindowInsets.ime).asPaddingValues(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { Spacer(Modifier.size(4.dp)) }
@@ -190,7 +195,8 @@ fun WeatherScreen(viewModel: WeatherViewModel, active: Boolean, dogsShown: Boole
                 )
             }
         }
-        item { Spacer(Modifier.size(8.dp)) }
+        // Platz für die schwebende Home-/Nachbar-Leiste unten rechts, damit die letzte Karte erreichbar bleibt.
+        item { Spacer(Modifier.height(scopeBottomClearance)) }
     }
     }
     }

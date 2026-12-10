@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
@@ -477,7 +476,8 @@ fun SettingsScreen(
                     LicensesSection()
                 }
             }
-            item { Spacer(Modifier.size(8.dp)) }
+            // Platz für die schwebende Home-/Nachbar-Leiste unten rechts, damit die letzte Karte erreichbar bleibt.
+            item { Spacer(Modifier.size(ScopeBottomClearance)) }
         }
     }
 }

@@ -137,7 +137,7 @@ fun FilesScreen(viewModel: FilesViewModel, active: Boolean, modifier: Modifier =
                     else -> Browser(state, viewModel, context, onDialog = { dialog = it })
                 }
             }
-            Spacer(Modifier.height(ScopeBottomClearance))
+            Spacer(Modifier.height(scopeBottomClearance))
         }
     }
 

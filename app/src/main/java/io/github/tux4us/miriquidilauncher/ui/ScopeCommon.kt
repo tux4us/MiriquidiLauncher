@@ -11,9 +11,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -21,7 +24,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenu
@@ -39,10 +41,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.tux4us.miriquidilauncher.R
 import io.github.tux4us.miriquidilauncher.data.AppEntry
@@ -55,8 +59,26 @@ internal val ScopePageScrim = Color(0x66000000)
 internal val ScopeBottomClearance = 88.dp
 
 /**
+ * `true`, solange die Bildschirmtastatur Platz am unteren Rand belegt. Die App zeichnet Edge-to-Edge; die Tastatur
+ * verkleinert das Fenster daher nicht, sondern kommt als Inset an (`WindowInsets.ime`).
+ */
+@Composable
+internal fun keyboardShown(): Boolean = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+
+/**
+ * Abstand für die schwebende Home-/Nachbar-Leiste unten rechts. Bei geöffneter Tastatur ist die Leiste ausgeblendet
+ * (siehe `LauncherScreen`); der Abstand entfällt dann, damit über der Tastatur kein leerer Streifen bleibt.
+ */
+internal val scopeBottomClearance: Dp
+    @Composable get() = if (keyboardShown()) 0.dp else ScopeBottomClearance
+
+/**
  * Gemeinsames Gerüst der Scope-Seiten mit Titel; der Inhalt füllt den Rest. Schrift ist weiß wie auf den
  * übrigen Scope-Seiten.
+ *
+ * Der Inhalt endet über der Navigationsleiste und, bei geöffneter Tastatur, über der Tastatur (`imePadding`). Ein
+ * fokussiertes Eingabefeld in einer scrollbaren Liste wird beim Öffnen der Tastatur dadurch automatisch in den
+ * sichtbaren Bereich geschoben.
  */
 @Composable
 internal fun ScopePage(
@@ -70,6 +92,7 @@ internal fun ScopePage(
                 .fillMaxSize()
                 .background(ScopePageScrim)
                 .systemBarsPadding()
+                .imePadding()
                 .padding(horizontal = 16.dp),
         ) {
             Text(

@@ -607,8 +607,10 @@ fun LauncherScreen(
             }
         }
 
-        // Jede Scope-Seite hat einen Home-Button, der zurück zur Startseite wischt.
-        if (sidePagerState.currentPage != homePage) {
+        // Jede Scope-Seite hat einen Home-Button, der zurück zur Startseite wischt. Bei geöffneter Tastatur ist die
+        // Leiste ausgeblendet: Sie würde sonst je nach Gerät hinter der Tastatur liegen oder Eingabefelder verdecken.
+        // Zurück schließt zuerst die Tastatur, danach erscheint die Leiste wieder.
+        if (sidePagerState.currentPage != homePage && !keyboardShown()) {
             // Nachbar-Scopes in der Reihenfolge der sichtbaren Seiten.
             val page = sidePagerState.currentPage
             val leftTarget = pages.idAt(page - 1)?.let { Scope.valueOf(it) }

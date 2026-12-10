@@ -160,7 +160,7 @@ fun PodcastsScreen(viewModel: PodcastsViewModel, active: Boolean, modifier: Modi
             if (state.player.episode != null) {
                 PlayerBar(state, viewModel)
             }
-            Spacer(Modifier.height(ScopeBottomClearance))
+            Spacer(Modifier.height(scopeBottomClearance))
         }
     }
 }

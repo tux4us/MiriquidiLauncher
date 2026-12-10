@@ -23,10 +23,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -145,7 +145,7 @@ fun MusicScreen(viewModel: MusicViewModel, active: Boolean, modifier: Modifier =
                     }
                 }
                 MiniPlayer(state, viewModel)
-                Spacer(Modifier.height(ScopeBottomClearance))
+                Spacer(Modifier.height(scopeBottomClearance))
             }
         }
     }
@@ -660,7 +660,8 @@ private fun PlaylistPickerDialog(tracks: List<Track>, state: MusicUiState, viewM
         textContentColor = WeatherText,
         title = { Text(stringResource(R.string.music_choose_list)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            // Scrollbar: Bei vielen Listen und geöffneter Tastatur bleibt das Feld für die neue Liste erreichbar.
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 state.data.playlists.forEach { list ->
                     Text(
                         list.name,
@@ -709,7 +710,7 @@ private fun AddStationDialog(viewModel: MusicViewModel, dismiss: () -> Unit) {
         textContentColor = WeatherText,
         title = { Text(stringResource(R.string.music_radio_add)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(MusicLogic.MAX_NAME) },

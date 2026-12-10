@@ -119,7 +119,7 @@ fun ConverterScreen(viewModel: ConverterViewModel, modifier: Modifier = Modifier
                         onChange = { viewModel.edit(unit.id, it) },
                     )
                 }
-                item(key = "end") { Spacer(Modifier.height(ScopeBottomClearance)) }
+                item(key = "end") { Spacer(Modifier.height(scopeBottomClearance)) }
             }
         }
     }

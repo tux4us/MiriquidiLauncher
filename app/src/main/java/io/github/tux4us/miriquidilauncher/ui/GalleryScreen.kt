@@ -35,7 +35,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -145,7 +144,7 @@ fun GalleryScreen(viewModel: GalleryViewModel, active: Boolean, modifier: Modifi
                     true -> GalleryContent(state, viewModel, context) { dialog = it }
                 }
             }
-            Spacer(Modifier.height(ScopeBottomClearance))
+            Spacer(Modifier.height(scopeBottomClearance))
         }
     }
 

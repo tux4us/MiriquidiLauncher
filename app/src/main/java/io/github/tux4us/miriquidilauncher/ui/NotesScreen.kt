@@ -29,7 +29,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -138,7 +137,7 @@ fun NotesScreen(viewModel: NotesViewModel, active: Boolean, modifier: Modifier =
                     else -> NotesList(state, viewModel) { dialog = it }
                 }
             }
-            Spacer(Modifier.height(ScopeBottomClearance))
+            Spacer(Modifier.height(scopeBottomClearance))
         }
     }
 
