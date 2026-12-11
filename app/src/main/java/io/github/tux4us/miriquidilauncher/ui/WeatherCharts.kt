@@ -10,10 +10,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.input.pointer.pointerInput
 import io.github.tux4us.miriquidilauncher.weather.HourPoint
 import io.github.tux4us.miriquidilauncher.weather.WeatherMath
 import io.github.tux4us.miriquidilauncher.weather.WeatherUnits
+import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import androidx.compose.ui.Modifier
@@ -212,6 +215,7 @@ fun Meteogram(
     description: String,
     onHourTap: (HourPoint) -> Unit,
     modifier: Modifier = Modifier,
+    highlight: LocalDateTime? = null,
 ) {
     if (hours.size < 2) return
     val measurer = rememberTextMeasurer()
@@ -221,7 +225,14 @@ fun Meteogram(
     val emojiStyle = TextStyle(fontSize = 15.sp)
     val dayFormat = DateTimeFormatter.ofPattern("EEE d.M.", Locale.getDefault())
     val days = hours.map(isDay)
-    Box(modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+    val scroll = rememberScrollState()
+    val columnPx = with(LocalDensity.current) { MeteogramColumn.toPx() }
+    LaunchedEffect(highlight, hours) {
+        // Hervorgehobene Stunde sichtbar machen: drei Stunden Vorlauf links davon.
+        val hi = hours.indexOfFirst { it.time == highlight }
+        if (hi >= 0) scroll.scrollTo(((hi - 3).coerceAtLeast(0) * columnPx).toInt())
+    }
+    Box(modifier.fillMaxWidth().horizontalScroll(scroll)) {
         Canvas(
             modifier = Modifier
                 .width(MeteogramColumn * hours.size)
@@ -262,6 +273,17 @@ fun Meteogram(
                     if (i > 0) drawLine(Color(0x66FFFFFF), Offset(col * i, dayTop), Offset(col * i, size.height), 1.dp.toPx())
                     drawText(measurer.measure(h.time.format(dayFormat), dayStyle), topLeft = Offset(col * i + 3.dp.toPx(), dayTop))
                 }
+            }
+            // Hervorgehobene Stunde (Stundenseite): heller Rahmen über die ganze Höhe
+            val hi = hours.indexOfFirst { it.time == highlight }
+            if (hi >= 0) {
+                drawRect(Color(0x26FFFFFF), topLeft = Offset(col * hi, emojiTop), size = Size(col, hourTop + 14.dp.toPx() - emojiTop))
+                drawRect(
+                    Color.White,
+                    topLeft = Offset(col * hi, emojiTop),
+                    size = Size(col, hourTop + 14.dp.toPx() - emojiTop),
+                    style = Stroke(width = 1.5.dp.toPx()),
+                )
             }
             // Wettersymbol alle zwei Stunden
             hours.forEachIndexed { i, h ->

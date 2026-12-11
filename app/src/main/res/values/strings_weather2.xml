@@ -103,6 +103,38 @@
     <string name="weather_radar_error_key_missing">Please enter a key or choose \"Off\".</string>
     <string name="weather_radar_wind_line">Wind at the place: %1$s from %2$s, gusts %3$s</string>
     <string name="weather_radar_wind_legend">Arrows: wind direction (where the wind blows to) and speed in %1$s, 10 m above ground, model values from Open-Meteo</string>
+    <string name="weather_page_hour_title">%1$s, %2$s</string>
+    <string name="weather_page_back" formatted="false">Back to the weather overview</string>
+    <string name="weather_page_prev_day">Previous day: %1$s</string>
+    <string name="weather_page_next_day">Next day: %1$s</string>
+    <string name="weather_page_prev_hour">Previous hour: %1$s</string>
+    <string name="weather_page_next_hour">Next hour: %1$s</string>
+    <string name="weather_page_missing" formatted="false">There is no forecast data for this time any more.</string>
+    <string name="weather_page_uncertain">Day %1$d of the forecast: much less certain than the first 7 days.</string>
+    <string name="weather_page_day_hours_info" formatted="false">Hourly values of this day. Swipe sideways for more hours, tap an hour to open its detail page.</string>
+    <string name="weather_page_wind" formatted="false">Wind</string>
+    <string name="weather_page_wind_chart">Wind speed in %1$s</string>
+    <string name="weather_page_gust_peak">Strongest gust %1$s at %2$s</string>
+    <string name="weather_page_humidity_title" formatted="false">Humidity and cloud cover</string>
+    <string name="weather_page_humidity_chart" formatted="false">Relative humidity in %</string>
+    <string name="weather_page_cloud_chart" formatted="false">Cloud cover in %</string>
+    <string name="weather_page_uv_title" formatted="false">UV index per hour</string>
+    <string name="weather_page_all_values" formatted="false">All values</string>
+    <string name="weather_page_hour_values" formatted="false">Values of this hour</string>
+    <string name="weather_page_context" formatted="false">Trend around this hour</string>
+    <string name="weather_page_thunder">Thunderstorms: %1$s</string>
+    <string name="weather_page_probability" formatted="false">Chance of rain</string>
+    <string name="weather_page_beaufort" formatted="false">Beaufort</string>
+    <string name="weather_page_dewpoint" formatted="false">Dew point</string>
+    <string name="weather_page_cloud" formatted="false">Cloud cover</string>
+    <string name="weather_page_visibility" formatted="false">Visibility</string>
+    <string name="weather_page_cape" formatted="false">CAPE</string>
+    <string name="weather_page_soil" formatted="false">Ground</string>
+    <string name="weather_page_snowfall" formatted="false">Fresh snow</string>
+    <string name="weather_page_snow_depth" formatted="false">Snow depth</string>
+    <string name="weather_page_freezing" formatted="false">Freezing level</string>
+    <string name="weather_page_compass_desc">Wind rose: wind from %1$s</string>
+    <string name="weather_page_wind_from">from %1$s (%2$d°)</string>
     <string-array name="weather_card_names">
         <item>Rain in the next hour</item>
         <item>Precipitation map</item>

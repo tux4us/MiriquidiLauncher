@@ -2,6 +2,7 @@
 package io.github.tux4us.miriquidilauncher.ui
 
 import android.Manifest
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
@@ -92,6 +93,7 @@ import io.github.tux4us.miriquidilauncher.weather.PollenType
 import io.github.tux4us.miriquidilauncher.weather.ThunderLevel
 import io.github.tux4us.miriquidilauncher.weather.Thunderstorm
 import io.github.tux4us.miriquidilauncher.weather.WeatherCard as WeatherCardKind
+import io.github.tux4us.miriquidilauncher.weather.WeatherDetailPage
 import io.github.tux4us.miriquidilauncher.weather.WeatherError
 import io.github.tux4us.miriquidilauncher.weather.WeatherInsights
 import io.github.tux4us.miriquidilauncher.weather.WeatherMath
@@ -130,6 +132,22 @@ fun WeatherScreen(viewModel: WeatherViewModel, active: Boolean, dogsShown: Boole
     }
     val requestLocation = { locationLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
     var detail by remember { mutableStateOf<DetailContent?>(null) }
+    // Geöffnete Detailseiten (Tag/Stunde) als Stapel, kodiert für rememberSaveable; die oberste wird angezeigt.
+    var pageStack by rememberSaveable { mutableStateOf("") }
+    val pages = pageStack.split('|').filter { it.isNotEmpty() }.mapNotNull(WeatherDetailPage::decode)
+    fun setPages(list: List<WeatherDetailPage>) {
+        pageStack = list.joinToString("|") { it.encode() }
+    }
+    BackHandler(enabled = active && pages.isNotEmpty()) { setPages(pages.dropLast(1)) }
+    // Ortswechsel: Detailseiten gehören zum bisherigen Ort und werden geschlossen.
+    val placeKey = state.place?.key
+    var pagesPlace by rememberSaveable { mutableStateOf(placeKey) }
+    LaunchedEffect(placeKey) {
+        if (placeKey != pagesPlace) {
+            pagesPlace = placeKey
+            pageStack = ""
+        }
+    }
     var editShadow by remember { mutableStateOf(false) }
     var editServer by remember { mutableStateOf(false) }
     var editSettings by remember { mutableStateOf(false) }
@@ -192,6 +210,7 @@ fun WeatherScreen(viewModel: WeatherViewModel, active: Boolean, dogsShown: Boole
                     report, state, dogsShown,
                     onSelectPlace = viewModel::selectPlace,
                     onDetail = { detail = it },
+                    onOpenPage = { setPages(pages + it) },
                     onEditShadow = { editShadow = true },
                     onRadarLoad = viewModel::loadRadar,
                     onRadarZoom = viewModel::setRadarZoom,
@@ -201,6 +220,17 @@ fun WeatherScreen(viewModel: WeatherViewModel, active: Boolean, dogsShown: Boole
         }
         // Platz für die schwebende Home-/Nachbar-Leiste unten rechts, damit die letzte Karte erreichbar bleibt.
         item { Spacer(Modifier.height(scopeBottomClearance)) }
+    }
+    val pageReport = state.report
+    val top = pages.lastOrNull()
+    if (top != null && pageReport != null) {
+        WeatherDetailScreen(
+            page = top,
+            report = pageReport,
+            onBack = { setPages(pages.dropLast(1)) },
+            onNavigate = { setPages(pages.dropLast(1) + it) },
+            onOpen = { setPages(pages + it) },
+        )
     }
     }
     }
@@ -371,6 +401,7 @@ private fun LazyListScope.weatherSections(
     dogsShown: Boolean,
     onSelectPlace: (GeoPlace) -> Unit,
     onDetail: (DetailContent) -> Unit,
+    onOpenPage: (WeatherDetailPage) -> Unit,
     onEditShadow: () -> Unit,
     onRadarLoad: (List<WebMercator.Tile>) -> Unit,
     onRadarZoom: (Int) -> Unit,
@@ -387,8 +418,8 @@ private fun LazyListScope.weatherSections(
             // Nur mit Anbieter und eigenem Schlüssel; ohne Einrichtung entfällt die Karte.
             WeatherCardKind.RADAR -> if (state.radar.config.configured) item { RadarCard(report, state.radar, onRadarLoad, onRadarZoom,  onRadarWind) }
             WeatherCardKind.SUMMARY -> if (upcoming.size >= 2) item { SummaryCard(report, hourStart) }
-            WeatherCardKind.HOURLY -> if (upcoming.size >= 2) item { MeteogramCard(report, hourStart, onDetail) }
-            WeatherCardKind.DAILY -> if (report.forecast.days.isNotEmpty()) item { DailyCard(report, now, onDetail) }
+            WeatherCardKind.HOURLY -> if (upcoming.size >= 2) item { MeteogramCard(report, hourStart, onOpenPage) }
+            WeatherCardKind.DAILY -> if (report.forecast.days.isNotEmpty()) item { DailyCard(report, now, onOpenPage) }
             WeatherCardKind.FAVORITES -> if (state.favorites.isNotEmpty()) item { FavoritesCard(state.favorites, state.snapshots, state.place, onSelectPlace) }
             WeatherCardKind.WIND -> if (upcoming.size >= 2) item { WindCard(upcoming) }
             WeatherCardKind.THUNDER -> item { ThunderCard(report.forecast.hours, now) }
@@ -466,7 +497,7 @@ internal fun SectionCard(title: String?, modifier: Modifier = Modifier, info: St
 
 /** Kennzahl im Raster der Karte „Aktuell“: Beschriftung klein, Wert darunter. */
 @Composable
-private fun Metric(label: String, value: String, modifier: Modifier = Modifier) {
+internal fun Metric(label: String, value: String, modifier: Modifier = Modifier) {
     Column(modifier.semantics(mergeDescendants = true) {}) {
         Text(label, style = MaterialTheme.typography.labelSmall, color = WeatherTextMuted, maxLines = 1)
         Text(value, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -562,8 +593,7 @@ private fun coordinates(place: GeoPlace): String {
 // region Verlauf und Tage ----------------------------------------------------------------------------
 
 @Composable
-private fun MeteogramCard(report: WeatherReport, hourStart: LocalDateTime, onDetail: (DetailContent) -> Unit) {
-    val context = LocalContext.current
+private fun MeteogramCard(report: WeatherReport, hourStart: LocalDateTime, onOpenPage: (WeatherDetailPage) -> Unit) {
     val units = LocalWeatherUnits.current
     val days = report.forecast.days
     val hours = remember(report, hourStart) { report.forecast.hours.filter { !it.time.isBefore(hourStart) }.take(48) }
@@ -578,7 +608,7 @@ private fun MeteogramCard(report: WeatherReport, hourStart: LocalDateTime, onDet
                 units.tempShort(hours.minOf { it.temperature }), units.tempShort(hours.maxOf { it.temperature }),
                 units.precipText(hours.sumOf { it.precipitation }),
             ),
-            onHourTap = { h -> onDetail(hourDetail(context, h, units, isDay(h))) },
+            onHourTap = { h -> onOpenPage(WeatherDetailPage.Hour(h.time)) },
         )
         Text(
             stringResource(R.string.weather_meteogram_legend, units.precipText(meteogramPrecipScale(hours))),
@@ -589,8 +619,7 @@ private fun MeteogramCard(report: WeatherReport, hourStart: LocalDateTime, onDet
 }
 
 @Composable
-private fun DailyCard(report: WeatherReport, now: LocalDateTime, onDetail: (DetailContent) -> Unit) {
-    val context = LocalContext.current
+private fun DailyCard(report: WeatherReport, now: LocalDateTime, onOpenPage: (WeatherDetailPage) -> Unit) {
     val units = LocalWeatherUnits.current
     val codes = stringArrayResource(R.array.weather_codes)
     val format = remember { DateTimeFormatter.ofPattern("EEE d.M.", Locale.getDefault()) }
@@ -601,7 +630,6 @@ private fun DailyCard(report: WeatherReport, now: LocalDateTime, onDetail: (Deta
     // Spannweite aller gezeigten Tage für die Temperaturbalken.
     val low = shown.minOfOrNull { it.temperatureMin } ?: 0.0
     val high = shown.maxOfOrNull { it.temperatureMax } ?: 0.0
-    val isDay = remember(report) { { h: HourPoint -> WeatherInsights.isDaylight(h, report.forecast.days) } }
     SectionCard(stringResource(R.string.weather_daily_title), info = stringResource(R.string.weather_daily_info)) {
         shown.forEachIndexed { index, day ->
             if (index == WeatherRepository.RELIABLE_DAYS) {
@@ -623,14 +651,7 @@ private fun DailyCard(report: WeatherReport, now: LocalDateTime, onDetail: (Deta
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .clickable {
-                        onDetail(
-                            dayDetail(context, day, label, report.forecast.hours, units).copy(
-                                hours = WeatherInsights.hoursOf(report.forecast.hours, day.date),
-                                isDay = isDay,
-                            ),
-                        )
-                    }
+                    .clickable { onOpenPage(WeatherDetailPage.Day(day.date)) }
                     .semantics(mergeDescendants = true) {
                         contentDescription = "$label, $description, ${units.tempShort(day.temperatureMin)} – ${units.tempShort(day.temperatureMax)}, $precip"
                     }

@@ -103,6 +103,38 @@
     <string name="weather_radar_error_key_missing">Bitte einen Schlüssel eintragen oder „Aus“ wählen.</string>
     <string name="weather_radar_wind_line">Wind am Ort: %1$s aus %2$s, Böen %3$s</string>
     <string name="weather_radar_wind_legend">Pfeile: Windrichtung (wohin der Wind weht) und Geschwindigkeit in %1$s, 10 m über Grund, Modellwerte von Open-Meteo</string>
+    <string name="weather_page_hour_title">%1$s, %2$s Uhr</string>
+    <string name="weather_page_back" formatted="false">Zurück zur Wetterübersicht</string>
+    <string name="weather_page_prev_day">Vorheriger Tag: %1$s</string>
+    <string name="weather_page_next_day">Nächster Tag: %1$s</string>
+    <string name="weather_page_prev_hour">Vorherige Stunde: %1$s</string>
+    <string name="weather_page_next_hour">Nächste Stunde: %1$s</string>
+    <string name="weather_page_missing" formatted="false">Für diesen Zeitpunkt liegen keine Vorhersagedaten mehr vor.</string>
+    <string name="weather_page_uncertain">Tag %1$d der Vorhersage: deutlich unsicherer als die ersten 7 Tage.</string>
+    <string name="weather_page_day_hours_info" formatted="false">Stundenwerte dieses Tages. Waagrecht wischen für weitere Stunden, auf eine Stunde tippen öffnet ihre Detailseite.</string>
+    <string name="weather_page_wind" formatted="false">Wind</string>
+    <string name="weather_page_wind_chart">Windgeschwindigkeit in %1$s</string>
+    <string name="weather_page_gust_peak">Stärkste Böe %1$s um %2$s Uhr</string>
+    <string name="weather_page_humidity_title" formatted="false">Luftfeuchte und Bewölkung</string>
+    <string name="weather_page_humidity_chart" formatted="false">Relative Luftfeuchte in %</string>
+    <string name="weather_page_cloud_chart" formatted="false">Bewölkung in %</string>
+    <string name="weather_page_uv_title" formatted="false">UV-Index je Stunde</string>
+    <string name="weather_page_all_values" formatted="false">Alle Werte</string>
+    <string name="weather_page_hour_values" formatted="false">Werte dieser Stunde</string>
+    <string name="weather_page_context" formatted="false">Verlauf um diese Stunde</string>
+    <string name="weather_page_thunder">Gewitter: %1$s</string>
+    <string name="weather_page_probability" formatted="false">Regenrisiko</string>
+    <string name="weather_page_beaufort" formatted="false">Beaufort</string>
+    <string name="weather_page_dewpoint" formatted="false">Taupunkt</string>
+    <string name="weather_page_cloud" formatted="false">Bewölkung</string>
+    <string name="weather_page_visibility" formatted="false">Sicht</string>
+    <string name="weather_page_cape" formatted="false">CAPE</string>
+    <string name="weather_page_soil" formatted="false">Boden</string>
+    <string name="weather_page_snowfall" formatted="false">Neuschnee</string>
+    <string name="weather_page_snow_depth" formatted="false">Schneehöhe</string>
+    <string name="weather_page_freezing" formatted="false">Nullgradgrenze</string>
+    <string name="weather_page_compass_desc">Windrose: Wind aus %1$s</string>
+    <string name="weather_page_wind_from">aus %1$s (%2$d°)</string>
     <string-array name="weather_card_names">
         <item>Regen in der nächsten Stunde</item>
         <item>Niederschlagskarte</item>
