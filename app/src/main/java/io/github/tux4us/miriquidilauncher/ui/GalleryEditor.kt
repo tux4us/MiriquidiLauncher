@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -171,9 +170,9 @@ internal fun GalleryEditor(
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnClickOutside = false),
     ) {
         FitDialogWindow()
-        val (measureWindow, overshoot) = rememberDialogOvershoot()
+        val (measureWindow, safe) = rememberDialogSafePadding()
         Box(Modifier.fillMaxSize().then(measureWindow).background(EditorBackground)) {
-            Column(Modifier.fillMaxSize().safeDrawingPadding().padding(bottom = overshoot)) {
+            Column(Modifier.fillMaxSize().padding(safe)) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     EditorTextButton(stringResource(R.string.gallery_ed_cancel), enabled = !saving, onClick = onCancel)
                     Spacer(Modifier.weight(1f))

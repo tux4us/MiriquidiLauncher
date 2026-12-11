@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.tux4us.miriquidilauncher.ui
 
+import androidx.compose.foundation.layout.absolutePadding
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
 import android.content.Context
 import android.graphics.Bitmap
 import android.text.format.Formatter
@@ -21,11 +24,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
@@ -120,7 +118,8 @@ internal fun GalleryViewer(state: GalleryUiState, viewModel: GalleryViewModel, c
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         FitDialogWindow()
-        val (measureWindow, overshoot) = rememberDialogOvershoot()
+        val (measureWindow, safe) = rememberDialogSafePadding()
+        val layoutDirection = LocalLayoutDirection.current
         Box(Modifier.fillMaxSize().then(measureWindow).background(Color.Black)) {
             HorizontalPager(
                 state = pagerState,
@@ -131,7 +130,7 @@ internal fun GalleryViewer(state: GalleryUiState, viewModel: GalleryViewModel, c
                 val item = state.visible.getOrNull(page)
                 if (item != null) {
                     if (item.isVideo) {
-                        VideoPage(item, current = page == pagerState.currentPage)
+                        VideoPage(item, current = page == pagerState.currentPage, bottomInset = safe.calculateBottomPadding())
                     } else {
                         ImagePage(item, onZoomed = { if (page == pagerState.currentPage) zoomed = it }, onTap = { chrome = !chrome })
                     }
@@ -140,7 +139,10 @@ internal fun GalleryViewer(state: GalleryUiState, viewModel: GalleryViewModel, c
 
             if (showChrome) {
                 Row(
-                    Modifier.align(Alignment.TopCenter).fillMaxWidth().background(ViewerScrim).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)).padding(horizontal = 8.dp),
+                    Modifier.align(Alignment.TopCenter).fillMaxWidth().background(ViewerScrim)
+                        .padding(top = safe.calculateTopPadding())
+                        .absolutePadding(left = safe.calculateLeftPadding(layoutDirection), right = safe.calculateRightPadding(layoutDirection))
+                        .padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     ViewerButton(stringResource(R.string.gallery_viewer_close)) { viewModel.closeViewer() }
@@ -150,7 +152,10 @@ internal fun GalleryViewer(state: GalleryUiState, viewModel: GalleryViewModel, c
                     }
                 }
                 Row(
-                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(ViewerScrim).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)).padding(bottom = overshoot).horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(ViewerScrim)
+                        .padding(bottom = safe.calculateBottomPadding())
+                        .absolutePadding(left = safe.calculateLeftPadding(layoutDirection), right = safe.calculateRightPadding(layoutDirection))
+                        .horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -289,7 +294,7 @@ private fun ZoomableImage(bitmap: Bitmap, description: String, onZoomed: (Boolea
 // region Video -----------------------------------------------------------------------------------
 
 @Composable
-private fun VideoPage(entry: MediaEntry, current: Boolean) {
+private fun VideoPage(entry: MediaEntry, current: Boolean, bottomInset: Dp) {
     var video by remember { mutableStateOf<VideoView?>(null) }
     var playing by remember { mutableStateOf(false) }
     var position by remember { mutableFloatStateOf(0f) }
@@ -322,7 +327,8 @@ private fun VideoPage(entry: MediaEntry, current: Boolean) {
             onRelease = { frame -> (frame.getChildAt(0) as? VideoView)?.stopPlayback(); video = null },
         )
         Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 96.dp, start = 16.dp, end = 16.dp),
+            // 96 dp über der unteren Leiste des Viewers, zusätzlich zum Abstand zur Navigationsleiste.
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 96.dp + bottomInset, start = 16.dp, end = 16.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ViewerButton(if (playing) "⏸" else "▶") {

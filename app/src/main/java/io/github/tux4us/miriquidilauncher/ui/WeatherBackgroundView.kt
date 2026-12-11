@@ -417,7 +417,7 @@ class WeatherBackgroundView @JvmOverloads constructor(
         updateCloudShader()
         val n = ceil(frac * MAX_CLOUDS).toInt().coerceIn(1, MAX_CLOUDS)
         // Deckkraft: bisher 55 + 95 × Bewölkung (höchstens 150), jetzt 90 + 140 × Bewölkung (höchstens 230).
-        cloudPaint.alpha = ((90 + 150 * frac) * c).toInt().coerceIn(0, 255)
+        cloudPaint.alpha = ((55 + 95 * frac) * c).toInt().coerceIn(0, 255)
         cloudShadePaint.alpha = ((50 + 110 * frac) * c).toInt().coerceIn(0, 255)
         for (i in 0 until n) {
             val x = cloudX[i] * w
