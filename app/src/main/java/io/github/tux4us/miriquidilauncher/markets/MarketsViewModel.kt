@@ -2,12 +2,15 @@
 package io.github.tux4us.miriquidilauncher.markets
 
 import android.app.Application
+import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -22,6 +25,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Zeitreihe für das Diagramm einer Card. [id] und [range] kennzeichnen Wert und Zeitraum, für die sie gilt. */
 data class SeriesLoad(
@@ -76,6 +80,8 @@ data class MarketsUiState(
     val fxFrom: String = "EUR",
     val fxTo: String = "USD",
     val search: SecuritySearch = SecuritySearch.Idle,
+    /** Import einer CSV-Datei mit Beständen; `null`, solange kein Import geöffnet ist. Wird nicht gespeichert. */
+    val csvImport: CsvImportState? = null,
 ) {
     val baseUrl: String get() = customBaseUrl ?: MarketUrl.DEFAULT
 
@@ -115,6 +121,7 @@ class MarketsViewModel(application: Application) : AndroidViewModel(application)
     private val seriesJobs = HashMap<Slot, Job>()
     private val positionSeriesCache = HashMap<String, Pair<Long, Series>>()
     private var portfolioJob: Job? = null
+    private var csvJob: Job? = null
     private var refreshJob: Job? = null
     private var activeJob: Job? = null
     private val settingsLoaded = CompletableDeferred<Unit>()
@@ -542,6 +549,193 @@ class MarketsViewModel(application: Application) : AndroidViewModel(application)
 
     // endregion
 
+    // region CSV-Import
+
+    /** Liest die gewählte CSV-Datei und öffnet die Vorschau. Die Datei bleibt lokal; es wird nichts gesendet. */
+    fun openCsv(uri: Uri) {
+        val s = _state.value
+        if (!s.yahooEnabled || s.csvImport != null) return
+        viewModelScope.launch {
+            val positions = _state.value.positions
+            val result = withContext(Dispatchers.IO) {
+                val bytes = try {
+                    getApplication<Application>().contentResolver.openInputStream(uri)?.use { stream ->
+                        val out = java.io.ByteArrayOutputStream()
+                        val buffer = ByteArray(16 * 1024)
+                        while (out.size() <= PositionsCsv.MAX_BYTES) {
+                            val n = stream.read(buffer)
+                            if (n < 0) break
+                            out.write(buffer, 0, n)
+                        }
+                        out.toByteArray()
+                    }
+                } catch (e: IOException) {
+                    null
+                } catch (e: SecurityException) {
+                    null
+                }
+                when {
+                    bytes == null -> CsvImportState.failed(CsvError.Unreadable)
+                    bytes.size > PositionsCsv.MAX_BYTES -> CsvImportState.failed(CsvError.TooLarge)
+                    else -> CsvImportState.preview(PositionsCsv.parse(PositionsCsv.decode(bytes)), positions)
+                }
+            }
+            _state.update { if (it.csvImport == null) it.copy(csvImport = result) else it }
+        }
+    }
+
+    fun setCsvMode(mode: CsvImportMode) = updateCsv { if (phase == CsvPhase.Preview) copy(mode = mode) else this }
+
+    fun toggleCsvRow(index: Int) = updateCsv {
+        val item = rows.getOrNull(index)
+        if (phase != CsvPhase.Preview || item == null || item.row.problem != null) {
+            this
+        } else {
+            copy(rows = rows.toMutableList().also { it[index] = item.copy(selected = !item.selected) })
+        }
+    }
+
+    /** Schließt Vorschau oder Ergebnis; ein laufender Import wird dabei abgebrochen (bisher Übernommenes bleibt). */
+    fun closeCsv() {
+        csvJob?.cancel()
+        _state.update { it.copy(csvImport = null) }
+    }
+
+    /** Bricht den laufenden Import ab; die noch offenen Zeilen werden nicht verarbeitet. */
+    fun cancelCsvImport() {
+        csvJob?.cancel()
+    }
+
+    private fun updateCsv(block: CsvImportState.() -> CsvImportState) =
+        _state.update { s -> s.csvImport?.let { s.copy(csvImport = it.block()) } ?: s }
+
+    private fun setCsvStatus(index: Int, status: CsvRowStatus, symbol: String? = null) = updateCsv {
+        val item = rows.getOrNull(index)
+        if (item == null) this else copy(rows = rows.toMutableList().also { it[index] = item.copy(status = status, symbol = symbol ?: item.symbol) })
+    }
+
+    /**
+     * Löst die gewählten Zeilen nacheinander auf (Suche der ISIN, bei Misserfolg der WKN, dann Kurs) und nimmt sie nach
+     * dem gewählten Verhalten bei vorhandenen Werten in „Eigene Werte“ auf. Nach jeder Zeile mit Abruf folgt eine Pause.
+     * Begrenzt Yahoo Finance die Anfragen, pausiert der Import; die übrigen Zeilen bleiben offen.
+     */
+    fun startCsvImport() {
+        val csv = _state.value.csvImport ?: return
+        if (csv.phase != CsvPhase.Preview || csvJob?.isActive == true) return
+        val work = csv.rows.indices.filter { csv.rows[it].selected && csv.rows[it].row.problem == null }
+        if (work.isEmpty()) return
+        updateCsv { copy(phase = CsvPhase.Running) }
+        csvJob = viewModelScope.launch {
+            val repository = MarketRepository()
+            var stopped: MarketError? = null
+            var changed = false
+            var networkFailures = 0
+            try {
+                for (index in work) {
+                    val item = _state.value.csvImport?.rows?.getOrNull(index) ?: break
+                    if (sourceBlocked(SOURCE_YAHOO, System.currentTimeMillis())) {
+                        stopped = MarketError.RATE_LIMIT
+                        break
+                    }
+                    setCsvStatus(index, CsvRowStatus.Working)
+                    val known = PositionsCsv.existing(item.row, _state.value.positions)
+                    val status = try {
+                        importCsvRow(repository, item.row, known, csv.mode, index)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: RateLimitException) {
+                        blockSource(SOURCE_YAHOO, e.retryAfterSeconds)
+                        stopped = MarketError.RATE_LIMIT
+                        setCsvStatus(index, CsvRowStatus.RateLimited)
+                        break
+                    } catch (e: IOException) {
+                        CsvRowStatus.NetworkError
+                    } catch (e: Exception) {
+                        CsvRowStatus.DataError
+                    }
+                    setCsvStatus(index, status)
+                    if (status in CHANGED) changed = true
+                    networkFailures = if (status == CsvRowStatus.NetworkError) networkFailures + 1 else 0
+                    if (networkFailures >= CSV_MAX_NETWORK_FAILURES) {
+                        stopped = MarketError.NETWORK
+                        break
+                    }
+                    if (known == null) delay(CSV_DELAY_MS)
+                }
+            } finally {
+                withContext(NonCancellable) {
+                    store.saveSnapshot(_state.value.snapshot)
+                    val reason = stopped
+                    updateCsv {
+                        copy(
+                            phase = CsvPhase.Finished,
+                            stopped = reason,
+                            rows = rows.map {
+                                when (it.status) {
+                                    CsvRowStatus.Pending, CsvRowStatus.Working ->
+                                        if (it.selected && it.row.problem == null) {
+                                            it.copy(status = if (reason == MarketError.RATE_LIMIT) CsvRowStatus.RateLimited else CsvRowStatus.NotProcessed)
+                                        } else {
+                                            it
+                                        }
+                                    else -> it
+                                }
+                            },
+                        )
+                    }
+                }
+                if (changed) {
+                    startRefresh(manual = false)
+                    loadPortfolio()
+                }
+            }
+        }
+    }
+
+    /** Eine Zeile übernehmen; [known] ist der schon vorhandene Eintrag, falls er sich an der Kennung erkennen ließ. */
+    private suspend fun importCsvRow(
+        repository: MarketRepository,
+        row: CsvRow,
+        known: Position?,
+        mode: CsvImportMode,
+        index: Int,
+    ): CsvRowStatus {
+        val quantity = row.quantity ?: return CsvRowStatus.DataError
+        if (known != null) {
+            // Der Eintrag besteht schon; Suche und Kurs sind nicht nötig.
+            val (updated, result) = PositionsCsv.apply(_state.value.positions, known.copy(quantity = quantity), mode)
+            commitPositions(updated)
+            setCsvStatus(index, CsvRowStatus.Working, known.symbol)
+            return CsvImportState.statusOf(result)
+        }
+        val id = row.id ?: return CsvRowStatus.DataError
+        var hits = repository.searchSecurities(id)
+        if (hits.isEmpty() && row.fallback != null) hits = repository.searchSecurities(row.fallback)
+        val hit = PositionsCsv.pickHit(hits) ?: return CsvRowStatus.NotFound
+        val quote = repository.fetchSecurity(hit.symbol)
+        val (updated, result) = PositionsCsv.apply(
+            _state.value.positions,
+            Position(hit.symbol, hit.name, id.value, quantity, PositionKind.Stock),
+            mode,
+        )
+        if (result == CsvApplyResult.Full) return CsvRowStatus.Full
+        val snap = _state.value.snapshot
+        val old = snap.securities
+        val merged = SecuritiesData(listOf(quote), System.currentTimeMillis()).filledFrom(old)
+        val snapshot = snap.copy(securities = merged.copy(atMillis = old?.atMillis ?: merged.atMillis))
+        _state.update { it.copy(snapshot = snapshot) }
+        commitPositions(updated)
+        setCsvStatus(index, CsvRowStatus.Working, hit.symbol)
+        return CsvImportState.statusOf(result)
+    }
+
+    private suspend fun commitPositions(updated: List<Position>) {
+        _state.update { it.copy(positions = updated) }
+        store.setPositions(updated)
+    }
+
+    // endregion
+
     private fun blockSource(source: String, retryAfterSeconds: Long) {
         sourceBlockedUntil[source] = System.currentTimeMillis() + retryAfterSeconds.coerceAtLeast(MIN_BLOCK_SECONDS) * 1000L
     }
@@ -712,9 +906,16 @@ class MarketsViewModel(application: Application) : AndroidViewModel(application)
         const val MIN_BLOCK_SECONDS = 60L
         const val MAX_KEY_LENGTH = 200
         const val PORTFOLIO_PARALLEL = 3
+
+        /** Pause nach jeder Zeile mit Abruf (Suche und Kurs), damit Yahoo Finance die Anfragen nicht begrenzt. */
+        const val CSV_DELAY_MS = 1_000L
+
+        /** Nach so vielen Netzwerkfehlern in Folge endet der Import. */
+        const val CSV_MAX_NETWORK_FAILURES = 3
         const val SERIES_TTL_SHORT = 5L * 60_000L
         const val SERIES_TTL_LONG = 30L * 60_000L
         const val SOURCE_STOOQ = "stooq"
+        val CHANGED = setOf(CsvRowStatus.Added, CsvRowStatus.Replaced, CsvRowStatus.Summed)
         const val SOURCE_YAHOO = "yahoo"
         const val SOURCE_COINGECKO = "coingecko"
         const val SOURCE_FX = "fx"

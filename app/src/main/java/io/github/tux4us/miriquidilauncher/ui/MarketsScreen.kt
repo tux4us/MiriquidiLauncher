@@ -98,6 +98,14 @@ fun MarketsScreen(viewModel: MarketsViewModel, active: Boolean, modifier: Modifi
             onAddCrypto = viewModel::addCrypto,
             onQuantity = viewModel::setPositionQuantity,
             onRemove = viewModel::removePosition,
+            onImportCsv = viewModel::openCsv,
+            csv = CsvImportActions(
+                onMode = viewModel::setCsvMode,
+                onToggle = viewModel::toggleCsvRow,
+                onStart = viewModel::startCsvImport,
+                onStop = viewModel::cancelCsvImport,
+                onClose = viewModel::closeCsv,
+            ),
         )
     }
     val eurUsd = snapshot.eurUsd()

@@ -49,6 +49,7 @@ internal fun HoldingsCard(
     actions: SecurityActions,
     onPortfolioRange: (SeriesRange) -> Unit,
 ) {
+    market.csvImport?.let { CsvImportDialog(it, locale, actions.csv) }
     val expanded = stringResource(R.string.markets_holdings_expanded)
     val collapsed = stringResource(R.string.markets_holdings_collapsed)
     Column(

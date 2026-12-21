@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="markets_csv_button">Import CSV</string>
+    <string name="markets_csv_title">Import CSV</string>
+    <string name="markets_csv_hint">Reads ISIN or WKN and quantity from a depot export (columns such as ISIN, WKN, Anzahl or Quantity). The file stays on the device. For each value, only the ISIN or WKN is sent to Yahoo Finance, never the quantity, with a pause of about one second.</string>
+    <string name="markets_csv_summary">Rows read: %1$d · importable: %2$d · not importable: %3$d</string>
+    <string name="markets_csv_mode_label">If a value already exists:</string>
+    <string name="markets_csv_mode_skip">Skip</string>
+    <string name="markets_csv_mode_replace">Replace quantity</string>
+    <string name="markets_csv_mode_add">Add quantity</string>
+    <string name="markets_csv_limit">At most %1$d values can be stored.</string>
+    <string name="markets_csv_existing_skip">Already in your values, will be skipped</string>
+    <string name="markets_csv_existing_replace">Already in your values, quantity will be replaced</string>
+    <string name="markets_csv_existing_add">Already in your values, quantity will be added</string>
+    <string name="markets_csv_lines">%1$d rows combined</string>
+    <string name="markets_csv_problem_no_id">No ISIN or WKN</string>
+    <string name="markets_csv_problem_invalid_id">ISIN or WKN is not valid</string>
+    <string name="markets_csv_problem_quantity">Quantity missing or not valid</string>
+    <string name="markets_csv_problem_kind">Not a stock, ETF or fund</string>
+    <string name="markets_csv_status_pending">Waiting</string>
+    <string name="markets_csv_status_working">Loading …</string>
+    <string name="markets_csv_status_added">Added</string>
+    <string name="markets_csv_status_replaced">Quantity replaced</string>
+    <string name="markets_csv_status_summed">Quantity added</string>
+    <string name="markets_csv_status_skipped">Skipped, already exists</string>
+    <string name="markets_csv_status_not_found">Not found</string>
+    <string name="markets_csv_status_network">Network error</string>
+    <string name="markets_csv_status_data">No usable data</string>
+    <string name="markets_csv_status_full">Limit of %1$d values reached</string>
+    <string name="markets_csv_status_rate_limited">Not processed, requests are limited</string>
+    <string name="markets_csv_status_not_processed">Not processed</string>
+    <string name="markets_csv_progress">%1$d of %2$d</string>
+    <string name="markets_csv_result">Imported: %1$d · skipped: %2$d · failed: %3$d · open: %4$d</string>
+    <string name="markets_csv_stopped_rate">The service is limiting requests, the import was paused. The import can be run again later with the same file; existing values are skipped.</string>
+    <string name="markets_csv_stopped_network">The import was stopped after repeated network errors.</string>
+    <string name="markets_csv_stopped_user">The import was stopped. Open rows were not processed.</string>
+    <string name="markets_csv_start">Import (%1$d)</string>
+    <string name="markets_csv_cancel">Cancel</string>
+    <string name="markets_csv_stop">Stop</string>
+    <string name="markets_csv_close">Close</string>
+    <string name="markets_csv_error_unreadable">The file could not be read.</string>
+    <string name="markets_csv_error_empty">The file contains no data rows.</string>
+    <string name="markets_csv_error_too_large">The file is too large (maximum 512 KB).</string>
+    <string name="markets_csv_error_no_id">The header row has no column ISIN or WKN.</string>
+    <string name="markets_csv_error_no_quantity">The header row has no quantity column (for example Anzahl, Stück, Menge or Quantity).</string>
+</resources>

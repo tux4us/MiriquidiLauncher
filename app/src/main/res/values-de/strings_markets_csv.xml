@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="markets_csv_button">CSV importieren</string>
+    <string name="markets_csv_title">CSV importieren</string>
+    <string name="markets_csv_hint">Liest ISIN oder WKN und Anzahl aus einem Depot-Export (Spalten wie ISIN, WKN, Anzahl oder Quantity). Die Datei bleibt auf dem Gerät. Je Wert wird nur die ISIN oder WKN an Yahoo Finance gesendet, nie die Anzahl, mit etwa einer Sekunde Pause.</string>
+    <string name="markets_csv_summary">Zeilen gelesen: %1$d · importierbar: %2$d · nicht importierbar: %3$d</string>
+    <string name="markets_csv_mode_label">Wenn ein Wert schon vorhanden ist:</string>
+    <string name="markets_csv_mode_skip">Überspringen</string>
+    <string name="markets_csv_mode_replace">Menge ersetzen</string>
+    <string name="markets_csv_mode_add">Menge addieren</string>
+    <string name="markets_csv_limit">Höchstens %1$d Werte sind möglich.</string>
+    <string name="markets_csv_existing_skip">Schon in den eigenen Werten, wird übersprungen</string>
+    <string name="markets_csv_existing_replace">Schon in den eigenen Werten, Menge wird ersetzt</string>
+    <string name="markets_csv_existing_add">Schon in den eigenen Werten, Menge wird addiert</string>
+    <string name="markets_csv_lines">%1$d Zeilen zusammengefasst</string>
+    <string name="markets_csv_problem_no_id">Keine ISIN oder WKN</string>
+    <string name="markets_csv_problem_invalid_id">ISIN oder WKN ist ungültig</string>
+    <string name="markets_csv_problem_quantity">Anzahl fehlt oder ist ungültig</string>
+    <string name="markets_csv_problem_kind">Keine Aktie, kein ETF und kein Fonds</string>
+    <string name="markets_csv_status_pending">Wartet</string>
+    <string name="markets_csv_status_working">Lädt …</string>
+    <string name="markets_csv_status_added">Hinzugefügt</string>
+    <string name="markets_csv_status_replaced">Menge ersetzt</string>
+    <string name="markets_csv_status_summed">Menge addiert</string>
+    <string name="markets_csv_status_skipped">Übersprungen, schon vorhanden</string>
+    <string name="markets_csv_status_not_found">Nicht gefunden</string>
+    <string name="markets_csv_status_network">Netzwerkfehler</string>
+    <string name="markets_csv_status_data">Keine brauchbaren Daten</string>
+    <string name="markets_csv_status_full">Obergrenze von %1$d Werten erreicht</string>
+    <string name="markets_csv_status_rate_limited">Nicht verarbeitet, Anfragen sind begrenzt</string>
+    <string name="markets_csv_status_not_processed">Nicht verarbeitet</string>
+    <string name="markets_csv_progress">%1$d von %2$d</string>
+    <string name="markets_csv_result">Importiert: %1$d · übersprungen: %2$d · fehlgeschlagen: %3$d · offen: %4$d</string>
+    <string name="markets_csv_stopped_rate">Der Dienst begrenzt die Anfragen, der Import wurde pausiert. Der Import kann später mit derselben Datei erneut gestartet werden; vorhandene Werte werden übersprungen.</string>
+    <string name="markets_csv_stopped_network">Der Import wurde nach wiederholten Netzwerkfehlern beendet.</string>
+    <string name="markets_csv_stopped_user">Der Import wurde gestoppt. Offene Zeilen wurden nicht verarbeitet.</string>
+    <string name="markets_csv_start">Importieren (%1$d)</string>
+    <string name="markets_csv_cancel">Abbrechen</string>
+    <string name="markets_csv_stop">Stoppen</string>
+    <string name="markets_csv_close">Schließen</string>
+    <string name="markets_csv_error_unreadable">Die Datei konnte nicht gelesen werden.</string>
+    <string name="markets_csv_error_empty">Die Datei enthält keine Datenzeilen.</string>
+    <string name="markets_csv_error_too_large">Die Datei ist zu groß (höchstens 512 KB).</string>
+    <string name="markets_csv_error_no_id">In der Kopfzeile fehlt eine Spalte ISIN oder WKN.</string>
+    <string name="markets_csv_error_no_quantity">In der Kopfzeile fehlt eine Spalte für die Anzahl (zum Beispiel Anzahl, Stück, Menge oder Quantity).</string>
+</resources>

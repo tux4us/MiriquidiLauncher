@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 package io.github.tux4us.miriquidilauncher.ui
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -54,6 +57,8 @@ internal class SecurityActions(
     val onAddCrypto: (String, Double) -> Unit,
     val onQuantity: (PositionKind, String, Double) -> Unit,
     val onRemove: (PositionKind, String) -> Unit,
+    val onImportCsv: (Uri) -> Unit,
+    val csv: CsvImportActions,
 )
 
 private fun plain(value: Double): String = java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString()
@@ -76,6 +81,7 @@ internal fun OwnValueInputs(state: MarketsUiState, actions: SecurityActions) {
                     Text(stringResource(R.string.markets_sec_source_off), style = MaterialTheme.typography.bodySmall, color = WeatherTextMuted)
                 } else {
                     AddSecurity(state, actions)
+                    ImportCsvButton(enabled = true, onPicked = actions.onImportCsv)
                 }
             }
             PositionKind.Commodity -> if (!full) {
@@ -155,6 +161,21 @@ private fun AddByCatalog(
             },
             color = WeatherText,
         ) { Text(stringResource(R.string.markets_own_add)) }
+    }
+}
+
+/** Öffnet den Systemdialog zur Dateiwahl; gelesen wird nur die gewählte Datei, eine Berechtigung ist nicht nötig. */
+@Composable
+private fun ImportCsvButton(enabled: Boolean, onPicked: (Uri) -> Unit) {
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) onPicked(uri)
+    }
+    Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
+        CommandButton(
+            enabled = enabled,
+            onClick = { picker.launch(arrayOf("text/csv", "text/comma-separated-values", "text/*", "application/vnd.ms-excel", "application/octet-stream")) },
+            color = WeatherText,
+        ) { Text(stringResource(R.string.markets_csv_button)) }
     }
 }
 
