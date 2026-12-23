@@ -840,6 +840,7 @@ private fun HomePage(
                     if (agenda.enabled && agenda.permissionGranted && view != null) {
                         AgendaCard(view = view, onRefresh = onAgendaRefresh, onOpen = onAgendaOpen, tomorrow = agenda.tomorrow)
                     }
+                    LaterSyncTicker(viewModel = laterViewModel, visible = homeVisible)
                     if (homeSettings.later) {
                         LaterHomeCard(viewModel = laterViewModel, onOpenScope = { onOpenScope(Scope.Later) })
                     }

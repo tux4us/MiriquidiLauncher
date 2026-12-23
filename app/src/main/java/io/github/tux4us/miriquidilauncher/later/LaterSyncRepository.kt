@@ -6,6 +6,8 @@ import io.github.tux4us.miriquidilauncher.feed.FeedStore
 import io.github.tux4us.miriquidilauncher.notes.NotesStore
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Verbindet den Abgleich ([LaterSyncEngine]) mit dem Speicher und dem Nextcloud-Zugang. Genutzt wird der Zugang der
@@ -31,7 +33,9 @@ class LaterSyncRepository(context: Context, private val store: LaterStore) {
     }
 
     /** Führt einen Abgleich aus und merkt sich den neuen Stand. Fehler werden als [LaterSyncOutcome] gemeldet. */
-    suspend fun run(now: Long = System.currentTimeMillis()): LaterSyncOutcome {
+    suspend fun run(now: Long = System.currentTimeMillis()): LaterSyncOutcome = gate.withLock { runLocked(now) }
+
+    private suspend fun runLocked(now: Long): LaterSyncOutcome {
         val state = store.syncState()
         val account = account() ?: return LaterSyncOutcome.NoAccount
         return try {
@@ -47,5 +51,10 @@ class LaterSyncRepository(context: Context, private val store: LaterStore) {
         } catch (e: IOException) {
             if (e.message?.startsWith("Methode") == true) LaterSyncOutcome.Unsupported else LaterSyncOutcome.Network
         }
+    }
+
+    private companion object {
+        /** Gilt für die ganze App: Hintergrundlauf und Abgleich in der Oberfläche laufen nie gleichzeitig. */
+        val gate = Mutex()
     }
 }

@@ -63,4 +63,22 @@
     <string name="later_home_title_next">Später · als Nächstes</string>
     <string name="later_meta_today">heute %1$s</string>
     <string name="later_meta_tomorrow">morgen %1$s</string>
+    <string name="later_sync_title">Abgleich mit Nextcloud</string>
+    <string name="later_sync_hint">Hält deine Einträge, auch Bilder und PDF-Dateien bis 10 MB, über einen Ordner in deiner Nextcloud auf allen Geräten gleich. Standardmäßig aus.</string>
+    <string name="later_sync_enable">Einschalten</string>
+    <string name="later_sync_disable">Ausschalten</string>
+    <string name="later_sync_now">Jetzt abgleichen</string>
+    <string name="later_sync_busy">Abgleich läuft …</string>
+    <string name="later_sync_last">Letzter Abgleich: %1$s</string>
+    <string name="later_sync_confirm_title">Mit Nextcloud abgleichen?</string>
+    <string name="later_sync_confirm_text">Einträge (Texte, Webadressen, Notizen, Zeitpunkte) und geteilte Bilder und PDF-Dateien bis 10 MB werden unverschlüsselt im Ordner „MiriquidiLauncher/Later“ deiner Nextcloud abgelegt, Einträge deiner anderen Geräte werden geholt. Genutzt wird der Nextcloud-Zugang der Notizen oder des FeedReaders; er muss dort zuerst eingerichtet sein. Das Löschen eines Eintrags löscht ihn auch auf den anderen Geräten. Beim Ausschalten bleiben die Daten auf dem Server.</string>
+    <string name="later_sync_no_account">Kein Nextcloud-Zugang gefunden. Bitte zuerst bei den Notizen oder im FeedReader anmelden.</string>
+    <string name="later_sync_auth">Nextcloud hat die Anmeldung abgelehnt. Bitte das App-Passwort bei den Notizen prüfen.</string>
+    <string name="later_sync_network">Nextcloud ist nicht erreichbar.</string>
+    <string name="later_sync_server">Nextcloud hat mit einem Fehler geantwortet (HTTP %1$d).</string>
+    <string name="later_sync_unsupported">Dieses Gerät kann die für den Abgleich nötigen WebDAV-Anfragen nicht senden.</string>
+    <string name="later_sync_done">Abgeglichen: %1$d gesendet, %2$d empfangen, %3$d gelöscht</string>
+    <string name="later_sync_conflicts">%1$d auf zwei Geräten gleichzeitig geändert; beide Fassungen blieben erhalten („(Konflikt)“).</string>
+    <string name="later_sync_skipped">%1$d nicht abgeglichen (Datei über 10 MB oder „Später“ voll)</string>
+    <string name="later_sync_failed">%1$d fehlgeschlagen, wird erneut versucht</string>
 </resources>

@@ -665,6 +665,26 @@ private fun NewEntryDialog(settings: LaterSettings, onSave: (String, String, Lon
 // region Startseite ------------------------------------------------------------------------------
 
 /** Card der Startseite mit den nächsten Einträgen, fällige zuerst; ohne Eintrag mit Termin erscheint sie nicht. */
+/**
+ * Gleicht „Später“ ab, solange die Startseite sichtbar ist und die App im Vordergrund steht: sofort beim Zurückkehren und
+ * danach alle 30 Sekunden (wie die Nachrichten-Card). Ohne eingeschalteten Abgleich geschieht nichts.
+ */
+@Composable
+fun LaterSyncTicker(viewModel: LaterViewModel, visible: Boolean) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(visible, lifecycle) {
+        if (!visible) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                viewModel.syncIfStale(LATER_TICK_MS - 5_000L)
+                delay(LATER_TICK_MS)
+            }
+        }
+    }
+}
+
+private const val LATER_TICK_MS = 30_000L
+
 @Composable
 fun LaterHomeCard(viewModel: LaterViewModel, onOpenScope: () -> Unit, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()

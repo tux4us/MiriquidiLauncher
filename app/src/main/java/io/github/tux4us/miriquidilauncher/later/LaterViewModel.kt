@@ -63,6 +63,7 @@ class LaterViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val saved = store.syncState()
             _sync.update { it.copy(enabled = saved.enabled, lastSync = saved.lastSync) }
+            if (saved.enabled) LaterSyncScheduler.apply(getApplication(), true)
             syncIfStale()
         }
     }
@@ -88,10 +89,13 @@ class LaterViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** Gleicht ab, wenn der letzte Abgleich länger als zwei Minuten zurückliegt (Start, Öffnen der Scope). */
-    fun syncIfStale() {
+    /**
+     * Gleicht ab, wenn der letzte Abgleich länger als [maxAgeMs] zurückliegt (Standard zwei Minuten: Start, Öffnen der
+     * Scope; die Startseite fragt alle 30 Sekunden nach).
+     */
+    fun syncIfStale(maxAgeMs: Long = STALE_MS) {
         val state = _sync.value
-        if (state.enabled && System.currentTimeMillis() - state.lastSync > STALE_MS) syncNow()
+        if (state.enabled && System.currentTimeMillis() - state.lastSync > maxAgeMs) syncNow()
     }
 
     fun syncNow() {
@@ -124,6 +128,7 @@ class LaterViewModel(application: Application) : AndroidViewModel(application) {
             pendingSync?.cancel()
             store.updateSyncState { LaterSyncState(enabled = on) }
             _sync.update { LaterSyncUi(enabled = on) }
+            LaterSyncScheduler.apply(getApplication(), on)
             if (on) runSync()
         }
     }
