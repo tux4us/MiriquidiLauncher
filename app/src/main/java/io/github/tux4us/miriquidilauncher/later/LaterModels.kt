@@ -16,6 +16,7 @@ enum class LaterSlot { EVENING, TOMORROW, WEEKEND, DATE, SOMEDAY }
  * @property doneAt Zeitpunkt der Erledigung; `null` = offen
  * @property postponed Wie oft seit der letzten Rückfrage verschoben wurde
  * @property somedaySince Seit wann der Eintrag unter „Irgendwann“ liegt
+ * @property updatedAt Zeitpunkt der letzten Änderung (Millisekunden); Grundlage des Abgleichs mit Nextcloud
  */
 data class LaterItem(
     val id: String,
@@ -29,7 +30,11 @@ data class LaterItem(
     val doneAt: Long? = null,
     val postponed: Int = 0,
     val somedaySince: Long? = null,
+    val updatedAt: Long = 0L,
 )
+
+/** Löschvermerk: Der Eintrag [id] wurde zum Zeitpunkt [at] gelöscht. Er sorgt dafür, dass der Abgleich das Löschen weitergibt. */
+data class LaterTombstone(val id: String, val at: Long)
 
 /** Uhrzeiten (Minuten seit Mitternacht) für „Heute Abend“ und für die Zeitpunkte am Morgen. */
 data class LaterSettings(
@@ -45,6 +50,7 @@ data class LaterSettings(
 data class LaterData(
     val items: List<LaterItem> = emptyList(),
     val settings: LaterSettings = LaterSettings(),
+    val deleted: List<LaterTombstone> = emptyList(),
 )
 
 /** Offene Einträge mit Zeitpunkt, nach Fälligkeit gegliedert. */

@@ -64,6 +64,8 @@ import io.github.tux4us.miriquidilauncher.later.LaterKind
 import io.github.tux4us.miriquidilauncher.later.LaterLogic
 import io.github.tux4us.miriquidilauncher.later.LaterSettings
 import io.github.tux4us.miriquidilauncher.later.LaterSlot
+import io.github.tux4us.miriquidilauncher.later.LaterSyncOutcome
+import io.github.tux4us.miriquidilauncher.later.LaterSyncUi
 import io.github.tux4us.miriquidilauncher.later.LaterViewModel
 import java.time.Instant
 import java.time.LocalDate
@@ -422,7 +424,12 @@ fun LaterScreen(viewModel: LaterViewModel, modifier: Modifier = Modifier) {
     val now = rememberLaterNow()
     var tab by rememberSaveable { mutableStateOf(LaterTab.OPEN) }
     var adding by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { viewModel.tidy() }
+    val sync by viewModel.sync.collectAsStateWithLifecycle()
+    var confirmSync by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        viewModel.tidy()
+        viewModel.syncIfStale()
+    }
 
     val all = state.data.items
     val settings = state.data.settings
@@ -513,12 +520,78 @@ fun LaterScreen(viewModel: LaterViewModel, modifier: Modifier = Modifier) {
                     }
                 }
             }
+            item {
+                LaterCard {
+                    SyncSection(sync, onEnable = { confirmSync = true }, onDisable = { viewModel.setSyncEnabled(false) }, onNow = viewModel::syncNow)
+                }
+            }
         }
     }
 
+    if (confirmSync) {
+        SyncConfirmDialog(onConfirm = { confirmSync = false; viewModel.setSyncEnabled(true) }) { confirmSync = false }
+    }
     if (adding) {
         NewEntryDialog(settings, onSave = { text, note, dueAt -> viewModel.add(text, note, dueAt); adding = false }) { adding = false }
     }
+}
+
+@Composable
+private fun SyncSection(sync: LaterSyncUi, onEnable: () -> Unit, onDisable: () -> Unit, onNow: () -> Unit) {
+    Text(stringResource(R.string.later_sync_title), color = WeatherText, fontWeight = FontWeight.SemiBold)
+    if (!sync.enabled) Text(stringResource(R.string.later_sync_hint), color = WeatherTextMuted, style = MaterialTheme.typography.bodySmall)
+    val status = syncStatus(sync)
+    if (status.isNotEmpty()) Text(status, color = WeatherTextMuted, style = MaterialTheme.typography.bodySmall)
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (sync.enabled) {
+            CommandButton(onClick = onNow, enabled = !sync.busy, color = WeatherText) { Text(stringResource(R.string.later_sync_now)) }
+            CommandButton(onClick = onDisable, color = WeatherText) { Text(stringResource(R.string.later_sync_disable)) }
+        } else {
+            CommandButton(onClick = onEnable, color = WeatherText) { Text(stringResource(R.string.later_sync_enable)) }
+        }
+    }
+}
+
+@Composable
+private fun syncStatus(sync: LaterSyncUi): String {
+    val lines = ArrayList<String>()
+    if (sync.busy) lines += stringResource(R.string.later_sync_busy)
+    when (val outcome = sync.outcome) {
+        null -> Unit
+        LaterSyncOutcome.NoAccount -> lines += stringResource(R.string.later_sync_no_account)
+        LaterSyncOutcome.Auth -> lines += stringResource(R.string.later_sync_auth)
+        LaterSyncOutcome.Network -> lines += stringResource(R.string.later_sync_network)
+        LaterSyncOutcome.Unsupported -> lines += stringResource(R.string.later_sync_unsupported)
+        is LaterSyncOutcome.Server -> lines += stringResource(R.string.later_sync_server, outcome.code)
+        is LaterSyncOutcome.Done -> {
+            val r = outcome.result
+            if (r.changed) {
+                lines += stringResource(R.string.later_sync_done, r.uploaded, r.downloaded, r.deletedLocal + r.deletedRemote)
+            }
+            if (r.conflicts > 0) lines += stringResource(R.string.later_sync_conflicts, r.conflicts)
+            if (r.skipped > 0) lines += stringResource(R.string.later_sync_skipped, r.skipped)
+            if (r.failed > 0) lines += stringResource(R.string.later_sync_failed, r.failed)
+        }
+    }
+    if (sync.enabled && sync.lastSync > 0L && !sync.busy) {
+        val ago = android.text.format.DateUtils.getRelativeTimeSpanString(
+            sync.lastSync, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS,
+        )
+        lines += stringResource(R.string.later_sync_last, ago.toString())
+    }
+    return lines.joinToString("\n")
+}
+
+@Composable
+private fun SyncConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = LaterDialogColor, titleContentColor = WeatherText, textContentColor = WeatherTextMuted,
+        title = { Text(stringResource(R.string.later_sync_confirm_title)) },
+        text = { Text(stringResource(R.string.later_sync_confirm_text)) },
+        confirmButton = { CommandButton(onClick = onConfirm, color = WeatherText) { Text(stringResource(R.string.later_sync_enable)) } },
+        dismissButton = { CommandButton(onClick = onDismiss, color = WeatherText) { Text(stringResource(R.string.later_cancel)) } },
+    )
 }
 
 private fun pickTime(context: Context, minutes: Int, onPicked: (Int) -> Unit) {

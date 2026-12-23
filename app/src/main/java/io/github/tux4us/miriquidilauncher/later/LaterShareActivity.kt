@@ -87,6 +87,7 @@ class LaterShareActivity : ComponentActivity() {
                     note = LaterLogic.cleanLine(note, LaterLogic.MAX_NOTE),
                     fileName = fileName,
                     createdAt = now,
+                    updatedAt = now,
                     dueAt = dueAt,
                     somedaySince = if (dueAt == null) now else null,
                 )

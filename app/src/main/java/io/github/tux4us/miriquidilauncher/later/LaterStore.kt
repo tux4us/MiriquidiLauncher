@@ -51,6 +51,41 @@ class LaterStore(context: Context) {
         withContext(Dispatchers.IO) { removed.forEach { file(it)?.delete() } }
     }
 
+    /** Stand des Abgleichs mit Nextcloud; ohne gespeicherten Stand ist der Abgleich aus. */
+    suspend fun syncState(): LaterSyncState =
+        LaterSyncCodec.decode(store.data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }.first()[SYNC_KEY])
+
+    /** Wendet [change] atomar auf den Stand des Abgleichs an. */
+    suspend fun updateSyncState(change: (LaterSyncState) -> LaterSyncState) {
+        store.edit { prefs -> prefs[SYNC_KEY] = LaterSyncCodec.encode(change(LaterSyncCodec.decode(prefs[SYNC_KEY]))) }
+    }
+
+    /** Größe der Kopie [name]; `null`, wenn sie fehlt. */
+    suspend fun fileSize(name: String): Long? = withContext(Dispatchers.IO) { file(name)?.takeIf { it.isFile }?.length() }
+
+    suspend fun readFile(name: String): ByteArray? = withContext(Dispatchers.IO) {
+        try {
+            file(name)?.takeIf { it.isFile && it.length() <= LaterSync.MAX_FILE_BYTES }?.readBytes()
+        } catch (e: IOException) {
+            null
+        }
+    }
+
+    /** Schreibt die Kopie [name] über eine Zwischendatei, damit nie eine halbe Datei unter dem Namen liegt. */
+    suspend fun writeFile(name: String, bytes: ByteArray): Boolean = withContext(Dispatchers.IO) {
+        val target = file(name) ?: return@withContext false
+        val temp = File(directory, "$name.tmp")
+        try {
+            directory.mkdirs()
+            temp.writeBytes(bytes)
+            temp.renameTo(target)
+        } catch (e: IOException) {
+            false
+        } finally {
+            temp.delete()
+        }
+    }
+
     /** Die Kopie zu [name]; `null` bei ungültigem Namen. */
     fun file(name: String): File? = if (LaterLogic.isSafeFileName(name)) File(directory, name) else null
 
@@ -108,5 +143,6 @@ class LaterStore(context: Context) {
         const val DIRECTORY = "later"
         const val ORPHAN_AGE = 60 * 60 * 1000L
         val KEY = stringPreferencesKey("data")
+        val SYNC_KEY = stringPreferencesKey("sync")
     }
 }

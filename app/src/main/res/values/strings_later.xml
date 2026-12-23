@@ -63,4 +63,22 @@
     <string name="later_home_title_next">Later · coming up</string>
     <string name="later_meta_today">today %1$s</string>
     <string name="later_meta_tomorrow">tomorrow %1$s</string>
+    <string name="later_sync_title">Sync with Nextcloud</string>
+    <string name="later_sync_hint">Keeps your entries, including images and PDF files up to 10 MB, on all your devices through a folder in your Nextcloud. Off by default.</string>
+    <string name="later_sync_enable">Turn on</string>
+    <string name="later_sync_disable">Turn off</string>
+    <string name="later_sync_now">Sync now</string>
+    <string name="later_sync_busy">Syncing …</string>
+    <string name="later_sync_last">Last sync: %1$s</string>
+    <string name="later_sync_confirm_title">Sync with Nextcloud?</string>
+    <string name="later_sync_confirm_text">Entries (texts, web addresses, notes, times) and shared images and PDF files up to 10 MB are stored unencrypted in the folder “MiriquidiLauncher/Later” of your Nextcloud, and entries from your other devices are fetched. The Nextcloud account of Notes or the feed reader is used; it must be set up there first. Deleting an entry also deletes it on the other devices. Turning sync off leaves the data on the server.</string>
+    <string name="later_sync_no_account">No Nextcloud account found. Please sign in under Notes or in the feed reader first.</string>
+    <string name="later_sync_auth">Nextcloud rejected the sign-in. Please check the app password under Notes.</string>
+    <string name="later_sync_network">Nextcloud could not be reached.</string>
+    <string name="later_sync_server">Nextcloud answered with an error (HTTP %1$d).</string>
+    <string name="later_sync_unsupported">This device cannot send the WebDAV requests needed for syncing.</string>
+    <string name="later_sync_done">Synced: %1$d sent, %2$d received, %3$d deleted</string>
+    <string name="later_sync_conflicts">%1$d changed on two devices at the same time; both versions were kept (“(conflict)”).</string>
+    <string name="later_sync_skipped">%1$d not synced (file over 10 MB or Later full)</string>
+    <string name="later_sync_failed">%1$d failed and will be retried</string>
 </resources>

@@ -14,6 +14,31 @@ object LaterCodec {
         val sb = StringBuilder("{\"evening\": ${data.settings.eveningMinutes}, \"morning\": ${data.settings.morningMinutes}, \"items\": [")
         data.items.forEachIndexed { index, i ->
             if (index > 0) sb.append(", ")
+            appendItem(sb, i)
+        }
+        sb.append("], \"deleted\": [")
+        data.deleted.forEachIndexed { index, t ->
+            if (index > 0) sb.append(", ")
+            sb.append("{\"id\": ").append(str(t.id)).append(", \"at\": ").append(t.at).append('}')
+        }
+        return sb.append("]}").toString()
+    }
+
+    /** Ein einzelner Eintrag als JSON-Objekt, so wie er als Datei auf dem Server liegt. */
+    fun encodeItem(item: LaterItem): String = StringBuilder().also { appendItem(it, item) }.toString()
+
+    /** Gegenstück zu [encodeItem]; `null`, wenn der Text kein gültiger Eintrag ist. */
+    fun decodeItem(text: String): LaterItem? {
+        val root = try {
+            MiniJson.parse(text).asObject()
+        } catch (e: MiniJson.JsonException) {
+            null
+        } ?: return null
+        return item(root)
+    }
+
+    private fun appendItem(sb: StringBuilder, i: LaterItem) {
+        run {
             sb.append("{\"id\": ").append(str(i.id))
             sb.append(", \"kind\": ").append(str(i.kind.name))
             sb.append(", \"title\": ").append(str(i.title))
@@ -25,9 +50,9 @@ object LaterCodec {
             i.doneAt?.let { sb.append(", \"done\": ").append(it) }
             if (i.postponed > 0) sb.append(", \"postponed\": ").append(i.postponed)
             i.somedaySince?.let { sb.append(", \"someday\": ").append(it) }
+            sb.append(", \"updated\": ").append(i.updatedAt)
             sb.append('}')
         }
-        return sb.append("]}").toString()
     }
 
     /** `null`, wenn der Text kein lesbares Objekt ist. */
@@ -47,8 +72,17 @@ object LaterCodec {
         val items = root["items"].asArray().orEmpty().mapNotNull { entry ->
             entry.asObject()?.let(::item)?.takeIf { ids.add(it.id) }
         }.take(LaterLogic.MAX_ITEMS * 10)
+        val alive = items.mapTo(HashSet()) { it.id }
+        val tombstones = HashMap<String, Long>()
+        root["deleted"].asArray().orEmpty().forEach { entry ->
+            val o = entry.asObject() ?: return@forEach
+            val id = o["id"].asString()?.takeIf { ID.matches(it) && it !in alive } ?: return@forEach
+            val at = o["at"].asDouble()?.toLong()?.takeIf { it >= 0 } ?: return@forEach
+            tombstones[id] = maxOf(at, tombstones[id] ?: 0L)
+        }
         return LaterData(
             items = items,
+            deleted = tombstones.map { LaterTombstone(it.key, it.value) }.sortedByDescending { it.at }.take(LaterLogic.MAX_TOMBSTONES),
             settings = LaterSettings(
                 eveningMinutes = minutes("evening", LaterSettings.DEFAULT_EVENING),
                 morningMinutes = minutes("morning", LaterSettings.DEFAULT_MORNING),
@@ -81,11 +115,12 @@ object LaterCodec {
             doneAt = time("done"),
             postponed = (o["postponed"].asDouble()?.toInt() ?: 0).coerceIn(0, LaterLogic.POSTPONE_LIMIT),
             somedaySince = time("someday"),
+            updatedAt = time("updated") ?: (time("created") ?: 0L),
         )
     }
 
     /** Backup: ohne Bilder und PDF-Dateien. */
-    fun forBackup(data: LaterData): LaterData = data.copy(items = data.items.filter { it.fileName == null })
+    fun forBackup(data: LaterData): LaterData = data.copy(items = data.items.filter { it.fileName == null }, deleted = emptyList())
 
     /** Eingespieltes Backup: Texte und Links werden ersetzt, Einträge mit Datei auf diesem Gerät bleiben erhalten. */
     fun restore(current: LaterData, imported: LaterData): LaterData {
@@ -94,6 +129,7 @@ object LaterCodec {
         return LaterData(
             items = forBackup(imported).items.filter { it.id !in localIds } + local,
             settings = imported.settings,
+            deleted = current.deleted,
         )
     }
 

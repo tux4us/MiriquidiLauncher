@@ -23,6 +23,10 @@ object LaterLogic {
     /** Ab so vielen Verschiebungen fragt das nächste Verschieben nach. */
     const val POSTPONE_LIMIT = 3
 
+    /** So lange (Tage) bleibt ein Löschvermerk erhalten; ein Gerät, das länger offline war, könnte Gelöschtes zurückbringen. */
+    const val TOMBSTONE_DAYS = 90L
+    const val MAX_TOMBSTONES = 2_000
+
     const val DONE_KEEP_DAYS = 30L
     const val SOMEDAY_ASK_DAYS = 30L
     private const val DAY_MILLIS = 24L * 60 * 60 * 1000
@@ -90,14 +94,14 @@ object LaterLogic {
     fun add(data: LaterData, item: LaterItem): LaterData =
         if (!canAdd(data.items) || data.items.any { it.id == item.id }) data else data.copy(items = data.items + item)
 
-    private fun change(data: LaterData, id: String, transform: (LaterItem) -> LaterItem): LaterData =
-        data.copy(items = data.items.map { if (it.id == id) transform(it) else it })
+    private fun change(data: LaterData, id: String, now: Long, transform: (LaterItem) -> LaterItem): LaterData =
+        data.copy(items = data.items.map { if (it.id == id) transform(it).copy(updatedAt = now) else it })
 
     /**
      * Neuer Zeitpunkt ([dueAt] `null` = „Irgendwann“). Der Zähler steigt; wurde die Rückfrage bereits fällig
      * ([needsDecision]), ist dies die Entscheidung des Nutzers und der Zähler beginnt von vorn.
      */
-    fun postpone(data: LaterData, id: String, dueAt: Long?, now: Long): LaterData = change(data, id) {
+    fun postpone(data: LaterData, id: String, dueAt: Long?, now: Long): LaterData = change(data, id, now) {
         it.copy(
             dueAt = dueAt,
             doneAt = null,
@@ -106,19 +110,41 @@ object LaterLogic {
         )
     }
 
-    fun markDone(data: LaterData, id: String, now: Long): LaterData = change(data, id) { it.copy(doneAt = now) }
+    fun markDone(data: LaterData, id: String, now: Long): LaterData = change(data, id, now) { it.copy(doneAt = now) }
 
     /** Holt einen erledigten Eintrag zurück; er ist dann sofort fällig. */
     fun reopen(data: LaterData, id: String, now: Long): LaterData =
-        change(data, id) { it.copy(doneAt = null, dueAt = now, postponed = 0, somedaySince = null) }
+        change(data, id, now) { it.copy(doneAt = null, dueAt = now, postponed = 0, somedaySince = null) }
 
-    fun keepSomeday(data: LaterData, id: String, now: Long): LaterData = change(data, id) { it.copy(somedaySince = now) }
+    fun keepSomeday(data: LaterData, id: String, now: Long): LaterData = change(data, id, now) { it.copy(somedaySince = now) }
 
-    fun remove(data: LaterData, id: String): LaterData = data.copy(items = data.items.filter { it.id != id })
+    /** Löscht den Eintrag und merkt sich das Löschen für den Abgleich. */
+    fun remove(data: LaterData, id: String, now: Long = System.currentTimeMillis()): LaterData =
+        if (data.items.none { it.id == id }) data
+        else data.copy(items = data.items.filter { it.id != id }, deleted = addTombstones(data.deleted, listOf(id), now))
 
-    /** Entfernt Erledigtes, das älter als [DONE_KEEP_DAYS] Tage ist. Offene Einträge werden nie automatisch gelöscht. */
-    fun purge(data: LaterData, now: Long): LaterData =
-        data.copy(items = data.items.filter { it.doneAt == null || now - it.doneAt < DONE_KEEP_DAYS * DAY_MILLIS })
+    /**
+     * Entfernt Erledigtes, das älter als [DONE_KEEP_DAYS] Tage ist, und Löschvermerke, die älter als [TOMBSTONE_DAYS]
+     * Tage sind. Offene Einträge werden nie automatisch gelöscht.
+     */
+    fun purge(data: LaterData, now: Long): LaterData {
+        val (kept, gone) = data.items.partition { it.doneAt == null || now - it.doneAt < DONE_KEEP_DAYS * DAY_MILLIS }
+        val tombstones = addTombstones(data.deleted, gone.map { it.id }, now)
+            .filter { now - it.at < TOMBSTONE_DAYS * DAY_MILLIS }
+        return data.copy(items = kept, deleted = tombstones)
+    }
+
+    /** Fügt Löschvermerke hinzu (ein Vermerk je Kennung, der neuere gilt) und begrenzt die Liste auf [MAX_TOMBSTONES]. */
+    fun addTombstones(existing: List<LaterTombstone>, ids: List<String>, now: Long): List<LaterTombstone> {
+        if (ids.isEmpty()) return existing
+        val byId = LinkedHashMap<String, LaterTombstone>()
+        existing.forEach { byId[it.id] = it }
+        ids.forEach { byId[it] = LaterTombstone(it, now) }
+        return byId.values.sortedByDescending { it.at }.take(MAX_TOMBSTONES)
+    }
+
+    /** Die Änderungszeit eines Eintrags; bei Daten aus älteren Versionen der Zeitpunkt des Anlegens. */
+    fun stamp(item: LaterItem): Long = maxOf(item.updatedAt, item.createdAt)
 
     // --- Eingaben von außen ---
 
