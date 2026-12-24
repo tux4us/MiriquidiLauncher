@@ -72,12 +72,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -141,6 +143,8 @@ import io.github.tux4us.miriquidilauncher.search.WebAppResult
 import io.github.tux4us.miriquidilauncher.webapps.WebAppOpener
 import io.github.tux4us.miriquidilauncher.search.ResultAction
 import io.github.tux4us.miriquidilauncher.search.SearchResult
+import io.github.tux4us.miriquidilauncher.voice.VoiceLanguage
+import io.github.tux4us.miriquidilauncher.voice.VoiceViewModel
 import java.util.Date
 
 private const val PAGE_COUNT = 2
@@ -187,6 +191,7 @@ fun LauncherScreen(
     laterViewModel: LaterViewModel,
     recentsViewModel: RecentsViewModel,
     settingsViewModel: SettingsViewModel,
+    voiceViewModel: VoiceViewModel,
     contactsGranted: Boolean,
     onRequestContacts: () -> Unit,
 ) {
@@ -212,6 +217,8 @@ fun LauncherScreen(
     val showSupportPrompt by settingsViewModel.showSupportPrompt.collectAsStateWithLifecycle()
     if (showSupportPrompt) SupportPromptDialog(onDismiss = settingsViewModel::dismissSupportPrompt)
     LaterDialogs(laterViewModel)
+    val voiceState by voiceViewModel.state.collectAsStateWithLifecycle()
+    val startVoiceInput = rememberVoiceInput(voiceViewModel, onText = viewModel::setQuery)
     val hiddenScopes by settingsViewModel.hiddenScopes.collectAsStateWithLifecycle()
     // Die Karte „Hunde“ erscheint nur bei eingeblendeter Hunde-Scope.
     val dogsShown = Scope.Dogs.name !in hiddenScopes
@@ -398,6 +405,7 @@ fun LauncherScreen(
 
     LaunchedEffect(viewModel, pagerState, sidePagerState) {
         viewModel.homePressed.collect {
+            voiceViewModel.cancelListening()
             menuState = QuickMenuState.Closed
             recentsOpen = false
             focusManager.clearFocus()
@@ -451,6 +459,14 @@ fun LauncherScreen(
                             onScanQr = {
                                 focusManager.clearFocus()
                                 scannerOpen = true
+                            },
+                            onVoice = if (voiceState.settings.showButton) {
+                                { language ->
+                                    focusManager.clearFocus()
+                                    startVoiceInput(language)
+                                }
+                            } else {
+                                null
                             },
                             onOpenRecents = {
                                 focusManager.clearFocus()
@@ -536,6 +552,7 @@ fun LauncherScreen(
                         settingsViewModel = settingsViewModel,
                         agendaViewModel = agendaViewModel,
                         homeCardsViewModel = homeCardsViewModel,
+                        voiceViewModel = voiceViewModel,
                         onRestored = {
                             weatherViewModel.reloadFromStore()
                             podcastsViewModel.reloadFromStore()
@@ -797,6 +814,7 @@ private fun HomePage(
     onQuickMenuEvent: (QuickMenuKind, QuickMenuEvent) -> Unit,
     onQuickMenuAnchorChanged: (QuickMenuKind, Bounds) -> Unit,
     onScanQr: () -> Unit,
+    onVoice: ((VoiceLanguage) -> Unit)?,
     onOpenRecents: () -> Unit,
 ) {
     Column(
@@ -882,6 +900,7 @@ private fun HomePage(
                     }
                 },
                 onScanQr = onScanQr,
+                onVoice = onVoice,
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(8.dp))
@@ -1288,12 +1307,36 @@ private fun ContactRow(result: ContactResult, viewModel: LauncherViewModel, onCl
     }
 }
 
+/** Mikrofon im Suchfeld: Tippen erkennt in der Sprache der Oberfläche, langes Drücken in der jeweils anderen. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun VoiceButton(onVoice: (VoiceLanguage) -> Unit) {
+    val language = VoiceLanguage.forUi(LocalConfiguration.current.locales[0].language)
+    val label = stringResource(R.string.voice_button, stringResource(language.labelRes))
+    val otherLabel = stringResource(R.string.voice_button, stringResource(language.other.labelRes))
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .combinedClickable(
+                role = Role.Button,
+                onLongClickLabel = otherLabel,
+                onLongClick = { onVoice(language.other) },
+                onClick = { onVoice(language) },
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(painterResource(R.drawable.ic_mic), contentDescription = label)
+    }
+}
+
 @Composable
 private fun SearchField(
     query: String,
     onQueryChange: (String) -> Unit,
     onSearch: () -> Unit,
     onScanQr: () -> Unit,
+    onVoice: ((VoiceLanguage) -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     val clearLabel = stringResource(R.string.search_clear)
@@ -1307,6 +1350,9 @@ private fun SearchField(
                 ) {
                     Text("✕")
                 }
+            } else if (onVoice != null) {
+                // Mikrofon und Löschen teilen sich den Platz, damit das Feld auf schmalen Geräten lesbar bleibt.
+                VoiceButton(onVoice)
             }
             IconButton(onClick = onScanQr) {
                 Icon(painterResource(R.drawable.ic_qr_scanner), contentDescription = scanLabel)

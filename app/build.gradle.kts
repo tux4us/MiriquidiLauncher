@@ -12,8 +12,13 @@ android {
         applicationId = "io.github.tux4us.miriquidilauncher"
         minSdk = 26
         targetSdk = 36
-        versionCode = 70
-        versionName = "1.5.1"
+        versionCode = 71
+        versionName = "1.6.0"
+
+        // Native Bibliotheken (Vosk, JNA): reale Geräte und 64-Bit-Emulator; x86 (32 Bit) und MIPS entfallen.
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+        }
     }
 
     buildTypes {
@@ -66,6 +71,11 @@ dependencies {
     implementation(libs.androidx.camera.extensions)
     implementation(libs.androidx.browser)
     implementation(libs.zxing.core)
+    // Offline-Spracheingabe. Bewusst nicht im Versionskatalog: Er kennt die Angabe "@aar" nicht, und ohne sie würde
+    // von JNA das Desktop-JAR statt der Android-Fassung geladen. Ab diesen Versionen sind die nativen Bibliotheken für
+    // 16-KB-Speicherseiten ausgerichtet (Pflicht bei Google Play).
+    implementation("com.alphacephei:vosk-android:0.3.75@aar")
+    implementation("net.java.dev.jna:jna:5.18.1@aar")
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

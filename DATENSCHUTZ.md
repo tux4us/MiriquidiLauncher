@@ -1,6 +1,6 @@
 # Datenschutzerklärung MiriquidiLauncher
 
-Stand: 10. Dezember 2026 · gilt für MiriquidiLauncher ab Version 0.6.8 · [English version](PRIVACY.md)
+Stand: 24. Dezember 2026 · gilt für MiriquidiLauncher ab Version 0.6.8 · [English version](PRIVACY.md)
 
 ## 1. Kurzfassung
 
@@ -40,6 +40,7 @@ Soweit die App auf Informationen im Endgerät zugreift oder dort speichert, gesc
 |---|---|---|
 | App-Favoriten, App-Gruppen, Scope-Reihenfolge | Kennungen von Apps, Namen der Gruppen, Einstellungen | Interner App-Speicher |
 | Suche | Eingabe wird nur für die laufende Suche verwendet und **nicht gespeichert**. Durchsucht werden installierte Apps, Einstellungsseiten und (nur mit Berechtigung) Kontakte | Arbeitsspeicher |
+| Spracheingabe | Schalter für das Mikrofon, gewählte Erkennung, geladene Sprachmodelle (Dateien des Anbieters, keine persönlichen Daten); keine Tonaufnahmen | Interner App-Speicher, nicht im Backup |
 | Kontakt-Favoriten | Name und Telefonnummer ausgewählter Kontakte | Interner App-Speicher |
 | Wetter | Gespeicherte Orte (Name, Koordinaten), Schattenhöhen, optional Anbieter, Zoomstufe und eigener Schlüssel der Niederschlagskarte (Schlüssel verschlüsselt, nicht im Backup), Einheiten, Kartenauswahl, Einstellungen der Wetter-Benachrichtigungen und Schlüssel bereits gemeldeter Ereignisse, letzter Abruf (Zwischenspeicher), optional Adresse und Schlüssel eines eigenen Wetterservers | Interner App-Speicher (Schlüssel verschlüsselt) |
 | Hunde | Hundeprofile (Name, Rasse, Geburtsdatum, Gewicht, Chipnummer, Besitzer und Telefonnummer, Tierarzt, Versicherung, Hinweise), Fälligkeiten, Auswahl der Angaben auf der Notfallkarte | Interner App-Speicher |
@@ -90,11 +91,21 @@ Alle Verbindungen laufen verschlüsselt über HTTPS (unverschlüsseltes HTTP ist
 | Messenger | deine eigene Nextcloud-Instanz (Talk) | Benutzername und App-Passwort (Anmeldung), Gelesen-Markierungen, von dir gesendete Nachrichten und Dateien (Upload in deinen Nextcloud-Dateibereich, Freigabe im Gespräch); abgerufen werden Gespräche und Nachrichten | Öffnen der Seite (Raumliste alle 30 Sekunden, offenes Gespräch laufend), solange die Seite sichtbar ist; bei eingeschalteten Benachrichtigungen zusätzlich Raumliste und neue Nachrichten etwa alle 15 Minuten im Hintergrund; Senden, Datei senden |
 | Musik, Radio | Nur nach Zustimmung zur Sendersuche: Verzeichnis radio-browser.info (Community-Server, Adresse wird über `all.api.radio-browser.info` ermittelt); Server der abgespielten Radiosender; Server der Senderlogos (abschaltbar) | Suchbegriff bzw. Land, Stream-Adresse, Logo-Adresse | Sendersuche, Abspielen eines Senders, Anzeigen der Senderliste |
 | Podcasts | Server der abonnierten Podcasts und ihrer Medien; Verzeichnis nach deiner Wahl: Apple iTunes Search (`itunes.apple.com`) oder fyyd (`api.fyyd.de`) | Feed- und Medienadresse, Adressen der Cover und Folgenbilder (Vorschaubilder in den Listen und der Folgenansicht); bei der Suche dein Suchbegriff | Aktualisieren, Abspielen, Download, Suche, Anzeigen der Folgenlisten |
+| Sprachmodell der eingebauten Spracheingabe (optional) | Alpha Cephei (`alphacephei.com`) | Abruf der Modelldatei für Deutsch bzw. Englisch; keine Sprache, kein Text | einmalig je Sprache, nur nach Zustimmung im Hinweisdialog |
 | Links, Websuche | der von dir gewählte Browser bzw. die von ihm genutzte Suchmaschine; ohne Browser mit Websuche DuckDuckGo | Suchbegriff bzw. Adresse | Tippen auf einen Link bzw. „Im Web suchen“ |
 
 Die genannten Empfänger sind eigene Verantwortliche. Welche Daten sie darüber hinaus verarbeiten und wo (auch außerhalb der EU/des EWR, etwa bei Yahoo, Apple oder CoinGecko), richtet sich nach deren Datenschutzerklärungen. Darauf hat der Launcher keinen Einfluss; die Übermittlung geht von deinem Gerät auf deine Veranlassung aus. Bei Servern, die du selbst einträgst (Nextcloud, Wetterserver, Mempool-Instanz, Feeds, Podcasts), bestimmt der jeweilige Betreiber die Verarbeitung.
 
 Die Wetterdaten von Open-Meteo stehen unter CC BY 4.0; Näheres in `THIRD_PARTY_NOTICES.md`.
+
+### Spracheingabe
+
+Das Mikrofon im Suchfeld arbeitet auf einem von zwei Wegen, die du in den Einstellungen (Karte „Spracheingabe“) wählst:
+
+- **Spracherkennungs-App (Standard):** Der Launcher öffnet die auf deinem Gerät installierte Spracherkennungs-App und übergibt ihr nur die gewünschte Sprache und einen Hinweistext. Aufnahme und Erkennung übernimmt diese App; der Launcher erhält nur den erkannten Text. **Ob dabei Sprache an einen Server gesendet wird, bestimmt die jeweilige App** (zum Beispiel die Google-App) nach deren Datenschutzerklärung.
+- **Eingebaute Erkennung (offline):** Der Launcher nimmt nur auf, solange der Sprachdialog geöffnet ist, und erkennt die Sprache mit Vosk auf deinem Gerät. Die Tonspur bleibt im Arbeitsspeicher und wird **weder gespeichert noch gesendet**. Übertragen wird nur einmalig der Abruf des Sprachmodells (siehe Tabelle oben).
+
+Der erkannte Text wird wie eine getippte Sucheingabe behandelt und nicht gespeichert.
 
 ### Spendenlink
 
@@ -111,7 +122,7 @@ Alle Berechtigungen sind optional und werden erst beim Gebrauch der Funktion ang
 | `CALL_PHONE`, `READ_PHONE_STATE` | Direkt anrufen nach Bestätigung; Auswahl der SIM-Karte (es wird weder Rufnummer noch Gerätekennung gelesen) | nein |
 | `READ_CALENDAR`, `WRITE_CALENDAR` | Termine anzeigen, anlegen, ändern, löschen; Termin-Card der Startseite | nein |
 | `ACCESS_COARSE_LOCATION` | Grober Standort für die Wetterseite, nur auf Tippen | nur als Koordinaten an Open-Meteo/Nominatim |
-| `CAMERA`, `RECORD_AUDIO` | QR-Scanner (Dekodierung mit ZXing auf dem Gerät), Kamera-Seite; Ton bei Videos | nein |
+| `CAMERA`, `RECORD_AUDIO` | QR-Scanner (Dekodierung mit ZXing auf dem Gerät), Kamera-Seite; Ton bei Videos; eingebaute Spracheingabe (nur bei geöffnetem Sprachdialog, Erkennung mit Vosk auf dem Gerät) | nein |
 | `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_VISUAL_USER_SELECTED`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` (bis Android 10) | Galerie | nein |
 | `READ_MEDIA_AUDIO` (ab Android 13; davor `READ_EXTERNAL_STORAGE`) | Musik-Scope: lokale Musik über die Mediathek auflisten und abspielen | nein |
 | `WAKE_LOCK`, `ACCESS_WIFI_STATE` | Wiedergabe von Radiostreams bei ausgeschaltetem Bildschirm (Media3) | nein |
@@ -119,7 +130,7 @@ Alle Berechtigungen sind optional und werden erst beim Gebrauch der Funktion ang
 | `REQUEST_DELETE_PACKAGES` | Apps auf Wunsch deinstallieren | nein |
 | `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Benachrichtigung und Vordergrunddienst der Podcast- und Musikwiedergabe; außerdem die optionalen Chat-Benachrichtigungen des Messengers (Abfrage etwa alle 15 Minuten im Hintergrund, nur nach dem Einschalten im Konto-Dialog) und die optionalen Wetter-Benachrichtigungen (Abruf etwa stündlich, nur nach dem Einschalten in den Wetter-Einstellungen und nur bei eingeblendeter Wetter-Scope) | nein |
 
-Die App verwendet **kein** `QUERY_ALL_PACKAGES`; sie sieht nur Apps mit Launcher-Aktivität und Kamera-Apps.
+Die App verwendet **kein** `QUERY_ALL_PACKAGES`; sie sieht nur Apps mit Launcher-Aktivität, Kamera-Apps und Spracherkennungs-Apps.
 
 ## 7. Zugangsdaten
 

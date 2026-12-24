@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="voice_button">Voice input (%1$s)</string>
+    <string name="voice_prompt">Say your search term</string>
+    <string name="voice_language_german">German</string>
+    <string name="voice_language_english">English</string>
+    <string name="voice_cancel">Cancel</string>
+    <string name="voice_close">Close</string>
+    <string name="voice_no_app_title">No speech recognition app</string>
+    <string name="voice_no_app_whisper">No app on this device offers speech recognition. One free option is Whisper+ (GPL-3.0, available on F-Droid). It works offline once its model has been downloaded.</string>
+    <string name="voice_no_app_whisper_open">Whisper+ project page</string>
+    <string name="voice_no_app_offline">You can also use the recognition built into the launcher. It needs a language model once.</string>
+    <string name="voice_no_app_offline_use">Use built-in recognition</string>
+    <string name="voice_consent_title">Download language model: %1$s</string>
+    <string name="voice_consent_download">The launcher downloads about %1$d MB once from alphacephei.com, the provider of the Vosk speech recognition. The provider sees your IP address. While the model is being unpacked, 250 MB of free storage are needed.</string>
+    <string name="voice_consent_microphone">The microphone is only used while the speech dialog is open. Your speech is recognised on the device and is neither stored nor sent. Android asks for microphone access the first time you speak.</string>
+    <string name="voice_consent_allow">Agree and download</string>
+    <string name="voice_download_title">Loading language model: %1$s</string>
+    <string name="voice_download_hide">Hide</string>
+    <string name="voice_download_unpacking">Checking and unpacking …</string>
+    <string name="voice_ready_title">Language model ready: %1$s</string>
+    <string name="voice_ready_text">Built-in recognition can now be used.</string>
+    <string name="voice_ready_speak">Speak now</string>
+    <string name="voice_listen_loading">Preparing (%1$s) …</string>
+    <string name="voice_listen_ready">Listening (%1$s)</string>
+    <string name="voice_listen_finishing">Evaluating (%1$s) …</string>
+    <string name="voice_listen_hint">Say the search term as soon as listening starts.</string>
+    <string name="voice_listen_done">Done</string>
+    <string name="voice_failed_title">Voice input</string>
+    <string name="voice_failed_retry">Try again</string>
+    <string name="voice_failed_settings">App settings</string>
+    <string name="voice_failed_use_system">Use speech recognition app</string>
+    <string name="voice_error_nothing">Nothing was recognised.</string>
+    <string name="voice_error_microphone">The microphone is not available. Another app may be using it.</string>
+    <string name="voice_error_permission">Built-in recognition does not work without microphone access. You can allow it in the app settings.</string>
+    <string name="voice_error_engine">Built-in recognition could not be started. Delete the language model in the settings and download it again, or use a speech recognition app.</string>
+    <string name="voice_error_download">The language model could not be downloaded. Check your internet connection.</string>
+    <string name="voice_error_checksum">The downloaded file does not match the expected checksum and was discarded.</string>
+    <string name="voice_error_storage">There is not enough free storage. 250 MB are needed.</string>
+    <string name="voice_settings_title">Voice input</string>
+    <string name="voice_settings_button_title">Microphone in the search field</string>
+    <string name="voice_settings_button_text">Tap to speak in the app language, long-press for the other language (German or English).</string>
+    <string name="voice_engine_system_title">Speech recognition app</string>
+    <string name="voice_engine_system_text">Opens the app installed on the device. That app does the recording and decides whether speech is sent to a server.</string>
+    <string name="voice_engine_offline_title">Built-in recognition (offline)</string>
+    <string name="voice_engine_offline_text">Recognises speech on the device with Vosk. Needs a language model and about 300 MB of memory while listening.</string>
+    <string name="voice_models_title">Language models</string>
+    <string name="voice_model_installed">Installed</string>
+    <string name="voice_model_missing">Not installed, download about %1$d MB</string>
+    <string name="voice_model_loading">Loading, %1$d %%</string>
+    <string name="voice_model_download">Download</string>
+    <string name="voice_model_delete">Delete</string>
+</resources>

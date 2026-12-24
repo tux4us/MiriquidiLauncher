@@ -61,6 +61,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.tux4us.miriquidilauncher.R
 import io.github.tux4us.miriquidilauncher.backup.BackupManager
 import io.github.tux4us.miriquidilauncher.calendar.AgendaViewModel
+import io.github.tux4us.miriquidilauncher.voice.VoiceViewModel
 
 /** Dateiauswahl für den Import, die im Ordner Download/MiriquidiLauncher startet. */
 private class OpenBackupDocument : ActivityResultContracts.OpenDocument() {
@@ -80,6 +81,7 @@ fun SettingsScreen(
     settingsViewModel: SettingsViewModel,
     agendaViewModel: AgendaViewModel,
     homeCardsViewModel: HomeCardsViewModel,
+    voiceViewModel: VoiceViewModel,
     onRestored: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -319,6 +321,11 @@ fun SettingsScreen(
                 }
             }
             item {
+                SectionCard(stringResource(R.string.voice_settings_title)) {
+                    VoiceSettingsSection(voiceViewModel)
+                }
+            }
+            item {
                 SectionCard(stringResource(R.string.settings_section_appearance)) {
                     Row(Modifier.fillMaxWidth()) {
                         Text(
@@ -542,7 +549,7 @@ internal fun OutlineAction(text: String, enabled: Boolean, onClick: () -> Unit) 
     CommandButton(onClick = onClick, enabled = enabled, color = WeatherText) { Text(text) }
 }
 
-private fun openAppDetails(context: Context) {
+internal fun openAppDetails(context: Context) {
     val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     try {
@@ -574,7 +581,7 @@ private fun networkConsentDetail(scope: Scope): Int = when (scope) {
 
 /** Zeile mit Häkchen für eine Option der Startseite; die ganze Zeile ist das Trefferfeld. */
 @Composable
-private fun HomeCheckRow(title: String, text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun HomeCheckRow(title: String, text: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

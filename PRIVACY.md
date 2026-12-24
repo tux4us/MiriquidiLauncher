@@ -1,6 +1,6 @@
 # Privacy Policy – MiriquidiLauncher
 
-Last updated: 10 December 2026 · applies to MiriquidiLauncher 0.6.8 and later · [Deutsche Fassung](DATENSCHUTZ.md) (the German version is authoritative)
+Last updated: 24 December 2026 · applies to MiriquidiLauncher 0.6.8 and later · [Deutsche Fassung](DATENSCHUTZ.md) (the German version is authoritative)
 
 ## 1. Summary
 
@@ -36,6 +36,7 @@ For network requests (section 5), **your device** sends the request directly to 
 |---|---|---|
 | App favourites, app groups, scope order | App identifiers, group names, settings | App-internal storage |
 | Search | Input is used for the running search only and is **not stored**. Searches installed apps, settings pages and (with permission) contacts | Memory |
+| Voice input | Microphone switch, chosen recognition, downloaded language models (files of the provider, no personal data); no audio recordings | App-internal storage, not in the backup |
 | Contact favourites | Name and phone number of selected contacts | App-internal storage |
 | Weather | Saved places (name, coordinates), shadow heights, optionally provider, zoom level and own key of the precipitation map (key encrypted, not in backups), units, card selection, weather notification settings and keys of events already reported, last fetch (cache), optionally address and key of your own weather server | App-internal storage (key encrypted) |
 | Dogs | Dog profiles (name, breed, birth date, weight, chip number, owner and phone number, vet, insurance, notes), due dates, selection of fields shown on the emergency card | App-internal storage |
@@ -86,9 +87,19 @@ All connections use HTTPS (plain HTTP is blocked). The only exception: radio str
 | Messenger | Your own Nextcloud instance (Talk) | User name and app password (login), read markers, messages and files you send (upload to your Nextcloud files, share in the conversation); conversations and messages are fetched | Opening the page (conversation list every 30 seconds, open conversation continuously) while the page is visible; with notifications switched on, also the conversation list and new messages about every 15 minutes in the background; sending, sending a file |
 | Music, radio | Only after consent to the station search: directory radio-browser.info (community servers, address resolved via `all.api.radio-browser.info`); servers of the stations you play; servers of station logos (can be switched off) | Search term or country, stream address, logo address | Station search, playing a station, showing the station list |
 | Podcasts | Servers of the subscribed podcasts and their media; directory of your choice: Apple iTunes Search (`itunes.apple.com`) or fyyd (`api.fyyd.de`) | Feed and media address, addresses of covers and episode images (thumbnails in the lists and the episode view); your search term when searching | Refreshing, playing, downloading, searching, showing episode lists |
+| Language model of the built-in voice input (optional) | Alpha Cephei (`alphacephei.com`) | Download of the model file for German or English; no speech, no text | Once per language, only after consent in the notice dialog |
 | Links, web search | The browser you choose or its search engine; without a browser with web search, DuckDuckGo | Search term or address | Tapping a link or "Search the web" |
 
 The recipients are controllers in their own right. What else they process and where (also outside the EU/EEA, e.g. Yahoo, Apple or CoinGecko) is governed by their privacy policies. The launcher has no influence on this; the transmission originates from your device at your initiative. For servers you enter yourself (Nextcloud, weather server, mempool instance, feeds, podcasts), the respective operator determines the processing. Open-Meteo weather data is licensed under CC BY 4.0; see `THIRD_PARTY_NOTICES.md`.
+
+### Voice input
+
+The microphone in the search field works in one of two ways, which you choose in the settings ("Voice input" card):
+
+- **Speech recognition app (default):** The launcher opens the speech recognition app installed on your device and passes only the requested language and a prompt text. That app does the recording and recognition; the launcher receives only the recognised text. **Whether speech is sent to a server is decided by that app** (for example the Google app) under its own privacy policy.
+- **Built-in recognition (offline):** The launcher records only while the speech dialog is open and recognises speech on your device with Vosk. The audio stays in memory and is **neither stored nor sent**. The only transmission is the one-time download of the language model (see the table above).
+
+Recognised text is treated like a typed search and is not stored.
 
 ### Donation link
 
@@ -105,7 +116,7 @@ All permissions are optional and requested on use (exceptions: `INTERNET`, `WAKE
 | `CALL_PHONE`, `READ_PHONE_STATE` | Call directly after confirmation; choose SIM card (neither phone number nor device identifier is read) | no |
 | `READ_CALENDAR`, `WRITE_CALENDAR` | Show, create, change, delete events; agenda card on the home page | no |
 | `ACCESS_COARSE_LOCATION` | Coarse location for the weather page, only when you tap | only as coordinates to Open-Meteo/Nominatim |
-| `CAMERA`, `RECORD_AUDIO` | QR scanner (decoded on the device with ZXing), camera page; sound for videos | no |
+| `CAMERA`, `RECORD_AUDIO` | QR scanner (decoded on the device with ZXing), camera page; sound for videos; built-in voice input (only while the speech dialog is open, recognised on the device with Vosk) | no |
 | `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `READ_MEDIA_VISUAL_USER_SELECTED`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` (up to Android 10) | Gallery | no |
 | `READ_MEDIA_AUDIO` (Android 13+; before that `READ_EXTERNAL_STORAGE`) | Music scope: list and play local music via the media library | no |
 | `WAKE_LOCK`, `ACCESS_WIFI_STATE` | Playing radio streams with the screen off (Media3) | no |
@@ -113,7 +124,7 @@ All permissions are optional and requested on use (exceptions: `INTERNET`, `WAKE
 | `REQUEST_DELETE_PACKAGES` | Uninstall apps on request | no |
 | `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Notification and foreground service for podcast and music playback; also the optional chat notifications of the messenger (background query about every 15 minutes, only after being switched on in the account dialog) and the optional weather notifications (fetch about once an hour, only after being switched on in the weather settings and only while the weather scope is shown) | no |
 
-The app does **not** use `QUERY_ALL_PACKAGES`; it sees only apps with a launcher activity and camera apps.
+The app does **not** use `QUERY_ALL_PACKAGES`; it sees only apps with a launcher activity, camera apps and speech recognition apps.
 
 ## 7. Credentials
 

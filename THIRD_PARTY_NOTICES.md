@@ -13,6 +13,10 @@ MiriquidiLauncher steht unter der GNU General Public License, Version 3 oder sp�
 | AndroidX Media3 (ExoPlayer, HLS, Session; Apache-2.0) | Podcast- und Musikwiedergabe (lokal und Radiostreams, auch HLS) mit Vordergrunddienst und Mediensitzung, keine Google-Dienste |
 | AndroidX Browser (Custom Tabs; Apache-2.0) | Scope „Webapps“: Öffnen einer gespeicherten Adresse in einem Custom Tab, wenn der Nutzer das wählt; es wird nur der Intent erzeugt, der Launcher lädt die Seite nicht selbst |
 | ZXing core (Copyright ZXing authors) | Erkennung von QR-Codes, vollständig auf dem Gerät |
+| Vosk (`com.alphacephei:vosk-android`, Copyright Alpha Cephei Inc.); enthält Kaldi und OpenFst (beide Apache-2.0) sowie OpenBLAS und CLAPACK (beide BSD-3-Clause) | Eingebaute Offline-Spracheingabe, vollständig auf dem Gerät |
+| JNA (`net.java.dev.jna:jna`; wahlweise Apache-2.0 oder LGPL-2.1-or-later, hier unter Apache-2.0 verwendet); enthält libffi (MIT) | Anbindung der nativen Vosk-Bibliothek |
+
+Die Lizenztexte von OpenBLAS, CLAPACK (BSD-3-Clause) und libffi (MIT) stehen in `app/src/main/res/raw/third_party_notices.txt` und in der App unter „Open-Source-Lizenzen“.
 
 Nur für Tests: JUnit 4 (EPL-1.0), kotlinx-coroutines-test (Apache-2.0). Beides ist nicht im APK enthalten.
 
@@ -34,6 +38,7 @@ Die Symbole in `app/src/main/res/drawable/` mit der Kopfzeile `SPDX-License-Iden
 | Apple iTunes Search API (Podcast-Suche) | Öffentliche Schnittstelle ohne Schlüssel; es gelten die Nutzungsbedingungen von Apple, keine Zusage zur Verfügbarkeit; abgefragt wird nur auf Wunsch des Nutzers auf der Podcast-Seite | Podcast-Seite, Verzeichnis-Auswahl |
 | radio-browser.info (Sendersuche) | Freies, von der Community betriebenes Verzeichnis ohne Schlüssel; es gelten die Hinweise des Projekts, keine Zusage zur Verfügbarkeit; abgefragt wird nur nach Zustimmung in der Scope | Musik-Scope, Reiter Radio, Suche |
 | fyyd (Podcast-Suche) | Öffentliche Schnittstelle ohne Schlüssel; es gelten die Bedingungen des Dienstes; abgefragt wird nur auf Wunsch des Nutzers | Podcast-Seite, Verzeichnis-Auswahl |
+| Vosk-Sprachmodelle `vosk-model-small-de-0.15` und `vosk-model-small-en-us-0.15` (Alpha Cephei Inc.) | Apache-2.0; nicht im APK, Download von alphacephei.com nur nach Zustimmung | Einstellungen, Karte „Spracheingabe“, und Hinweisdialog |
 | Frankfurter (Wechselkurse, Referenzkurse der EZB) | Frei nutzbar, Quelle EZB | Kursseite, Fußzeile (verlinkt) |
 | Nextcloud Notes und Nextcloud News (eigene Instanz des Nutzers) | Schnittstellen der Nextcloud (Server unter AGPL-3.0); nur mit Zugang des Nutzers, nur HTTPS, kein Code übernommen | Notizen, FeedReader |
 | Natural Earth (Grundkarte der Niederschlagskarte, `res/raw/basemap.bin`, erzeugt mit `tools/basemap/build_basemap.py`) | gemeinfrei (public domain), https://www.naturalearthdata.com/about/terms-of-use/ | Niederschlagskarte („Grundkarte: Natural Earth“) |

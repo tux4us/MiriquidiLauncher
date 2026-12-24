@@ -40,6 +40,7 @@ import io.github.tux4us.miriquidilauncher.ui.LauncherTheme
 import io.github.tux4us.miriquidilauncher.ui.LauncherViewModel
 import io.github.tux4us.miriquidilauncher.system.SystemViewModel
 import io.github.tux4us.miriquidilauncher.ui.SettingsViewModel
+import io.github.tux4us.miriquidilauncher.voice.VoiceViewModel
 import io.github.tux4us.miriquidilauncher.weather.WeatherViewModel
 
 class MainActivity : ComponentActivity() {
@@ -65,6 +66,7 @@ class MainActivity : ComponentActivity() {
     private val laterViewModel: LaterViewModel by viewModels()
     private val recentsViewModel: RecentsViewModel by viewModels()
     private val settingsViewModel: SettingsViewModel by viewModels()
+    private val voiceViewModel: VoiceViewModel by viewModels()
 
     private var contactsGranted by mutableStateOf(false)
 
@@ -106,6 +108,7 @@ class MainActivity : ComponentActivity() {
                     laterViewModel = laterViewModel,
                     recentsViewModel = recentsViewModel,
                     settingsViewModel = settingsViewModel,
+                    voiceViewModel = voiceViewModel,
                     contactsGranted = contactsGranted,
                     onRequestContacts = {
                         contactsPermissionRequest.launch(Manifest.permission.READ_CONTACTS)

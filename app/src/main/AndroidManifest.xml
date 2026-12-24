@@ -19,7 +19,8 @@
          - FeedReader: Abruf der Artikel von der eigenen Nextcloud (News-App) mit Benutzername und App-Passwort;
            Vorschaubilder und die Leseansicht laden Bilder von den Servern der Feed-Quellen (abschaltbar).
          - Podcast-Seite: Abruf der abonnierten Feeds, Suche im gewählten Verzeichnis (Apple Podcasts oder fyyd),
-           Streaming und Download der Folgen von den Servern der Podcast-Anbieter. -->
+           Streaming und Download der Folgen von den Servern der Podcast-Anbieter.
+         - Spracheingabe: einmaliger Download eines Sprachmodells von alphacephei.com, je Sprache nach Zustimmung. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Podcast-Wiedergabe als Vordergrunddienst vom Typ "mediaPlayback" (Benachrichtigung mit Steuerung,
          Sperrbildschirm, Kopfhörertasten). POST_NOTIFICATIONS (ab Android 13) wird beim ersten Abspielen
@@ -84,8 +85,13 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
-    <!-- Optional: Ton bei Videoaufnahmen in der Scope "Kamera". Wird erst beim Wechsel in den Videomodus angefragt;
-         ohne die Berechtigung wird ohne Ton aufgenommen. -->
+    <!-- Optional:
+         - Ton bei Videoaufnahmen in der Scope "Kamera". Wird erst beim Wechsel in den Videomodus angefragt; ohne die
+           Berechtigung wird ohne Ton aufgenommen.
+         - Eingebaute Offline-Spracheingabe im Suchfeld (Vosk). Wird erst beim ersten Sprechen angefragt, nachdem der
+           Nutzer das Sprachmodell nach einem Hinweis geladen hat. Aufnahme nur bei geöffnetem Dialog; die Tonspur bleibt
+           im Arbeitsspeicher und wird weder gespeichert noch gesendet. Die Spracheingabe über eine installierte
+           Spracherkennungs-App (Standard) braucht die Berechtigung nicht: Dort nimmt die andere App auf. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
@@ -98,6 +104,10 @@
         <!-- Kamera-Apps für den Kamera-Button neben dem Suchfeld. -->
         <intent>
             <action android:name="android.media.action.STILL_IMAGE_CAMERA" />
+        </intent>
+        <!-- Spracherkennungs-App für das Mikrofon im Suchfeld. -->
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
         </intent>
     </queries>
 

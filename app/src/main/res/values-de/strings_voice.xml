@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="voice_button">Spracheingabe (%1$s)</string>
+    <string name="voice_prompt">Suchbegriff sprechen</string>
+    <string name="voice_language_german">Deutsch</string>
+    <string name="voice_language_english">Englisch</string>
+    <string name="voice_cancel">Abbrechen</string>
+    <string name="voice_close">Schließen</string>
+    <string name="voice_no_app_title">Keine Spracherkennungs-App</string>
+    <string name="voice_no_app_whisper">Auf diesem Gerät bietet keine App eine Spracherkennung an. Eine freie Möglichkeit ist Whisper+ (GPL-3.0, bei F-Droid erhältlich). Nach dem Laden des Modells arbeitet die App offline.</string>
+    <string name="voice_no_app_whisper_open">Projektseite von Whisper+</string>
+    <string name="voice_no_app_offline">Alternativ kannst du die eingebaute Erkennung des Launchers verwenden. Sie braucht einmalig ein Sprachmodell.</string>
+    <string name="voice_no_app_offline_use">Eingebaute Erkennung nutzen</string>
+    <string name="voice_consent_title">Sprachmodell laden: %1$s</string>
+    <string name="voice_consent_download">Der Launcher lädt einmalig etwa %1$d MB von alphacephei.com, dem Anbieter der Spracherkennung Vosk. Der Anbieter sieht dabei deine IP-Adresse. Während des Entpackens werden 250 MB freier Speicher benötigt.</string>
+    <string name="voice_consent_microphone">Das Mikrofon wird nur bei geöffnetem Sprachdialog verwendet. Die Sprache wird auf dem Gerät erkannt und weder gespeichert noch gesendet. Android fragt beim ersten Sprechen nach dem Mikrofonzugriff.</string>
+    <string name="voice_consent_allow">Zustimmen und laden</string>
+    <string name="voice_download_title">Sprachmodell wird geladen: %1$s</string>
+    <string name="voice_download_hide">Ausblenden</string>
+    <string name="voice_download_unpacking">Wird geprüft und entpackt …</string>
+    <string name="voice_ready_title">Sprachmodell bereit: %1$s</string>
+    <string name="voice_ready_text">Die eingebaute Erkennung ist einsatzbereit.</string>
+    <string name="voice_ready_speak">Jetzt sprechen</string>
+    <string name="voice_listen_loading">Wird vorbereitet (%1$s) …</string>
+    <string name="voice_listen_ready">Aufnahme läuft (%1$s)</string>
+    <string name="voice_listen_finishing">Wird ausgewertet (%1$s) …</string>
+    <string name="voice_listen_hint">Suchbegriff sprechen, sobald die Aufnahme läuft.</string>
+    <string name="voice_listen_done">Fertig</string>
+    <string name="voice_failed_title">Spracheingabe</string>
+    <string name="voice_failed_retry">Erneut versuchen</string>
+    <string name="voice_failed_settings">App-Einstellungen</string>
+    <string name="voice_failed_use_system">Spracherkennungs-App nutzen</string>
+    <string name="voice_error_nothing">Es wurde nichts erkannt.</string>
+    <string name="voice_error_microphone">Das Mikrofon ist nicht verfügbar. Möglicherweise verwendet es eine andere App.</string>
+    <string name="voice_error_permission">Ohne Mikrofonzugriff funktioniert die eingebaute Erkennung nicht. Du kannst ihn in den App-Einstellungen erlauben.</string>
+    <string name="voice_error_engine">Die eingebaute Erkennung ließ sich nicht starten. Lösche das Sprachmodell in den Einstellungen und lade es neu oder verwende eine Spracherkennungs-App.</string>
+    <string name="voice_error_download">Das Sprachmodell konnte nicht geladen werden. Prüfe die Internetverbindung.</string>
+    <string name="voice_error_checksum">Die geladene Datei entspricht nicht der erwarteten Prüfsumme und wurde verworfen.</string>
+    <string name="voice_error_storage">Es ist zu wenig Speicher frei. Benötigt werden 250 MB.</string>
+    <string name="voice_settings_title">Spracheingabe</string>
+    <string name="voice_settings_button_title">Mikrofon im Suchfeld</string>
+    <string name="voice_settings_button_text">Tippen: Sprache der App. Langes Drücken: die jeweils andere Sprache (Deutsch oder Englisch).</string>
+    <string name="voice_engine_system_title">Spracherkennungs-App</string>
+    <string name="voice_engine_system_text">Öffnet die auf dem Gerät installierte App. Diese nimmt auf und bestimmt, ob Sprache an einen Server gesendet wird.</string>
+    <string name="voice_engine_offline_title">Eingebaute Erkennung (offline)</string>
+    <string name="voice_engine_offline_text">Erkennt Sprache mit Vosk auf dem Gerät. Braucht ein Sprachmodell und während der Aufnahme etwa 300 MB Arbeitsspeicher.</string>
+    <string name="voice_models_title">Sprachmodelle</string>
+    <string name="voice_model_installed">Installiert</string>
+    <string name="voice_model_missing">Nicht installiert, Download etwa %1$d MB</string>
+    <string name="voice_model_loading">Wird geladen, %1$d %%</string>
+    <string name="voice_model_download">Laden</string>
+    <string name="voice_model_delete">Löschen</string>
+</resources>

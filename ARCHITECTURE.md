@@ -328,6 +328,18 @@ Vom Basiswert wird die Länge des Kandidaten abgezogen (höchstens 49), sodass b
 
 `AppStorageRepository` liest mit `StorageStatsManager` Daten- und Cachegrößen aller Apps mit Launcher-Aktivität (Nutzungszugriff nötig) und prüft beide Zugriffe (`AppOpsManager`, `Environment.isExternalStorageManager`). `DirectoryScanner` (rein, getestet) summiert Ordnergrößen ohne Symlinks, mit Tiefenlimit 64 und höchstens 150 000 Knoten; darüber hinaus fließen Größen in den Elternordner. `StorageAnalysis` hält Zustand und Scan-Job im `SystemViewModel`; der Scan läuft nur auf Wunsch. Die Zugriffe werden beim Zurückkehren aus den Einstellungen (`ON_RESUME`) neu gelesen. Der Ordner `Android/data` ist ab Android 11 nicht lesbar.
 
+## Spracheingabe (Paket `voice`)
+
+Mikrofon im leeren Suchfeld (`VoiceButton` in `LauncherScreen`); es teilt sich den Platz mit dem Löschen-Button. Tippen: Sprache der Oberfläche (`VoiceLanguage.forUi`), langes Drücken: die jeweils andere. Ergebnisse gehen über `VoiceText.clean` an `LauncherViewModel.setQuery`; ausgeführt wird nie etwas.
+
+- **System (Standard):** `ui/VoiceInput.kt` startet `RecognizerIntent.ACTION_RECOGNIZE_SPEECH`. Der Launcher braucht dafür kein Mikrofonrecht. Bewusst kein `SpeechRecognizer`: Der verlangt `RECORD_AUDIO` und hängt vom systemweit gewählten Erkennungsdienst ab. `ActivityNotFoundException` öffnet den Hinweis auf Whisper+ und die eingebaute Erkennung.
+- **Offline:** `OfflineRecognizer` (Vosk 0.3.75 über JNA 5.18.1). Modell und Erkenner werden je Eingabe geladen und sofort freigegeben (rund 300 MB Arbeitsspeicher). Aufnahme mit `AudioRecord` (16 kHz, mono) in Blöcken von 100 ms; Ende bei Sprechpause, „Fertig“, nach 8 s ohne Sprache oder 30 s (`VoiceTiming`). Andere Wiedergabe pausiert über den Audiofokus. `ON_STOP` und die Home-Taste verwerfen die Aufnahme.
+- **Modelle:** `VoiceModelStore` (`noBackupFilesDir/voice-models`), Download nur nach Zustimmung und nur über HTTPS, feste Größe und SHA-256 je Modell in `VoiceLanguage`, Entpacken mit `FileZip` in einen Arbeitsordner, Installation durch Umbenennen. Bei einem Modellwechsel Name, Größe und Prüfsumme zusammen anpassen.
+- **Zustand:** `VoiceViewModel` hält höchstens einen Dialog (`VoiceDialog`). Das Mikrofon startet nach einem Download nie von selbst.
+- **Build:** Beide AAR-Abhängigkeiten stehen mit `@aar` direkt in `app/build.gradle.kts`. `abiFilters` begrenzt auf arm64-v8a, armeabi-v7a und x86_64. R8-Regeln in `proguard-rules.pro` (JNA nutzt Reflection).
+- **Backup:** nicht enthalten (gerätegebunden).
+- **Tests:** `VoiceTest` (Textaufbereitung, Vosk-JSON, Sprachwahl, Zeitgrenzen, Installation mit Prüfsumme, unsicheren Pfaden und Abbruch).
+
 ## QR-Scanner
 
 `scanner/QrContent.kt` (`QrParser`, rein, getestet) ordnet den Text eines Codes einer Art zu (Link, Telefon, SMS, E-Mail inkl. `MATMSG`, Standort, WLAN mit maskierten Feldern, vCard, Text). Nur `http`/`https` und `www.` gelten als Link; `javascript:`, `intent:`, `file:` u. a. bleiben Text. `scanner/QrDecoder.kt` kapselt ZXing (`MultiFormatReader`, nur `QR_CODE`, `TRY_HARDER`); Kamerabilder kommen als Y-Ebene aus CameraX `ImageAnalysis` (`STRATEGY_KEEP_ONLY_LATEST`, ein Analyse-Thread), Bilddateien werden auf höchstens 2048 Pixel Kantenlänge geladen und auch invertiert versucht. `ui/QrScannerScreen.kt` ist ein Vollbild-Overlay in `LauncherScreen` (Zurück schließt es). Gespeichert wird mit `ACTION_CREATE_DOCUMENT` (Ordner und Name wählt der Nutzer, keine Speicherberechtigung nötig). Binärdaten (`BYTE_SEGMENTS`) werden als Bytes geschrieben, sonst als UTF-8. Nicht umgesetzt: WLAN direkt verbinden (`ACTION_WIFI_ADD_NETWORKS`, ab Android 11), Kontakt direkt anlegen.
